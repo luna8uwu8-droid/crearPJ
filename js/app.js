@@ -44,7 +44,7 @@ import {
   updateGrimoireProgress
 } from './grimorio.js';
 import { initializeMascot } from './mascota.js';
-import { initializeOni } from './oni.js';
+import { initializeOni, setOniVisibility } from './oni.js';
 
 const appRoot = document.querySelector('#app');
 const printRoot = document.querySelector('#print-sheet');
@@ -1404,6 +1404,7 @@ const render = () => {
   else if (state.phase === 'creating') appRoot.innerHTML = renderWizard();
   else if (state.phase === 'entrega') appRoot.innerHTML = renderEntrega();
   else appRoot.innerHTML = renderHub();
+  setOniVisibility(state.phase === 'hub' && state.hubSection === 'inicio');
   handleGrimoireFilters();
   updateGrimoireProgress();
   fillPrintSheet();

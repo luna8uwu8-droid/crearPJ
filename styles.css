@@ -3977,7 +3977,7 @@ body.lightbox-open .discord-badge {
   left: auto;
   top: auto;
   right: 14px;
-  bottom: 10px;
+  bottom: 32px;
   width: 108px;
   height: 136px;
   pointer-events: none;
@@ -4029,23 +4029,23 @@ body.lightbox-open .discord-badge {
 }
 
 .mascot-support-link {
-  position: absolute;
-  top: -18px;
-  left: 50%;
+  position: fixed;
+  top: 0;
+  left: 0;
   z-index: 3;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-width: 90px;
-  min-height: 25px;
-  padding: 3px 9px;
+  min-width: 78px;
+  min-height: 21px;
+  padding: 2px 7px;
   border: 1px solid rgba(255, 222, 189, .78);
   border-radius: 999px;
   background: linear-gradient(135deg, #253d68, #3f72a8);
   box-shadow: 0 3px 12px rgba(0, 0, 0, .45);
   color: #fff5e8;
-  font-size: .64rem;
+  font-size: .58rem;
   font-weight: 800;
   line-height: 1;
   text-decoration: none;
@@ -4053,21 +4053,21 @@ body.lightbox-open .discord-badge {
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
-  transform: translateX(-50%) translateY(4px);
+  transform: translateY(4px);
   transition: background 250ms ease, box-shadow 250ms ease, opacity 180ms ease, transform 250ms ease, visibility 0s linear 180ms;
 }
 
 .mascot-support-link:hover {
   background: linear-gradient(135deg, #31568e, #6094c6);
   box-shadow: 0 0 16px rgba(121, 177, 235, .5);
-  transform: translateX(-50%) translateY(-2px);
+  transform: translateY(-2px);
 }
 
 .maledicta-mascot.is-support-open .mascot-support-link {
   visibility: visible;
   opacity: 1;
   pointer-events: auto;
-  transform: translateX(-50%);
+  transform: translateY(0);
   transition-delay: 0s;
 }
 
@@ -4211,6 +4211,7 @@ body.lightbox-open .discord-badge {
 }
 
 .maledicta-mascot.is-sleeping {
+  bottom: 10px;
   width: 70px;
   height: 78px;
 }
@@ -4218,6 +4219,7 @@ body.lightbox-open .discord-badge {
 .is-sleeping .mascot-companion {
   width: 68px;
   height: 76px;
+  bottom: 0;
   padding: 3px;
   cursor: pointer;
 }
@@ -4983,7 +4985,7 @@ body.lightbox-open .discord-badge {
 @media (max-width: 560px) {
   .maledicta-mascot {
     right: 5px;
-    bottom: 5px;
+    bottom: 34px;
     width: 82px;
     height: 110px;
   }
@@ -4991,13 +4993,14 @@ body.lightbox-open .discord-badge {
   .mascot-companion {
     width: 78px;
     height: 105px;
+    bottom: 0;
   }
 
   .mascot-support-link {
-    min-width: 78px;
-    min-height: 22px;
-    padding: 2px 6px;
-    font-size: .57rem;
+    min-width: 72px;
+    min-height: 18px;
+    padding: 2px 5px;
+    font-size: .53rem;
   }
 
   .mascot-guide {
@@ -5037,6 +5040,10 @@ body.lightbox-open .discord-badge {
   .is-sleeping .mascot-companion {
     width: 61px;
     height: 70px;
+  }
+
+  .maledicta-mascot.is-sleeping {
+    bottom: 5px;
   }
 }
 

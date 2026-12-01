@@ -1,161 +1,117 @@
-import { resolveCharacterCollision } from './character-physics.js';
+import { positionCharacterActionLink, positionSpeechBubble, resolveCharacterCollision } from './character-physics.js';
 
-const DONATION_URL = 'https://www.g-portal.com/int/donate/ae314d607f3e8a9d8f6ad43cabff0bc2/maledicta';
-const GPORTAL_URL = 'https://www.g-portal.com/';
+const PAYPAL_URL = 'https://paypal.me/WeCraft?locale.x=es_XC&country.x=AR';
 const STORAGE_KEY = 'maledicta-donation-mascot-v1';
 
 const guideSteps = [
   {
-    title: 'Creá tu cuenta',
-    text: 'Entrá en g-portal.com y completá el formulario de registro.',
-    art: `
-      <div class="mascot-art mascot-art--register" aria-label="Ilustración de un formulario de registro">
-        <div class="mascot-browser"><span></span><span></span><span></span></div>
-        <strong>Crear cuenta</strong><i>Correo electrónico</i><i>Contraseña</i>
-        <b>Registrarme <span>→</span></b>
-      </div>`,
-    link: `<a class="mascot-action-link" href="${GPORTAL_URL}" target="_blank" rel="noopener noreferrer">Ir a GPORTAL <span aria-hidden="true">↗</span></a>`
+    title: 'El Oni ganó',
+    text: 'El Oni se quedó con el tesoro y ahora administra las donaciones. Lunita todavía está procesando la derrota.',
+    art: '<div class="mascot-art mascot-art--portal" aria-label="Lunita y el Oni junto al tesoro"><span class="mascot-portal-seal">M</span><div><small>EL TESORO CAMBIÓ DE MANOS</small><strong>MALEDICTA</strong><em>Una nueva aventura</em></div><b>✦</b></div>'
   },
   {
-    title: 'Seleccioná INT',
-    text: 'Hacé clic en el selector de cuenta, junto a tu ID, y elegí INT (International). Las donaciones a Maledicta llegan únicamente desde INT.',
-    art: `
-      <div class="mascot-art mascot-art--regions" aria-label="INT destacada frente a EU">
-        <span class="mascot-region mascot-region--eu"><small>REGIÓN</small><strong>EU</strong><em>Saldo independiente</em></span>
-        <span class="mascot-region mascot-region--int"><small>REGIÓN</small><strong>INT</strong><em>✓ Maledicta</em></span>
-      </div>`,
-    note: 'EU e INT tienen saldos independientes. El crédito de EU no se transfiere a INT.'
+    title: 'Donaciones por PayPal',
+    text: 'Durante esta etapa, PayPal es el único medio para colaborar con Maledicta.',
+    art: '<div class="mascot-art mascot-art--wallet" aria-label="Aportes mediante PayPal"><div class="mascot-wallet"><span>EL TESORO DEL ONI</span><strong>PayPal</strong><b>♡ Cada aporte cuenta</b></div><div class="mascot-payments"><span>Traslado</span><span>Mantenimiento</span></div></div>',
+    link: `<a class="mascot-action-link" href="${PAYPAL_URL}" target="_blank" rel="noopener noreferrer">Colaborar mediante PayPal <span aria-hidden="true">↗</span></a>`
   },
   {
-    title: 'Cargá crédito',
-    text: 'Desde INT, abrí la sección de crédito, elegí el importe y completá el pago con un medio disponible.',
-    art: `
-      <div class="mascot-art mascot-art--wallet" aria-label="Ilustración de cartera y opciones de pago">
-        <div class="mascot-wallet"><span>GPORTAL · INT</span><strong>Mi crédito</strong><b>＋ Cargar saldo</b></div>
-        <div class="mascot-payments"><span>💳 Tarjeta</span><span>◉ Otros medios</span><small>Las opciones pueden variar por país.</small></div>
-      </div>`,
-    note: 'Asegurate de seguir en INT antes de cargar. Revisá en GPORTAL qué métodos están disponibles para tu región.'
-  },
-  {
-    title: 'Abrí el enlace de Maledicta',
-    text: 'Ingresá al enlace oficial de donación de Maledicta. Verificá que la página indique el servidor correcto.',
-    art: `
-      <div class="mascot-art mascot-art--portal" aria-label="Acceso al portal de donaciones de Maledicta">
-        <span class="mascot-portal-seal">M</span><div><small>GPORTAL · INT</small><strong>MALEDICTA</strong><em>Portal de donación</em></div><b>↗</b>
-      </div>`,
-    link: `<a class="mascot-action-link mascot-action-link--bright" href="${DONATION_URL}" target="_blank" rel="noopener noreferrer">Abrir donación de Maledicta <span aria-hidden="true">↗</span></a>`
-  },
-  {
-    title: 'Enviá tu donación',
-    text: 'Escribí una descripción, indicá el importe que quieras aportar y confirmá con Enviar en GPORTAL.',
-    art: `
-      <div class="mascot-art mascot-art--donation" aria-label="Ejemplo de formulario de donación">
-        <strong>Donación · Maledicta</strong>
-        <label>Descripción <input type="text" value="Donación para Maledicta" aria-label="Descripción sugerida" /></label>
-        <label>Importe <input class="mascot-amount" type="number" min="0" step="any" placeholder="Elegí tu importe" aria-label="Importe a elección" /></label>
-        <small>Ejemplo visual: completá y confirmá los datos en GPORTAL. Revisá INT antes de enviar.</small>
-      </div>`,
-    link: `<a class="mascot-action-link" href="${DONATION_URL}" target="_blank" rel="noopener noreferrer">Continuar en GPORTAL <span aria-hidden="true">↗</span></a>`
+    title: 'Nos preparamos para la mudanza',
+    text: 'Maledicta está preparando la migración a otro proveedor de hosting. Cada aporte ayuda a financiar el traslado y el mantenimiento del servidor.',
+    art: '<div class="mascot-art mascot-art--donation" aria-label="Preparativos para la migración del servidor"><strong>Próxima parada: nuevo hogar</strong><small>El castillo y el servidor también necesitan cajas.</small></div>',
+    note: 'El Oni lleva la bolsa de monedas. Lunita supervisa que alcance para su habitación.'
   }
 ];
 
 const line = (text, mood = 'curious') => ({ text, mood });
 const dialogueBanks = {
   welcome: [
-    line('¡Eh! ¡Tú! Soy la pequeña guardiana de Maledicta. Llevo horas patrullando y mi estómago ya ruge...', 'hungry'),
-    line('¡Saludos, viajera! Vigilo estas tierras, aunque una guerrera con hambre pierde hasta la cuenta de sus monedas.', 'proud')
+    line('¡Hola! Soy Lunita, guardiana de Maledicta. El Oni ganó la disputa del tesoro... y yo gané una historia buenísima para contar.', 'proud'),
+    line('¡Saludos, viajera! Vigilo estas tierras y finjo que no me dolió perder la batalla económica contra el Oni.', 'playful')
   ],
   spontaneous: [
-    line('Qué lindo sería tener una monedita para comprarme algo calentito... ¡El invierno nórdico es cruel!', 'hungry'),
-    line('¿Sabías que los grandes reinos se mantienen con grandes tesoros? Bueno... con algunos pequeños también.', 'curious'),
-    line('Hoy soñé con un banquete. Había carne, hidromiel y una montaña de monedas. ¡Qué sueño tan hermoso!', 'cheerful'),
-    line('Estoy pensando en renovar mi armadura. Quizás Maledicta tenga algún benefactor generoso por aquí...', 'proud'),
-    line('¡Qué tranquilidad! Casi puedo escuchar las monedas llegando al reino...', 'curious'),
-    line('Una guerrera tiene muchas responsabilidades. Comer, entrenar, dormir y cuidar que las arcas del reino sigan respirando.', 'proud'),
-    line('¿Vos también sentís ese aroma? Creo que alguien está cocinando... O quizás estoy imaginando cosas por el hambre.', 'hungry'),
-    line('Crom me dio fuerza, valor y una espada. ¡Alguien podría darme unas monedas para completar el equipo!', 'playful'),
-    line('Qué hermoso sería despertar mañana con las provisiones llenas. ¡Una puede tener sueños ambiciosos!', 'dreamy'),
-    line('Estoy practicando mi sonrisa de agradecimiento. ¿Qué tal me sale?', 'cheerful'),
-    line('Los bardos cuentan historias de héroes legendarios. ¡Algún día cantaré sobre quienes ayudaron a Maledicta!', 'grateful'),
-    line('¡Una pequeña moneda puede hacer una gran diferencia! Además, me vendría estupendamente para el almuerzo.', 'hungry'),
-    line('Me pregunto cuántas monedas hacen falta para llenar una despensa... Por curiosidad, claro.', 'curious'),
-    line('¡Qué orgullosa estoy de pertenecer a Maledicta! Aunque estaría todavía más orgullosa con un buen plato de estofado.', 'proud'),
-    line('Tengo una teoría: cuanto más felices están los habitantes, más posibilidades hay de que aparezcan monedas en las arcas. ¡Habrá que comprobarlo!', 'playful')
+    line('Bueno… el Oni ganó. Se quedó con el tesoro y ahora también administra la billetera. Yo solamente superviso que no se lo gaste en comida.', 'proud'),
+    line('¡Atención, habitantes de Maledicta! El Oni ha tomado el control de las donaciones. Se acepta PayPal y se agradece cada moneda para nuestra próxima mudanza.', 'surprised'),
+    line('Yo tenía un plan brillante para conseguir monedas… después apareció el Oni con una cuenta de PayPal. Admito que su estrategia funcionó.', 'blushing'),
+    line('¿Escuchaste? ¡Nos mudamos de proveedor! El Oni dice que necesita fondos para transportar el castillo. Espero que también haya presupuestado mi habitación.', 'curious'),
+    line('El Oni ganó la batalla económica. Yo gané experiencia, una pequeña crisis de orgullo y permiso para seguir hablando con ustedes.', 'playful'),
+    line('Si querés ayudar a Maledicta, el Oni tiene la información de PayPal. Yo puedo acompañarte moralmente durante la operación.', 'grateful'),
+    line('¡El tesoro cambió de manos! Ahora las monedas pasan por PayPal y ayudan a preparar el nuevo hogar de nuestro servidor.', 'surprised'),
+    line('El Oni está muy ocupado contando aportes. Dice que cada moneda nos acerca al nuevo proveedor. Yo estoy ocupada vigilando que cuente bien.', 'proud'),
+    line('Antes soñaba con conquistar castillos. Ahora sueño con un servidor estable y una mudanza sin dragones incendiando los muebles.', 'dreamy'),
+    line('El Oni me ganó por estrategia, por fuerza y por tener una cuenta de PayPal. Definitivamente tengo que mejorar mis habilidades administrativas.', 'blushing'),
+    line('¡Se viene una mudanza! El servidor necesita un nuevo hogar y el Oni ya está juntando monedas. Yo llevo las cajas… bueno, algunas.', 'cheerful'),
+    line('Dicen que el dinero no compra la felicidad. Aunque puede ayudarnos a conseguir un servidor mejor, y eso me pone bastante feliz.', 'grateful'),
+    line('El Oni prometió que, cuando terminemos la migración, habrá una celebración. Estoy negociando que incluya un banquete para mí.', 'playful'),
+    line('¿Querés ayudar a Maledicta a cambiar de hogar? PayPal es el camino. El Oni se encarga del tesoro y yo de poner cara de agradecida.', 'grateful'),
+    line('¡Qué ironía! Pasé tanto tiempo buscando tesoros y ahora el Oni encontró uno en PayPal. Voy a tener que actualizar mi mapa.', 'curious'),
+    line('El Oni dice que cada aporte cuenta. Yo digo que también cuenta cada persona que sigue acompañando a Maledicta durante esta aventura.', 'proud'),
+    line('Nuestro próximo destino está decidido: un nuevo proveedor para Maledicta. El Oni lleva la bolsa de monedas y yo llevo mi mejor sonrisa.', 'cheerful'),
+    line('¡No le cuentes al Oni que estoy aprendiendo a administrar PayPal! Si se entera, capaz que me pone a trabajar en contabilidad.', 'playful'),
+    line('El Oni ganó esta ronda, pero yo sigo siendo la guerrera más simpática del castillo. Además, puedo recordarte que las donaciones por PayPal ayudan con la mudanza.', 'proud'),
+    line('Gracias por seguir acompañando a Maledicta. Cada aporte mediante PayPal ayuda a construir esta nueva etapa. El Oni manda saludos… y yo también, aunque todavía estoy procesando mi derrota.', 'grateful')
   ],
   drag: [
     line('¡Wooooow! ¡Me mareoooo!', 'dizzy'),
     line('¡Esooo! ¡Ese lugar tiene mejor luz!', 'cheerful'),
-    line('¡Despacio, despacio! ¡Que todavía tengo el desayuno dando vueltas!', 'dizzy'),
+    line('¡Despacio, despacio! ¡Que todavía tengo el orgullo dando vueltas!', 'dizzy'),
     line('¡JA! ¡Siempre quise volar!', 'cheerful'),
-    line('¡Por Crom! ¡Qué paseo! ¿Esto viene incluido con las donaciones?', 'surprised'),
-    line('¡Más a la izquierda! ¡Ahí parece que hay mejor comida!', 'hungry'),
+    line('¡Qué paseo! ¡Así voy a inspeccionar el nuevo hogar del servidor!', 'surprised'),
+    line('¡Más a la izquierda! ¡Creo que por ahí el Oni escondió el tesoro!', 'curious'),
     line('¡Uy! ¡Me estás despeinando! ¡Mi melena es patrimonio nórdico!', 'blushing'),
-    line('¡Qué vistas! Desde aquí hasta puedo ver las arcas del reino... ¿Están vacías todavía?', 'curious'),
+    line('¡Qué vistas! Desde aquí puedo ver al Oni contando sus monedas otra vez.', 'curious'),
     line('¡Jajajaja! ¡Soy una guerrera, no una bolsa de papas!', 'playful'),
-    line('¡Ese rincón me gusta! Tiene pinta de ser un buen lugar para recibir benefactores.', 'proud'),
+    line('¡Ese rincón me gusta! Desde aquí puedo supervisar la mudanza.', 'proud'),
     line('¡Cuidado con mi espada! ¡La última vez casi corto una pestaña!', 'surprised'),
     line('¡Qué elegante traslado! Deberías trabajar en la realeza.', 'grateful'),
-    line('¡Arriba, arriba! ¡Quiero ver si hay algún tesoro escondido!', 'curious'),
-    line('¡Me estás dando más vueltas que un comerciante contando sus monedas!', 'dizzy'),
+    line('¡Arriba, arriba! ¡Quiero ver si el Oni dejó algún tesoro escondido!', 'curious'),
+    line('¡Me estás dando más vueltas que al plan de mudanza del castillo!', 'dizzy'),
     line('¡Ahí, ahí! ¡Ese es mi nuevo puesto de vigilancia!', 'proud')
   ],
   release: [
     line('¡Puf! ¡Aterrizaje perfecto!', 'cheerful'),
     line('Creo que voy a necesitar un minuto para recuperar la dignidad.', 'blushing'),
-    line('¡Este sitio tiene potencial! Quizás hasta consiga un patrocinador.', 'curious'),
+    line('¡Este sitio tiene potencial! Quizás hasta consiga una oficina lejos de contabilidad.', 'curious'),
     line('¡Gracias por el transporte, noble criatura!', 'grateful'),
-    line('¡Aquí me quedo! Desde este lugar puedo vigilar las arcas.', 'proud'),
-    line('¡Qué buena ubicación! Ahora solo falta que aparezca un alma generosa.', 'cheerful'),
-    line('¡Listo! Ya elegí mi nuevo trono. Acepto monedas como tributo.', 'playful')
+    line('¡Aquí me quedo! Desde este lugar puedo vigilar que el Oni cuente bien.', 'proud'),
+    line('¡Qué buena ubicación! Ahora puedo supervisar los preparativos de la mudanza.', 'cheerful'),
+    line('¡Listo! Ya elegí mi nuevo trono. El Oni puede quedarse con el tesoro, pero el trono es mío.', 'playful')
   ],
   discord: [
     line('¡Ey, ese es el Discord de Maledicta! ¡No me tapes con tu melena, Jojo!', 'playful'),
     line('¡Compañero, paso! El logo también tiene que salir en la foto.', 'cheerful'),
-    line('¡Duelo amistoso! Yo vigilo las arcas y vos cuidás el chat, ¿trato hecho?', 'proud'),
-    line('¡No te pongas celoso, Discord! Compartimos las monedas y el estofado.', 'playful'),
+    line('¡Duelo amistoso! Yo vigilo la mudanza y vos cuidás el chat, ¿trato hecho?', 'proud'),
+    line('¡No te pongas celoso, Discord! El Oni ya se quedó con el tesoro.', 'playful'),
     line('¡Uy, perdón, colega! Casi te piso el canal de bienvenida.', 'blushing'),
     line('¡A la cuenta de tres, choque de escudos! Uno, dos... mejor vamos por hidromiel.', 'cheerful')
   ],
   oni: [
     line('¡Eh! ¡Cuidado con esos cuernos! ¡Compartimos el reino, grandulón!', 'surprised'),
     line('¡No ocupes todo el espacio! ¡Yo también tengo que patrullar!', 'playful'),
-    line('¡Vaya choque! Espero que tus cuatro colas estén bien.', 'curious')
+    line('¡Vaya choque! Espero que tus cuatro colas estén bien.', 'curious'),
+    line('¡Ahí viene el campeón del tesoro! ¿Ya terminaste de contar o necesitás otra supervisora?', 'playful')
   ],
   click: [
-    line('¡Oh! ¡Alguien quiere hablar conmigo! ¿Traés noticias del reino? ¿O quizás unas monedas?', 'surprised'),
-    line('¡Aquí estoy! Siempre disponible para conversaciones, aventuras y pequeños aportes al tesoro.', 'cheerful'),
-    line('¿Necesitás ayuda? Soy experta en supervivencia, espadas y detectar personas generosas.', 'proud'),
-    line('¡Decime! Tengo toda la atención del mundo. Bueno... casi toda. Mi estómago también reclama atención.', 'hungry'),
-    line('¡Bienvenido! ¿Te cuento cómo ayudar a mantener nuestro pequeño reino?', 'curious'),
-    line('¡Qué alegría verte! Estaba pensando justamente en Maledicta y en todas las cosas que podríamos hacer con un poquito de ayuda.', 'grateful')
+    line('¡Oh! ¡Alguien quiere hablar conmigo! ¿Traés noticias de la mudanza?', 'surprised'),
+    line('¡Aquí estoy! Siempre disponible para conversaciones, aventuras y para vigilar el tesoro del Oni.', 'cheerful'),
+    line('¿Necesitás ayuda? Soy experta en supervivencia, espadas y detectar planes de mudanza sospechosos.', 'proud'),
+    line('¡Decime! Tengo toda la atención del mundo. Bueno... casi toda. Todavía estoy pensando en mi derrota.', 'playful'),
+    line('¡Bienvenido! ¿Te cuento cómo ayudar a Maledicta en esta nueva etapa?', 'curious'),
+    line('¡Qué alegría verte! El Oni dice que todo marcha según su plan. Yo digo que lo vigilemos.', 'grateful')
   ],
   wake: [
     line('¡Cinco minutitos más...! ¿Eh? ¿Hay comida? ¡YA DESPERTÉ!', 'surprised'),
-    line('¡Buenos días! ¿Me perdí alguna donación mientras dormía?', 'curious'),
-    line('¡Por Crom! ¡Qué siesta! Creo que hasta soñé con un cofre lleno de monedas.', 'dreamy'),
+    line('¡Buenos días! ¿Me perdí alguna novedad sobre la mudanza mientras dormía?', 'curious'),
+    line('¡Qué siesta! Creo que soñé con un cofre lleno de monedas que el Oni no había visto.', 'dreamy'),
     line('¡Estoy lista para otra jornada de aventuras! ¿Vos cómo venís?', 'cheerful'),
     line('¡Qué bueno que volviste! Ya estaba empezando a hablar con mi espada.', 'grateful')
   ],
   linger: [
     line('¿Seguís ahí? ¡Me gusta tu compañía!', 'grateful'),
     line('Creo que estamos haciendo buena pareja de aventuras. Vos navegás y yo superviso.', 'playful'),
-    line('Tengo una pregunta importante... ¿Cuándo fue la última vez que comiste algo rico? Porque yo ya perdí la cuenta.', 'hungry'),
-    line('¡Qué paciencia tenés! Esa cualidad también sirve para llenar un cofre de monedas.', 'cheerful'),
-    line('Si te quedás un ratito más, puedo enseñarte algo sobre las donaciones de Maledicta.', 'curious')
-  ],
-  guide: [
-    line('¡OOOH! ¡Vamos a hablar de tesoros!', 'surprised'),
-    line('¡Acá comienza la aventura! Te voy a mostrar cómo colaborar con nuestro reino.', 'cheerful'),
-    line('¡Preparate! En cinco pasos te convierto en un benefactor legendario.', 'proud'),
-    line('¡Mirá qué sencillo! Hasta yo podría hacerlo con una sola mano... aunque necesito las dos para comer.', 'hungry'),
-    line('¡Cada aporte ayuda a mantener encendidas las fogatas de Maledicta!', 'grateful')
-  ],
-  finish: [
-    line('¡Y así se forjan las leyendas! Gracias por llegar hasta el final.', 'grateful'),
-    line('¡Ahora ya conocés el camino hacia el tesoro de Maledicta!', 'proud'),
-    line('¡Excelente trabajo! Voy a contarle al reino que tenemos visitantes muy generosos.', 'cheerful'),
-    line('¡Mi pancita y las arcas del reino te lo agradecen!', 'hungry'),
-    line('¡Que Crom ilumine tu camino! Y que algún día nos volvamos a encontrar frente a un gran banquete.', 'grateful')
+    line('Tengo una pregunta importante... ¿el Oni ya terminó de contar sus monedas?', 'curious'),
+    line('¡Qué paciencia tenés! Esa cualidad va a venir bien durante la mudanza.', 'cheerful'),
+    line('Si te quedás un ratito más, te cuento cómo el Oni ganó la batalla del tesoro.', 'curious')
   ]
 };
 
@@ -179,31 +135,31 @@ const readSavedState = () => {
 };
 
 export const initializeMascot = () => {
-  if (document.querySelector('#maledicta-mascot')) return;
+  if (document.querySelector('#maledicta-lunita')) return;
   const saved = readSavedState();
   const root = document.createElement('div');
-  root.id = 'maledicta-mascot';
+  root.id = 'maledicta-lunita';
   root.className = 'maledicta-mascot';
   root.innerHTML = `
     <div class="mascot-speech" hidden role="status"></div>
-    <button class="mascot-companion" type="button" aria-label="Abrir la guía de donaciones" aria-expanded="false" aria-controls="mascot-support-link">
+    <button class="mascot-companion" type="button" aria-label="Hablar con Lunita" title="Pulsa Escape para poner a Lunita a dormir" aria-expanded="false" aria-controls="lunita-paypal-link">
       <span class="mascot-mood-mark" aria-hidden="true"></span>
       <span class="mascot-zs" aria-hidden="true">Z<span>z</span></span>
-      <img src="./assets/maledicta/mascota/guerrera.svg" alt="" width="118" height="140" draggable="false" />
+      <img src="./assets/maledicta/mascota/guerrera.svg" alt="Lunita, guardiana de Maledicta" width="118" height="140" draggable="false" />
       <span class="mascot-food" aria-hidden="true">♡</span>
     </button>
-    <a id="mascot-support-link" class="mascot-support-link" href="${DONATION_URL}" target="_blank" rel="noopener noreferrer" aria-label="Apoyar a Maledicta mediante GPORTAL">
+    <a id="lunita-paypal-link" class="mascot-support-link" href="${PAYPAL_URL}" target="_blank" rel="noopener noreferrer" aria-label="Apoyar a Maledicta mediante PayPal">
       <span aria-hidden="true">♡</span> Apoyar <span aria-hidden="true">↗</span>
     </a>
-    <section class="mascot-guide" aria-label="Guía de donaciones a Maledicta" hidden>
+    <section class="mascot-guide" aria-label="Información de la migración de Maledicta" hidden>
       <header class="mascot-guide-header">
         <span class="mascot-guide-emblem" aria-hidden="true">M</span>
-        <div><small>GUÍA DE DONACIONES</small><strong>Alimentá al reino y ayudá a Maledicta</strong></div>
+        <div><small>LUNITA Y EL TRIUNFO DEL ONI</small><strong>Una nueva etapa para Maledicta</strong></div>
         <button class="mascot-close" type="button" data-mascot-action="sleep" aria-label="Cerrar y poner a dormir">×</button>
       </header>
       <div class="mascot-region-warning" role="note">
-        <strong><span aria-hidden="true">!</span> IMPORTANTE: DONÁ SIEMPRE DESDE TU CUENTA INT (INTERNATIONAL).</strong>
-        <p>Las donaciones a Maledicta llegan únicamente desde INT. Verificá la región antes de cargar crédito y enviar. EU e INT tienen saldos independientes.</p>
+        <strong>El Oni ganó la disputa del tesoro.</strong>
+        <p>Las donaciones se reciben exclusivamente mediante PayPal para ayudar a financiar la migración de hosting y el mantenimiento del servidor.</p>
       </div>
       <div class="mascot-progress" aria-label="Progreso de la guía"></div>
       <div class="mascot-guide-content"></div>
@@ -223,6 +179,7 @@ export const initializeMascot = () => {
   let completed = saved.completed === true;
   let welcomed = saved.welcomed === true;
   let speechTimer;
+  let supportTimer;
   let moodTimer;
   let autonomousTimer;
   let sleepYawnTimer;
@@ -260,64 +217,11 @@ export const initializeMascot = () => {
     }
   };
   const positionSpeech = () => {
-    if (speech.hidden) return;
-    const margin = 10;
-    const gap = 12;
-    const mascot = companion.getBoundingClientRect();
-    const bubble = speech.getBoundingClientRect();
-    const viewportWidth = document.documentElement.clientWidth;
-    const viewportHeight = window.innerHeight;
-    const bubbleWidth = bubble.width;
-    const bubbleHeight = bubble.height;
-    const centerX = mascot.left + mascot.width / 2;
-    const centerY = mascot.top + mascot.height / 2;
-    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-    const centeredLeft = clamp(centerX - bubbleWidth / 2, margin, viewportWidth - bubbleWidth - margin);
-    const centeredTop = clamp(centerY - bubbleHeight / 2, margin, viewportHeight - bubbleHeight - margin);
-    const candidates = [
-      { anchor: 'top', left: centeredLeft, top: mascot.top - bubbleHeight - gap },
-      { anchor: 'bottom', left: centeredLeft, top: mascot.bottom + gap },
-      { anchor: 'left', left: mascot.left - bubbleWidth - gap, top: centeredTop },
-      { anchor: 'right', left: mascot.right + gap, top: centeredTop }
-    ];
-    const overlapsMascot = ({ left, top }) => left < mascot.right
-      && left + bubbleWidth > mascot.left
-      && top < mascot.bottom
-      && top + bubbleHeight > mascot.top;
-    const overlapsOtherSpeech = ({ left, top }) => {
-      const otherSpeech = document.querySelector('.oni-speech');
-      if (!otherSpeech || otherSpeech.hidden) return false;
-      const other = otherSpeech.getBoundingClientRect();
-      return left < other.right && left + bubbleWidth > other.left
-        && top < other.bottom && top + bubbleHeight > other.top;
-    };
-    const fits = ({ left, top }) => left >= margin
-      && top >= margin
-      && left + bubbleWidth <= viewportWidth - margin
-      && top + bubbleHeight <= viewportHeight - margin
-      && !overlapsMascot({ left, top })
-      && !overlapsOtherSpeech({ left, top });
-    let placement = candidates.find((candidate) => fits(candidate) && !overlapsMascot(candidate));
-    if (!placement) {
-      const preferTop = mascot.top >= viewportHeight - mascot.bottom;
-      placement = {
-        anchor: preferTop ? 'top' : 'bottom',
-        left: centeredLeft,
-        top: clamp(
-          preferTop ? mascot.top - bubbleHeight - gap : mascot.bottom + gap,
-          margin,
-          viewportHeight - bubbleHeight - margin
-        )
-      };
-    }
-    speech.style.left = `${placement.left}px`;
-    speech.style.top = `${placement.top}px`;
-    speech.dataset.anchor = placement.anchor;
-    speech.style.setProperty(
-      '--mascot-tail-offset',
-      `${placement.anchor === 'top' || placement.anchor === 'bottom'
-        ? clamp(centerX - placement.left, 14, bubbleWidth - 14)
-        : clamp(centerY - placement.top, 14, bubbleHeight - 14)}px`
+    positionSpeechBubble(
+      speech,
+      companion,
+      document.querySelector('.oni-speech'),
+      '--mascot-tail-offset'
     );
   };
   const checkDiscordCollision = () => {
@@ -355,6 +259,7 @@ export const initializeMascot = () => {
   const checkOniCollision = () => {
     const oni = document.querySelector('#maledicta-oni');
     const collided = resolveCharacterCollision(root, oni);
+    if (collided) document.dispatchEvent(new Event('maledicta:characters-repositioned'));
     if (!collided) {
       characterOverlap = false;
       return;
@@ -395,7 +300,7 @@ export const initializeMascot = () => {
     const maxLeft = Math.max(margin, viewportWidth - panelWidth - margin);
     const maxTop = Math.max(margin, viewportHeight - panelHeight - margin);
     const centeredLeft = clamp(mascot.left + mascot.width / 2 - panelWidth / 2, margin, maxLeft);
-    const characters = [...document.querySelectorAll('#maledicta-mascot, #maledicta-oni')]
+    const characters = [...document.querySelectorAll('#maledicta-lunita, #maledicta-oni')]
       .map((character) => character.getBoundingClientRect());
     const leftCandidates = [
       centeredLeft,
@@ -459,7 +364,7 @@ export const initializeMascot = () => {
     };
     const right = position.left + panel.offsetWidth;
     const bottom = position.top + panel.offsetHeight;
-    const overlapsCharacter = [...document.querySelectorAll('#maledicta-mascot, #maledicta-oni')]
+    const overlapsCharacter = [...document.querySelectorAll('#maledicta-lunita, #maledicta-oni')]
       .some((character) => {
         if (character === root) return false;
         const bounds = character.getBoundingClientRect();
@@ -473,10 +378,15 @@ export const initializeMascot = () => {
     panel.style.bottom = 'auto';
     return true;
   };
-  const clampPosition = (left, top) => ({
-    left: Math.max(8, Math.min(window.innerWidth - root.offsetWidth - 8, left)),
-    top: Math.max(8, Math.min(window.innerHeight - root.offsetHeight - 8, top))
-  });
+  const supportLink = root.querySelector('.mascot-support-link');
+  const positionSupportLink = () => positionCharacterActionLink(supportLink, companion.querySelector('img'));
+  const clampPosition = (left, top) => {
+    const supportClearance = root.classList.contains('is-support-open') ? 12 : 0;
+    return {
+      left: Math.max(8, Math.min(window.innerWidth - root.offsetWidth - 8, left)),
+      top: Math.max(8, Math.min(window.innerHeight - root.offsetHeight - 8 - supportClearance, top))
+    };
+  };
   const setPosition = (left, top, shouldSave = true) => {
     const position = clampPosition(left, top);
     root.style.left = `${position.left}px`;
@@ -485,13 +395,28 @@ export const initializeMascot = () => {
     root.style.bottom = 'auto';
     positionSpeech();
     positionGuide();
+    if (root.classList.contains('is-support-open')) positionSupportLink();
     if (shouldSave) save();
+  };
+  document.addEventListener('maledicta:characters-repositioned', positionSupportLink);
+  const hideSupportLink = () => {
+    window.clearTimeout(supportTimer);
+    supportTimer = null;
+    root.classList.remove('is-support-open');
+    companion.setAttribute('aria-expanded', 'false');
+  };
+  const showSupportLink = () => {
+    window.clearTimeout(supportTimer);
+    root.classList.add('is-support-open');
+    companion.setAttribute('aria-expanded', 'true');
+    setPosition(root.offsetLeft, root.offsetTop, false);
+    supportTimer = window.setTimeout(hideSupportLink, 4000);
   };
   if (Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
     setPosition(saved.left, saved.top, false);
   }
   root.classList.toggle('is-sleeping', sleeping);
-  companion.setAttribute('aria-label', sleeping ? 'Despertar y abrir la guía de donaciones' : 'Abrir la guía de donaciones');
+  companion.setAttribute('aria-label', sleeping ? 'Despertar a Lunita' : 'Hablar con Lunita');
   if (completed) root.classList.add('is-celebrating');
 
   const stopAutonomousTimer = () => {
@@ -542,7 +467,7 @@ export const initializeMascot = () => {
     positionSpeech();
     companion.dataset.mood = entry.mood;
     root.classList.add(`is-${entry.mood}`);
-    const duration = Math.min(7000, Math.max(4000, entry.text.length * 35));
+    const duration = Math.min(7000, Math.max(4000, entry.text.length * 35)) + 2000;
     speechTimer = window.setTimeout(() => { speech.hidden = true; }, duration);
     moodTimer = window.setTimeout(clearMood, 1800);
   };
@@ -578,8 +503,8 @@ export const initializeMascot = () => {
           <div class="mascot-finale-stars" aria-hidden="true">✦　✧　✦</div>
           <span class="mascot-finale-icon" aria-hidden="true">♡</span>
           <h2>¡Gracias por acompañar a Maledicta!</h2>
-          <p>La guía está completa. Si querés colaborar con el servidor, podés abrir el portal oficial de donación. La página no puede comprobar si se realizó un pago.</p>
-          <a class="mascot-action-link mascot-action-link--bright" href="${DONATION_URL}" target="_blank" rel="noopener noreferrer">Abrir donación de Maledicta <span aria-hidden="true">↗</span></a>
+          <p>El Oni ganó la disputa y administra las donaciones. Los aportes mediante PayPal ayudan a financiar la migración y el mantenimiento del servidor.</p>
+          <a class="mascot-action-link mascot-action-link--bright" href="${PAYPAL_URL}" target="_blank" rel="noopener noreferrer">Colaborar mediante PayPal <span aria-hidden="true">↗</span></a>
         </div>`;
       footer.innerHTML = `<button type="button" class="mascot-nav-button" data-mascot-action="back">← Volver a la guía</button><button type="button" class="mascot-nav-button mascot-nav-button--primary" data-mascot-action="sleep">Listo</button>`;
       return;
@@ -604,10 +529,10 @@ export const initializeMascot = () => {
     root.classList.remove('is-sleeping');
     root.classList.remove('is-yawning');
     root.classList.add('is-excited');
-    root.classList.add('is-support-open');
+    showSupportLink();
     panel.hidden = false;
     companion.setAttribute('aria-expanded', 'true');
-    companion.setAttribute('aria-label', 'Hablar con la guardiana');
+    companion.setAttribute('aria-label', 'Hablar con Lunita');
     renderGuide();
     positionGuide();
     sayRandom(dialogueBank);
@@ -622,6 +547,7 @@ export const initializeMascot = () => {
   const sleep = () => {
     sleeping = true;
     stopAutonomousTimer();
+    hideSupportLink();
     window.clearTimeout(pendingDialogueTimer);
     clearDialogue();
     panel.hidden = true;
@@ -631,7 +557,7 @@ export const initializeMascot = () => {
     panel.style.right = '';
     panel.style.bottom = '';
     companion.setAttribute('aria-expanded', 'false');
-    companion.setAttribute('aria-label', 'Despertar y abrir la guía de donaciones');
+    companion.setAttribute('aria-label', 'Despertar a Lunita');
     root.classList.add('is-sleeping');
     setPosition(window.innerWidth - root.offsetWidth - 8, window.innerHeight - root.offsetHeight - 8);
     scheduleSleepYawn();
@@ -678,6 +604,7 @@ export const initializeMascot = () => {
     if (Math.abs(dx) + Math.abs(dy) > 8) moved = true;
     if (moved) {
       event.preventDefault();
+      showSupportLink();
       if (!dragAnnounced) {
         dragAnnounced = true;
         root.classList.add('is-dragging');
@@ -745,11 +672,14 @@ export const initializeMascot = () => {
 
   companion.addEventListener('click', () => {
     if (companion.dataset.dragged === 'true') return;
-    if (panel.hidden) {
-      openGuide(sleeping ? 'wake' : 'guide');
-    } else {
-      sayRandom('click');
-    }
+    const wasSleeping = sleeping;
+    sleeping = false;
+    root.classList.remove('is-sleeping');
+    window.clearTimeout(sleepYawnTimer);
+    showSupportLink();
+    companion.setAttribute('aria-label', 'Hablar con Lunita');
+    sayRandom(wasSleeping ? 'wake' : 'click');
+    save();
   });
   root.addEventListener('click', (event) => {
     const actionButton = event.target.closest('[data-mascot-action]');
@@ -801,7 +731,7 @@ export const initializeMascot = () => {
     else startAutonomousTimer();
   });
   window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !panel.hidden) sleep();
+    if (event.key === 'Escape' && (!panel.hidden || document.activeElement === companion)) sleep();
   });
 
   if (!sleeping && !welcomed) {

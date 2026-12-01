@@ -61,3 +61,114 @@ export const resolveCharacterCollision = (first, second) => {
   if (!separate(horizontal)) separate(!horizontal);
   return true;
 };
+
+export const positionCharacterActionLink = (link, characterImage) => {
+  const imageBox = characterImage.getBoundingClientRect();
+  const linkWidth = link.offsetWidth;
+  const linkHeight = link.offsetHeight;
+  const viewportWidth = document.documentElement.clientWidth;
+  const maxLeft = Math.max(8, viewportWidth - linkWidth - 8);
+  const maxTop = Math.max(0, window.innerHeight - linkHeight);
+  let top = imageBox.bottom - 7;
+  if (top + linkHeight > window.innerHeight) {
+    top = imageBox.top - linkHeight - 4;
+  }
+  link.style.left = `${Math.max(8, Math.min(maxLeft, imageBox.left + imageBox.width / 2 - linkWidth / 2))}px`;
+  link.style.top = `${Math.max(0, Math.min(maxTop, top))}px`;
+};
+
+export const positionSpeechBubble = (speech, character, otherSpeech, tailOffsetProperty) => {
+  if (speech.hidden) return;
+
+  const margin = 10;
+  const gap = 12;
+  const viewportWidth = document.documentElement.clientWidth;
+  const viewportHeight = window.innerHeight;
+  const characterBox = character.getBoundingClientRect();
+  const bubbleBox = speech.getBoundingClientRect();
+  const otherBox = otherSpeech && !otherSpeech.hidden
+    ? otherSpeech.getBoundingClientRect()
+    : null;
+  const bubbleWidth = bubbleBox.width;
+  const bubbleHeight = bubbleBox.height;
+  const centerX = characterBox.left + characterBox.width / 2;
+  const centerY = characterBox.top + characterBox.height / 2;
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const centeredLeft = clamp(centerX - bubbleWidth / 2, margin, viewportWidth - bubbleWidth - margin);
+  const centeredTop = clamp(centerY - bubbleHeight / 2, margin, viewportHeight - bubbleHeight - margin);
+  const candidates = [
+    { anchor: 'top', left: centeredLeft, top: characterBox.top - bubbleHeight - gap },
+    { anchor: 'bottom', left: centeredLeft, top: characterBox.bottom + gap },
+    { anchor: 'left', left: characterBox.left - bubbleWidth - gap, top: centeredTop },
+    { anchor: 'right', left: characterBox.right + gap, top: centeredTop }
+  ];
+  const rect = ({ left, top }) => ({ left, top, right: left + bubbleWidth, bottom: top + bubbleHeight });
+  const overlapArea = (first, second) => {
+    if (!second) return 0;
+    const width = Math.max(0, Math.min(first.right, second.right) - Math.max(first.left, second.left));
+    const height = Math.max(0, Math.min(first.bottom, second.bottom) - Math.max(first.top, second.top));
+    return width * height;
+  };
+  const fits = (candidate) => {
+    const box = rect(candidate);
+    return candidate.left >= margin
+      && candidate.top >= margin
+      && box.right <= viewportWidth - margin
+      && box.bottom <= viewportHeight - margin
+      && overlapArea(box, characterBox) === 0
+      && overlapArea(box, otherBox) === 0;
+  };
+  let placement = candidates.find(fits);
+
+  if (!placement) {
+    const maxLeft = Math.max(margin, viewportWidth - bubbleWidth - margin);
+    const maxTop = Math.max(margin, viewportHeight - bubbleHeight - margin);
+    const fallback = [];
+    const addFallback = (left, top) => {
+      const position = {
+        left: clamp(left, margin, maxLeft),
+        top: clamp(top, margin, maxTop)
+      };
+      if (!fallback.some((item) => item.left === position.left && item.top === position.top)) {
+        fallback.push(position);
+      }
+    };
+
+    candidates.forEach(({ left, top }) => addFallback(left, top));
+    [margin, centeredLeft, maxLeft].forEach((left) => {
+      [margin, centeredTop, maxTop].forEach((top) => addFallback(left, top));
+    });
+    if (otherBox) {
+      addFallback(otherBox.left, otherBox.top - bubbleHeight - gap);
+      addFallback(otherBox.left, otherBox.bottom + gap);
+      addFallback(otherBox.left - bubbleWidth - gap, otherBox.top);
+      addFallback(otherBox.right + gap, otherBox.top);
+    }
+
+    placement = fallback.reduce((best, candidate) => {
+      const box = rect(candidate);
+      const score = overlapArea(box, otherBox) * 1000000
+        + overlapArea(box, characterBox) * 1000
+        + Math.hypot(candidate.left + bubbleWidth / 2 - centerX, candidate.top + bubbleHeight / 2 - centerY);
+      return !best || score < best.score ? { ...candidate, score } : best;
+    }, null);
+  }
+
+  let anchor = placement.anchor;
+  if (!anchor) {
+    const box = rect(placement);
+    if (box.bottom <= characterBox.top) anchor = 'top';
+    else if (box.top >= characterBox.bottom) anchor = 'bottom';
+    else if (box.right <= characterBox.left) anchor = 'left';
+    else if (box.left >= characterBox.right) anchor = 'right';
+    else anchor = box.top + bubbleHeight / 2 <= centerY ? 'top' : 'bottom';
+  }
+
+  speech.style.left = `${placement.left}px`;
+  speech.style.top = `${placement.top}px`;
+  speech.dataset.anchor = anchor;
+  const tailOffset = anchor === 'top' || anchor === 'bottom'
+    ? clamp(centerX - placement.left, 14, bubbleWidth - 14)
+    : clamp(centerY - placement.top, 14, bubbleHeight - 14);
+  speech.style.setProperty(tailOffsetProperty, `${tailOffset}px`);
+};

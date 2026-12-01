@@ -1,30 +1,43 @@
-import { resolveCharacterCollision } from './character-physics.js';
+import { positionCharacterActionLink, positionSpeechBubble, resolveCharacterCollision } from './character-physics.js';
 
 const STORAGE_KEY = 'maledicta-oni-v1';
 const PAYPAL_URL = 'https://paypal.me/WeCraft?locale.x=es_XC&country.x=AR';
 const spirits = ['red', 'green', 'pink', 'black'];
 const mood = (text, expression = 'spirit') => ({ text, expression });
+let requestedVisibility = true;
+let applyVisibility = () => {};
+
+export const setOniVisibility = (visible) => {
+  if (requestedVisibility === visible) return;
+  requestedVisibility = visible;
+  applyVisibility(visible);
+};
 
 const dialogueBanks = {
   red: [
+    mood('El Oni ganó la disputa del tesoro. PayPal es la única vía para colaborar y acercarnos a nuestro nuevo hogar.', 'proud'),
     mood('Los grandes reinos necesitan grandes voluntades. ¿Vas a dejar que Maledicta crezca sin tu aporte?', 'proud'),
     mood('Hmph... hasta los espíritus más poderosos necesitan recursos para conservar su territorio. PayPal puede ayudarte a fortalecer este reino.', 'stern'),
     mood('Tu pequeña contribución puede alimentar una llama que seguirá ardiendo durante mucho tiempo.', 'fire'),
     mood('Los Oni respetamos a quienes protegen aquello que consideran suyo. Maledicta también merece esa lealtad.', 'proud'),
     mood('Tengo cuatro colas, dos cuernos y un reino que proteger. ¡Ayudame a mantenerlo en pie!', 'stern'),
     mood('Un verdadero aliado deja huella. Tu aporte mediante PayPal puede convertirse en una mejora para todos los habitantes de Maledicta.', 'fire'),
-    mood('Que quede claro: este reino tiene mucho por conquistar. Cada contribución nos acerca a nuestro próximo gran proyecto.', 'proud')
+    mood('Que quede claro: este reino tiene mucho por conquistar. Cada contribución nos acerca a nuestro próximo gran proyecto.', 'proud'),
+    mood('Lunita supervisa mis cuentas. Dice que es por responsabilidad; yo digo que no supera la derrota.', 'proud')
   ],
   green: [
+    mood('Maledicta prepara la migración a otro proveedor. Cada aporte por PayPal ayuda con el traslado y el mantenimiento del servidor.', 'wise'),
     mood('¿Conocés PayPal? Es una forma directa de colaborar con el mantenimiento y crecimiento de Maledicta.', 'calm'),
     mood('Cada contribución ayuda a sostener nuestro servidor de Conan Exiles y mantenerlo disponible para la comunidad.', 'calm'),
     mood('Luna utiliza estos recursos para invertir en herramientas que permiten desarrollar nuevas funcionalidades para Maledicta.', 'wise'),
     mood('Nuestra página web también forma parte del proyecto. Mantenerla y mejorarla requiere recursos y trabajo constante.', 'wise'),
     mood('Las contribuciones recibidas se destinan exclusivamente al desarrollo, mantenimiento y crecimiento de Maledicta.', 'calm'),
     mood('Un pequeño aporte puede convertirse en herramientas, mejoras técnicas y nuevas posibilidades para nuestra comunidad.', 'wise'),
-    mood('La infraestructura, el alojamiento y las nuevas funciones sostienen el proyecto. Cada aporte voluntario ayuda a que Maledicta siga creciendo.', 'calm')
+    mood('La infraestructura, el alojamiento y las nuevas funciones sostienen el proyecto. Cada aporte voluntario ayuda a que Maledicta siga creciendo.', 'calm'),
+    mood('El traslado del servidor no se hace solo. Por suerte, gané la disputa y también sé administrar el presupuesto.', 'wise')
   ],
   pink: [
+    mood('¡El Oni ganó el tesoro! Ahora juntamos aportes por PayPal para mudar Maledicta. ¡Prometo ayudar con las cajas!', 'playful'),
     mood('Onichan~ ¿Sabías que mis cuatro colitas brillan mucho más cuando Maledicta recibe cariño?', 'sweet'),
     mood('¡Kyaa! Quiero seguir siendo el Oni más kawaii de toda la página. ¿Me ayudás a mantener mi energía?', 'sweet'),
     mood('Dicen que las donaciones hacen crecer los reinos... ¡Yo creo que también me hacen más hermoso!', 'playful'),
@@ -32,9 +45,11 @@ const dialogueBanks = {
     mood('Arigatou~ Cada aporte ayuda a mantener vivo este pequeño universo que compartimos.', 'sweet'),
     mood('¡Mis cuernitos están brillando! Creo que Maledicta necesita más proyectos bonitos... y yo quiero verlos todos.', 'playful'),
     mood('Onichan, si querés ayudar a que nuestro rinconcito siga creciendo, podés dejar tu aporte por PayPal. ¡Prometo mover mis cuatro colitas de felicidad!', 'sweet'),
-    mood('¡Qué bonito sería ver Maledicta llena de nuevas aventuras! Cada contribución ayuda a que ese sueño siga tomando forma.', 'playful')
+    mood('¡Qué bonito sería ver Maledicta llena de nuevas aventuras! Cada contribución ayuda a que ese sueño siga tomando forma.', 'playful'),
+    mood('Lunita dice que gané por mi cuenta de PayPal. ¡Yo digo que también fue por mi increíble talento!', 'sweet')
   ],
   black: [
+    mood('Gané la disputa, pero Maledicta sigue siendo de todos. PayPal nos ayuda a preparar el cambio de proveedor y sostener el servidor.', 'soft'),
     mood('¿Sabés...? A veces me pregunto cuánto tiempo podré seguir habitando este pequeño rincón de Maledicta.', 'shy'),
     mood('Me gusta cuando entrás a la página. Por un instante, siento que mi espíritu tiene un lugar al que pertenecer.', 'soft'),
     mood('Maledicta necesita recursos para seguir creciendo... Ojalá pueda acompañarlos durante mucho tiempo.', 'soft'),
@@ -42,7 +57,8 @@ const dialogueBanks = {
     mood('¿Puedo contarte un secreto? Me gustaría seguir aquí cuando vuelvas mañana... y también cuando regreses dentro de muchos meses.', 'soft'),
     mood('Si alguna vez sentís ganas de ayudar a Maledicta, podés hacerlo mediante PayPal. Cada aporte ayuda a que este lugar siga existiendo.', 'shy'),
     mood('Tengo miedo de las sombras que se acercan cuando la energía escasea... Pero todavía hay muchos proyectos por descubrir.', 'soft'),
-    mood('Quiero seguir acompañándote, mostrarte mis cuatro colitas y conocer a quienes llegan a este reino. Si querés ayudar a que Maledicta continúe creciendo, tu aporte será muy valioso.', 'soft')
+    mood('Quiero seguir acompañándote, mostrarte mis cuatro colitas y conocer a quienes llegan a este reino. Si querés ayudar a que Maledicta continúe creciendo, tu aporte será muy valioso.', 'soft'),
+    mood('Lunita todavía procesa su derrota. Yo también proceso la idea de que me toque cargar las cajas durante la mudanza.', 'shy')
   ]
 };
 
@@ -90,6 +106,7 @@ export const initializeOni = () => {
   const root = document.createElement('div');
   root.id = 'maledicta-oni';
   root.className = 'maledicta-oni';
+  root.hidden = !requestedVisibility;
   root.dataset.spirit = spirits.includes(saved.spirit) ? saved.spirit : 'red';
   root.innerHTML = `
     <div class="oni-speech" hidden role="status" aria-live="polite"></div>
@@ -104,9 +121,11 @@ export const initializeOni = () => {
   document.body.append(root);
 
   const companion = root.querySelector('.oni-companion');
+  const supportLink = root.querySelector('.oni-paypal-link');
   const speech = root.querySelector('.oni-speech');
   let spirit = root.dataset.spirit;
   let speechTimer;
+  let supportTimer;
   let pendingDialogueTimer;
   let impactTimer;
   let autonomousTimer;
@@ -120,10 +139,14 @@ export const initializeOni = () => {
   let lastPhrase = '';
   let lastInteractionAt = Date.now();
 
-  const clampPosition = (left, top) => ({
-    left: Math.max(8, Math.min(window.innerWidth - root.offsetWidth - 8, left)),
-    top: Math.max(8, Math.min(window.innerHeight - root.offsetHeight - 8, top))
-  });
+  const positionSupportLink = () => positionCharacterActionLink(supportLink, companion.querySelector('img'));
+  const clampPosition = (left, top) => {
+    const supportClearance = root.classList.contains('is-support-open') ? 12 : 0;
+    return {
+      left: Math.max(8, Math.min(window.innerWidth - root.offsetWidth - 8, left)),
+      top: Math.max(8, Math.min(window.innerHeight - root.offsetHeight - 8 - supportClearance, top))
+    };
+  };
   const setPosition = (left, top, shouldSave = true) => {
     const position = clampPosition(left, top);
     root.style.left = `${position.left}px`;
@@ -131,7 +154,22 @@ export const initializeOni = () => {
     root.style.right = 'auto';
     root.style.bottom = 'auto';
     positionSpeech();
+    if (root.classList.contains('is-support-open')) positionSupportLink();
     if (shouldSave) save();
+  };
+  document.addEventListener('maledicta:characters-repositioned', positionSupportLink);
+  const hideSupportLink = () => {
+    window.clearTimeout(supportTimer);
+    supportTimer = null;
+    root.classList.remove('is-support-open');
+    companion.setAttribute('aria-expanded', 'false');
+  };
+  const showSupportLink = () => {
+    window.clearTimeout(supportTimer);
+    root.classList.add('is-support-open');
+    companion.setAttribute('aria-expanded', 'true');
+    setPosition(root.offsetLeft, root.offsetTop, false);
+    supportTimer = window.setTimeout(hideSupportLink, 4000);
   };
   const save = () => {
     try {
@@ -145,43 +183,12 @@ export const initializeOni = () => {
     }
   };
   const positionSpeech = () => {
-    if (speech.hidden) return;
-    const margin = 10;
-    const gap = 12;
-    const mascot = companion.getBoundingClientRect();
-    const bubble = speech.getBoundingClientRect();
-    const width = document.documentElement.clientWidth;
-    const height = window.innerHeight;
-    const centerX = mascot.left + mascot.width / 2;
-    const centerY = mascot.top + mascot.height / 2;
-    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-    const centeredLeft = clamp(centerX - bubble.width / 2, margin, width - bubble.width - margin);
-    const candidates = [
-      { anchor: 'top', left: centeredLeft, top: mascot.top - bubble.height - gap },
-      { anchor: 'bottom', left: centeredLeft, top: mascot.bottom + gap },
-      { anchor: 'left', left: mascot.left - bubble.width - gap, top: mascot.top + mascot.height / 2 - bubble.height / 2 },
-      { anchor: 'right', left: mascot.right + gap, top: mascot.top + mascot.height / 2 - bubble.height / 2 }
-    ];
-    const overlaps = (a, b) => a.left < b.right && a.left + bubble.width > b.left
-      && a.top < b.bottom && a.top + bubble.height > b.top;
-    const fits = (candidate) => {
-      if (candidate.left < margin || candidate.top < margin
-        || candidate.left + bubble.width > width - margin
-        || candidate.top + bubble.height > height - margin
-        || overlaps(candidate, mascot)) return false;
-      const otherSpeech = document.querySelector('.mascot-speech');
-      if (!otherSpeech || otherSpeech.hidden) return true;
-      return !overlaps(candidate, otherSpeech.getBoundingClientRect());
-    };
-    const placement = candidates.find(fits)
-      || { anchor: 'top', left: centeredLeft, top: clamp(mascot.top - bubble.height - gap, margin, height - bubble.height - margin) };
-    speech.style.left = `${placement.left}px`;
-    speech.style.top = `${placement.top}px`;
-    speech.dataset.anchor = placement.anchor;
-    const tailOffset = placement.anchor === 'top' || placement.anchor === 'bottom'
-      ? clamp(centerX - placement.left, 14, bubble.width - 14)
-      : clamp(centerY - placement.top, 14, bubble.height - 14);
-    speech.style.setProperty('--oni-tail-offset', `${tailOffset}px`);
+    positionSpeechBubble(
+      speech,
+      companion,
+      document.querySelector('.mascot-speech'),
+      '--oni-tail-offset'
+    );
   };
   const say = (entry) => {
     window.clearTimeout(pendingDialogueTimer);
@@ -196,7 +203,7 @@ export const initializeOni = () => {
     speech.hidden = false;
     root.dataset.mood = entry.expression;
     positionSpeech();
-    const duration = Math.min(8000, Math.max(4200, entry.text.length * 38));
+    const duration = Math.min(8000, Math.max(4200, entry.text.length * 38)) + 2000;
     speechTimer = window.setTimeout(() => {
       speech.hidden = true;
       delete root.dataset.mood;
@@ -209,6 +216,7 @@ export const initializeOni = () => {
     return entry;
   };
   const speakRandom = (entries, restartTimer = true) => {
+    if (root.hidden) return;
     const entry = randomEntry(entries);
     if (!entry) return;
     say(entry);
@@ -219,9 +227,10 @@ export const initializeOni = () => {
   };
   const startAutonomousTimer = () => {
     window.clearInterval(autonomousTimer);
-    if (document.hidden) return;
+    autonomousTimer = null;
+    if (document.hidden || root.hidden) return;
     autonomousTimer = window.setInterval(() => {
-      if (document.hidden) {
+      if (document.hidden || root.hidden) {
         window.clearInterval(autonomousTimer);
         autonomousTimer = null;
         return;
@@ -229,6 +238,33 @@ export const initializeOni = () => {
       if (Date.now() - lastInteractionAt < 15000) return;
       speakRandom(dialogueBanks[spirit], false);
     }, 15000);
+  };
+  const stopAutonomousTimer = () => {
+    window.clearInterval(autonomousTimer);
+    autonomousTimer = null;
+  };
+  applyVisibility = (visible) => {
+    if (root.hidden === !visible) return;
+    root.hidden = !visible;
+    if (!visible) {
+      stopAutonomousTimer();
+      hideSupportLink();
+      window.clearTimeout(speechTimer);
+      window.clearTimeout(pendingDialogueTimer);
+      speech.hidden = true;
+      speech.textContent = '';
+      delete root.dataset.mood;
+      return;
+    }
+    if (Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+      setPosition(saved.left, saved.top, false);
+    } else {
+      const bottom = Number.parseFloat(window.getComputedStyle(root).bottom) || 0;
+      setPosition(14, window.innerHeight - root.offsetHeight - bottom, false);
+    }
+    lastInteractionAt = Date.now();
+    startAutonomousTimer();
+    save();
   };
   const setSpirit = (nextSpirit) => {
     spirit = nextSpirit;
@@ -283,8 +319,9 @@ export const initializeOni = () => {
     return true;
   };
   const notifyWarriorContact = () => {
-    const warrior = document.querySelector('#maledicta-mascot');
+    const warrior = document.querySelector('#maledicta-lunita');
     const collided = resolveCharacterCollision(root, warrior);
+    if (collided) document.dispatchEvent(new Event('maledicta:characters-repositioned'));
     if (!collided) {
       overlappingWarrior = false;
       return;
@@ -312,7 +349,9 @@ export const initializeOni = () => {
     }
   };
 
-  if (Number.isFinite(saved.left) && Number.isFinite(saved.top)) setPosition(saved.left, saved.top, false);
+  if (!root.hidden && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+    setPosition(saved.left, saved.top, false);
+  }
 
   root.addEventListener('pointerdown', (event) => {
     if (!event.target.closest('.oni-companion')) return;
@@ -338,6 +377,7 @@ export const initializeOni = () => {
     if (Math.abs(dx) + Math.abs(dy) > 8) moved = true;
     if (!moved) return;
     event.preventDefault();
+    showSupportLink();
     root.classList.add('is-dragging');
     if (root.dataset.dragAnnounced !== 'true') {
       root.dataset.dragAnnounced = 'true';
@@ -369,12 +409,12 @@ export const initializeOni = () => {
   window.addEventListener('mouseup', finishDrag);
   companion.addEventListener('click', () => {
     if (companion.dataset.dragged === 'true') return;
-    const supportOpen = root.classList.toggle('is-support-open');
-    companion.setAttribute('aria-expanded', String(supportOpen));
+    showSupportLink();
     speakRandom(dialogueBanks[spirit]);
   });
 
   document.addEventListener('maledicta:character-contact', () => {
+    if (root.hidden) return;
     const now = Date.now();
     if (now - lastWarriorDialogueAt < 10000) return;
     lastWarriorDialogueAt = now;
@@ -383,6 +423,7 @@ export const initializeOni = () => {
     speakRandom(contactLines);
   });
   window.addEventListener('resize', () => {
+    if (root.hidden) return;
     setPosition(root.offsetLeft, root.offsetTop);
     notifyWarriorContact();
     checkDiscordCollision();
@@ -390,17 +431,18 @@ export const initializeOni = () => {
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      window.clearInterval(autonomousTimer);
-      autonomousTimer = null;
+      stopAutonomousTimer();
       return;
     }
+    if (root.hidden) return;
     lastInteractionAt = Date.now();
     startAutonomousTimer();
   });
-  if (!Number.isFinite(saved.left) || !Number.isFinite(saved.top)) {
-    setPosition(14, window.innerHeight - root.offsetHeight - 10, false);
+  if (!root.hidden && (!Number.isFinite(saved.left) || !Number.isFinite(saved.top))) {
+    const bottom = Number.parseFloat(window.getComputedStyle(root).bottom) || 0;
+    setPosition(14, window.innerHeight - root.offsetHeight - bottom, false);
   }
-  checkDiscordCollision();
+  if (!root.hidden) checkDiscordCollision();
   startAutonomousTimer();
-  save();
+  if (!root.hidden) save();
 };

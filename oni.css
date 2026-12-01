@@ -14,7 +14,7 @@
   left: 14px;
   top: auto;
   right: auto;
-  bottom: 10px;
+  bottom: 32px;
   width: 108px;
   height: 136px;
   color: #fff3ec;
@@ -66,23 +66,23 @@
 }
 
 .oni-paypal-link {
-  position: absolute;
-  top: -18px;
-  left: 50%;
+  position: fixed;
+  top: 0;
+  left: 0;
   z-index: 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-width: 90px;
-  min-height: 25px;
-  padding: 3px 9px;
+  min-width: 78px;
+  min-height: 21px;
+  padding: 2px 7px;
   border: 1px solid rgba(255, 222, 189, .78);
   border-radius: 999px;
   background: linear-gradient(135deg, #581f2a, #a3383e);
   box-shadow: 0 3px 12px rgba(0, 0, 0, .45);
   color: #fff5e8;
-  font-size: .64rem;
+  font-size: .58rem;
   font-weight: 800;
   line-height: 1;
   text-decoration: none;
@@ -90,7 +90,7 @@
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
-  transform: translateX(-50%) translateY(4px);
+  transform: translateY(4px);
   transition: background 250ms ease, box-shadow 250ms ease, opacity 180ms ease, transform 250ms ease, visibility 0s linear 180ms;
 }
 
@@ -98,14 +98,14 @@
   visibility: visible;
   opacity: 1;
   pointer-events: auto;
-  transform: translateX(-50%);
+  transform: translateY(0);
   transition-delay: 0s;
 }
 
 .oni-paypal-link:hover {
   background: linear-gradient(135deg, #7d2939, #cd5c62);
   box-shadow: 0 0 16px rgba(248, 112, 121, .5);
-  transform: translateX(-50%) translateY(-2px);
+  transform: translateY(-2px);
 }
 
 .oni-paypal-link span:first-child {
@@ -319,7 +319,7 @@
 @media (max-width: 560px) {
   .maledicta-oni {
     left: 5px;
-    bottom: 5px;
+    bottom: 34px;
     width: 82px;
     height: 110px;
   }
@@ -331,10 +331,10 @@
   }
 
   .oni-paypal-link {
-    min-width: 78px;
-    min-height: 22px;
-    padding: 2px 6px;
-    font-size: .57rem;
+    min-width: 72px;
+    min-height: 18px;
+    padding: 2px 5px;
+    font-size: .53rem;
   }
 
   .oni-mood-mark {
