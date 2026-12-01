@@ -45,6 +45,7 @@ import {
 } from './grimorio.js';
 import { initializeMascot } from './mascota.js';
 import { initializeOni, setOniVisibility } from './oni.js';
+import { initializeSeth, setSethVisibility } from './seth.js';
 
 const appRoot = document.querySelector('#app');
 const printRoot = document.querySelector('#print-sheet');
@@ -1405,6 +1406,11 @@ const render = () => {
   else if (state.phase === 'entrega') appRoot.innerHTML = renderEntrega();
   else appRoot.innerHTML = renderHub();
   setOniVisibility(state.phase === 'hub' && state.hubSection === 'inicio');
+  setSethVisibility(
+    state.phase === 'hub'
+    && state.hubSection === 'jefes-del-mapa'
+    && !bossGalleryViewer
+  );
   handleGrimoireFilters();
   updateGrimoireProgress();
   fillPrintSheet();
@@ -1746,6 +1752,7 @@ const initialize = async () => {
   render();
   initializeMascot();
   initializeOni();
+  initializeSeth();
 };
 
 initialize();

@@ -86,9 +86,9 @@ export const positionSpeechBubble = (speech, character, otherSpeech, tailOffsetP
   const viewportHeight = window.innerHeight;
   const characterBox = character.getBoundingClientRect();
   const bubbleBox = speech.getBoundingClientRect();
-  const otherBox = otherSpeech && !otherSpeech.hidden
-    ? otherSpeech.getBoundingClientRect()
-    : null;
+  const otherBoxes = (Array.isArray(otherSpeech) ? otherSpeech : [otherSpeech])
+    .filter((item) => item && !item.hidden)
+    .map((item) => item.getBoundingClientRect());
   const bubbleWidth = bubbleBox.width;
   const bubbleHeight = bubbleBox.height;
   const centerX = characterBox.left + characterBox.width / 2;
@@ -109,6 +109,10 @@ export const positionSpeechBubble = (speech, character, otherSpeech, tailOffsetP
     const height = Math.max(0, Math.min(first.bottom, second.bottom) - Math.max(first.top, second.top));
     return width * height;
   };
+  const overlapAreaWithOthers = (box) => otherBoxes.reduce(
+    (total, otherBox) => total + overlapArea(box, otherBox),
+    0
+  );
   const fits = (candidate) => {
     const box = rect(candidate);
     return candidate.left >= margin
@@ -116,7 +120,7 @@ export const positionSpeechBubble = (speech, character, otherSpeech, tailOffsetP
       && box.right <= viewportWidth - margin
       && box.bottom <= viewportHeight - margin
       && overlapArea(box, characterBox) === 0
-      && overlapArea(box, otherBox) === 0;
+      && overlapAreaWithOthers(box) === 0;
   };
   let placement = candidates.find(fits);
 
@@ -138,16 +142,16 @@ export const positionSpeechBubble = (speech, character, otherSpeech, tailOffsetP
     [margin, centeredLeft, maxLeft].forEach((left) => {
       [margin, centeredTop, maxTop].forEach((top) => addFallback(left, top));
     });
-    if (otherBox) {
+    otherBoxes.forEach((otherBox) => {
       addFallback(otherBox.left, otherBox.top - bubbleHeight - gap);
       addFallback(otherBox.left, otherBox.bottom + gap);
       addFallback(otherBox.left - bubbleWidth - gap, otherBox.top);
       addFallback(otherBox.right + gap, otherBox.top);
-    }
+    });
 
     placement = fallback.reduce((best, candidate) => {
       const box = rect(candidate);
-      const score = overlapArea(box, otherBox) * 1000000
+      const score = overlapAreaWithOthers(box) * 1000000
         + overlapArea(box, characterBox) * 1000
         + Math.hypot(candidate.left + bubbleWidth / 2 - centerX, candidate.top + bubbleHeight / 2 - centerY);
       return !best || score < best.score ? { ...candidate, score } : best;

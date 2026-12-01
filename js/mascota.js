@@ -220,7 +220,10 @@ export const initializeMascot = () => {
     positionSpeechBubble(
       speech,
       companion,
-      document.querySelector('.oni-speech'),
+      [
+        document.querySelector('.oni-speech'),
+        document.querySelector('.seth-speech')
+      ],
       '--mascot-tail-offset'
     );
   };

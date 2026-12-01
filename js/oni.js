@@ -186,7 +186,10 @@ export const initializeOni = () => {
     positionSpeechBubble(
       speech,
       companion,
-      document.querySelector('.mascot-speech'),
+      [
+        document.querySelector('.mascot-speech'),
+        document.querySelector('.seth-speech')
+      ],
       '--oni-tail-offset'
     );
   };
