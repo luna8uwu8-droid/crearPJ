@@ -1,13 +1,19 @@
 import { createServer } from 'node:http';
+import { createHash, randomUUID } from 'node:crypto';
 import { createReadStream, promises as fs } from 'node:fs';
-import { extname, join, normalize } from 'node:path';
+import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Busboy from 'busboy';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const port = process.env.PORT || 4173;
+const newsVisitsFile = process.env.MALEDICTA_NEWS_VISITS_FILE
+  || join(root, '..', '.maledicta-data', 'news-visits.json');
+const newsVisitWindow = 24 * 60 * 60 * 1000;
+const newsVisitorCookie = 'maledicta_news_visitor';
 const maxBytes = 10 * 1024 * 1024;
 const allowedMime = new Set(['image/png', 'image/jpeg']);
+let newsVisitsQueue = Promise.resolve();
 
 const readUpload = (request) => new Promise((resolve, reject) => {
   const contentType = request.headers['content-type'] || '';
@@ -53,12 +59,111 @@ const validateUpload = ({ buffer, mime, name }) => {
   return { nombreArchivo: name, tamano: buffer.length, dimensiones: dimensions, fechaSubida: new Date().toISOString() };
 };
 
-const sendJson = (response, status, body) => {
-  response.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': '*' });
+const sendJson = (response, status, body, headers = {}) => {
+  response.writeHead(status, {
+    'content-type': 'application/json; charset=utf-8',
+    'access-control-allow-origin': '*',
+    ...headers
+  });
   response.end(JSON.stringify(body));
 };
 
+const getNewsVisitorId = (request) => {
+  const cookie = (request.headers.cookie || '')
+    .split(';')
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${newsVisitorCookie}=`));
+  const visitorId = cookie?.slice(newsVisitorCookie.length + 1);
+  return visitorId && /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i.test(visitorId)
+    ? visitorId
+    : randomUUID();
+};
+
+const isSameOriginRequest = (request) => {
+  if (request.headers['sec-fetch-site'] === 'cross-site') return false;
+  const origin = request.headers.origin;
+  if (!origin) return true;
+  try {
+    const originUrl = new URL(origin);
+    const forwardedProtocol = String(request.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+    const requestProtocol = request.socket.encrypted || forwardedProtocol === 'https' ? 'https:' : 'http:';
+    return originUrl.host.toLowerCase() === String(request.headers.host || '').toLowerCase()
+      && originUrl.protocol === requestProtocol;
+  } catch {
+    return false;
+  }
+};
+
+const readNewsVisits = async () => {
+  try {
+    const data = JSON.parse(await fs.readFile(newsVisitsFile, 'utf8'));
+    if (!Number.isSafeInteger(data.count) || data.count < 0
+      || !data.visitors || typeof data.visitors !== 'object' || Array.isArray(data.visitors)) {
+      throw new Error('NEWS_VISITS_DATA_INVALID');
+    }
+    for (const timestamp of Object.values(data.visitors)) {
+      if (!Number.isSafeInteger(timestamp) || timestamp < 0) throw new Error('NEWS_VISITS_DATA_INVALID');
+    }
+    return data;
+  } catch (error) {
+    if (error.code === 'ENOENT') return { count: 0, visitors: {} };
+    throw error;
+  }
+};
+
+const registerNewsVisit = (visitorId) => {
+  const operation = newsVisitsQueue.then(async () => {
+    const data = await readNewsVisits();
+    const now = Date.now();
+    const cutoff = now - newsVisitWindow * 2;
+    const visitorKey = createHash('sha256').update(visitorId).digest('hex');
+    let changed = false;
+
+    for (const [key, timestamp] of Object.entries(data.visitors)) {
+      if (timestamp < cutoff) {
+        delete data.visitors[key];
+        changed = true;
+      }
+    }
+
+    const lastVisit = data.visitors[visitorKey];
+    if (lastVisit === undefined || now - lastVisit >= newsVisitWindow) {
+      if (data.count === Number.MAX_SAFE_INTEGER) throw new Error('NEWS_VISITS_COUNT_LIMIT');
+      data.count += 1;
+      data.visitors[visitorKey] = now;
+      changed = true;
+    }
+
+    if (changed) {
+      await fs.mkdir(dirname(newsVisitsFile), { recursive: true });
+      const temporaryFile = `${newsVisitsFile}.${process.pid}.tmp`;
+      await fs.writeFile(temporaryFile, JSON.stringify(data), 'utf8');
+      await fs.rename(temporaryFile, newsVisitsFile);
+    }
+    return data.count;
+  });
+  newsVisitsQueue = operation.catch(() => {});
+  return operation;
+};
+
 const server = createServer(async (request, response) => {
+  const pathname = (request.url || '').split('?')[0];
+  if (request.method === 'GET' && pathname === '/api/news-visits') {
+    if (!isSameOriginRequest(request)) {
+      return sendJson(response, 403, { error: 'Solicitud externa no permitida.' }, { 'cache-control': 'no-store' });
+    }
+    const visitorId = getNewsVisitorId(request);
+    try {
+      const count = await registerNewsVisit(visitorId);
+      const forwardedProtocol = String(request.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+      const secure = Boolean(request.socket.encrypted) || forwardedProtocol === 'https';
+      const cookie = `${newsVisitorCookie}=${visitorId}; Max-Age=86400; Path=/; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`;
+      return sendJson(response, 200, { count }, { 'set-cookie': cookie, 'cache-control': 'no-store' });
+    } catch (error) {
+      console.error('No se pudo registrar una visita a Noticias:', error);
+      return sendJson(response, 500, { error: 'No se pudo registrar la visita.' }, { 'cache-control': 'no-store' });
+    }
+  }
   if (request.method === 'POST' && request.url === '/api/analyze-image') {
     try {
       const upload = await readUpload(request);

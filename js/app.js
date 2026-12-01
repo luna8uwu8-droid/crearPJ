@@ -68,6 +68,9 @@ const baseState = {
 let state = { ...structuredClone(baseState) };
 let historyReaderIndex = null;
 let bossGalleryViewer = null;
+let newsVisitCount = null;
+let newsSectionActive = false;
+let newsVisitRequest = null;
 
 const escapeHtml = (value = '') => String(value)
   .replace(/&/g, '&amp;')
@@ -1122,6 +1125,58 @@ const renderNewsItem = (item) => `
 const sortedNews = () => [...NEWS].sort((a, b) => b.date.localeCompare(a.date));
 const findNews = (id) => NEWS.find((item) => item.id === id);
 const newsCover = (item) => (item.sections || []).find((section) => section.image)?.image;
+const renderNewsVisitDigits = (count) => String(count).padStart(6, '0')
+  .split('')
+  .map((digit) => `<span class="news-visit-digit" aria-hidden="true">${digit}</span>`)
+  .join('');
+const renderNewsVisitCounter = () => `
+  <div class="news-visit-counter-wrap" data-news-visit-counter ${newsVisitCount === null ? 'hidden' : ''}>
+    <span class="news-visit-counter-dial" role="img" aria-label="Visitas únicas a Noticias">
+      ${newsVisitCount === null ? '' : renderNewsVisitDigits(newsVisitCount)}
+    </span>
+  </div>
+`;
+
+const requestNewsVisitCount = () => {
+  if (newsVisitRequest) return;
+  newsVisitRequest = fetch('/api/news-visits', { cache: 'no-store' })
+    .then(async (response) => {
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
+      if (!Number.isSafeInteger(result.count) || result.count < 0) {
+        throw new Error('Respuesta inválida del contador de Noticias.');
+      }
+      newsVisitCount = result.count;
+      const counter = document.querySelector('[data-news-visit-counter]');
+      const dial = counter?.querySelector('.news-visit-counter-dial');
+      if (!counter || !dial) return;
+      dial.replaceChildren(...String(result.count).padStart(6, '0').split('').map((digit) => {
+        const element = document.createElement('span');
+        element.className = 'news-visit-digit';
+        element.setAttribute('aria-hidden', 'true');
+        element.textContent = digit;
+        return element;
+      }));
+      counter.hidden = false;
+    })
+    .catch((error) => {
+      console.error('No se pudo actualizar el contador de Noticias:', error);
+    })
+    .finally(() => {
+      newsVisitRequest = null;
+    });
+};
+
+const syncNewsVisitTracking = () => {
+  const isNewsSection = state.phase === 'hub' && state.hubSection.startsWith('noticias');
+  if (!isNewsSection) {
+    newsSectionActive = false;
+    return;
+  }
+  if (newsSectionActive) return;
+  newsSectionActive = true;
+  requestNewsVisitCount();
+};
 
 // Tarjeta del índice: resume la noticia y abre su página propia.
 const renderNewsEntry = (item, featured = false) => {
@@ -1154,6 +1209,7 @@ const renderNews = () => {
       <h2>Voces del servidor</h2>
       <p class="section-subtitle">Los avisos oficiales del Staff, como cartas fechadas. Elegí una para leerla completa.</p>
     </div>
+    ${renderNewsVisitCounter()}
     ${latest ? `
       ${renderNewsEntry(latest, true)}
       ${older.length ? `
@@ -1176,6 +1232,7 @@ const renderNewsArticle = (item) => {
     <nav class="codex-back">
       <button class="secondary-btn" type="button" data-route="hub/noticias">← Todas las noticias</button>
     </nav>
+    ${renderNewsVisitCounter()}
     ${renderNewsItem(item)}
     <nav class="news-pager" aria-label="Otras noticias">
       ${older ? `<button class="news-pager-link" type="button" data-route="hub/noticias/${escapeHtml(older.id)}"><span>← Noticia anterior</span><strong>${escapeHtml(older.title)}</strong></button>` : '<span></span>'}
@@ -1423,6 +1480,7 @@ const render = () => {
         ? state.hubSection
         : 'bienvenida';
   setMascotSection(mascotSection);
+  syncNewsVisitTracking();
 };
 
 const handleImageFile = async (file) => {
