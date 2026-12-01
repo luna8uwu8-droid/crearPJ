@@ -43,7 +43,7 @@ import {
   renderGrimoireModal,
   updateGrimoireProgress
 } from './grimorio.js';
-import { initializeMascot } from './mascota.js';
+import { initializeMascot, setMascotSection } from './mascota.js';
 import { initializeOni, setOniVisibility } from './oni.js';
 import { initializeSeth, setSethVisibility } from './seth.js';
 
@@ -1415,6 +1415,14 @@ const render = () => {
   updateGrimoireProgress();
   fillPrintSheet();
   syncHash();
+  const mascotSection = state.phase === 'creating'
+    ? `crear/${currentStepId()}`
+    : state.phase === 'entrega'
+      ? 'entrega'
+      : state.phase === 'hub'
+        ? state.hubSection
+        : 'bienvenida';
+  setMascotSection(mascotSection);
 };
 
 const handleImageFile = async (file) => {

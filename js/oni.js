@@ -193,12 +193,30 @@ export const initializeOni = () => {
       '--oni-tail-offset'
     );
   };
-  const say = (entry) => {
+  const clearSpeech = () => {
+    window.clearTimeout(speechTimer);
+    window.clearTimeout(pendingDialogueTimer);
+    speech.hidden = true;
+    speech.textContent = '';
+    delete speech.dataset.speechEndsAt;
+    delete root.dataset.mood;
+  };
+  document.addEventListener('maledicta:dialogue-priority', (event) => {
+    if (event.detail?.speaker === 'lunita') clearSpeech();
+  });
+  const say = (entry, priority = false) => {
     window.clearTimeout(pendingDialogueTimer);
     const delay = Math.max(0, impactUntil - Date.now());
     if (delay) {
-      pendingDialogueTimer = window.setTimeout(() => say(entry), delay);
-      return;
+      pendingDialogueTimer = window.setTimeout(() => say(entry, priority), delay);
+      return false;
+    }
+    const mascotSpeech = document.querySelector('.mascot-speech');
+    if (mascotSpeech && !mascotSpeech.hidden) {
+      if (!priority) return false;
+      document.dispatchEvent(new CustomEvent('maledicta:dialogue-priority', {
+        detail: { speaker: 'oni' }
+      }));
     }
     window.clearTimeout(speechTimer);
     speech.textContent = entry.text;
@@ -207,22 +225,24 @@ export const initializeOni = () => {
     root.dataset.mood = entry.expression;
     positionSpeech();
     const duration = Math.min(8000, Math.max(4200, entry.text.length * 38)) + 2000;
+    speech.dataset.speechEndsAt = String(Date.now() + duration);
     speechTimer = window.setTimeout(() => {
       speech.hidden = true;
+      delete speech.dataset.speechEndsAt;
       delete root.dataset.mood;
     }, duration);
+    return true;
   };
   const randomEntry = (entries) => {
     const choices = entries.filter(({ text }) => text !== lastPhrase);
-    const entry = choices[Math.floor(Math.random() * choices.length)] || entries[0];
-    if (entry) lastPhrase = entry.text;
-    return entry;
+    return choices[Math.floor(Math.random() * choices.length)] || entries[0];
   };
   const speakRandom = (entries, restartTimer = true) => {
     if (root.hidden) return;
     const entry = randomEntry(entries);
     if (!entry) return;
-    say(entry);
+    if (!say(entry, restartTimer)) return;
+    lastPhrase = entry.text;
     if (restartTimer) {
       lastInteractionAt = Date.now();
       startAutonomousTimer();
@@ -256,6 +276,7 @@ export const initializeOni = () => {
       window.clearTimeout(pendingDialogueTimer);
       speech.hidden = true;
       speech.textContent = '';
+      delete speech.dataset.speechEndsAt;
       delete root.dataset.mood;
       return;
     }

@@ -1,7 +1,24 @@
 import { positionCharacterActionLink, positionSpeechBubble, resolveCharacterCollision } from './character-physics.js';
+import { mascotContextDialogues } from './mascota-context-dialogues.js';
 
 const PAYPAL_URL = 'https://paypal.me/WeCraft?locale.x=es_XC&country.x=AR';
 const STORAGE_KEY = 'maledicta-donation-mascot-v1';
+let activeMascotSection = 'general';
+let mascotSectionChangeHandler = null;
+
+const normalizeMascotSection = (section) => {
+  if (typeof section !== 'string') return 'general';
+  if (section.startsWith('razas/')) return 'razas';
+  if (section.startsWith('noticias/')) return 'noticias';
+  return Object.prototype.hasOwnProperty.call(mascotContextDialogues, section) ? section : 'general';
+};
+
+export const setMascotSection = (section) => {
+  const nextSection = normalizeMascotSection(section);
+  if (nextSection === activeMascotSection) return;
+  activeMascotSection = nextSection;
+  mascotSectionChangeHandler?.(nextSection);
+};
 
 const guideSteps = [
   {
@@ -26,10 +43,10 @@ const guideSteps = [
 const line = (text, mood = 'curious') => ({ text, mood });
 const dialogueBanks = {
   welcome: [
-    line('¡Hola! Soy Lunita, guardiana de Maledicta. El Oni ganó la disputa del tesoro... y yo gané una historia buenísima para contar.', 'proud'),
-    line('¡Saludos, viajera! Vigilo estas tierras y finjo que no me dolió perder la batalla económica contra el Oni.', 'playful')
+    line('¡Hola! Soy Lunita, guardiana de Maledicta. ¿Empezamos creando tu personaje o explorando el reino?', 'proud'),
+    line('¡Saludos, viajera! Estoy acá para ayudarte a encontrar tu próximo camino por Maledicta.', 'playful')
   ],
-  spontaneous: [
+  donaciones: [
     line('Bueno… el Oni ganó. Se quedó con el tesoro y ahora también administra la billetera. Yo solamente superviso que no se lo gaste en comida.', 'proud'),
     line('¡Atención, habitantes de Maledicta! El Oni ha tomado el control de las donaciones. Se acepta PayPal y se agradece cada moneda para nuestra próxima mudanza.', 'surprised'),
     line('Yo tenía un plan brillante para conseguir monedas… después apareció el Oni con una cuenta de PayPal. Admito que su estrategia funcionó.', 'blushing'),
@@ -116,9 +133,13 @@ const dialogueBanks = {
 };
 
 const chooseDialogue = (bankName, recentPhrases) => {
-  const bank = dialogueBanks[bankName] || [];
+  const bank = bankName === 'bienvenida'
+    ? [...mascotContextDialogues.bienvenida, ...dialogueBanks.welcome]
+    : bankName === 'guide'
+      ? dialogueBanks.donaciones
+    : mascotContextDialogues[bankName] || dialogueBanks[bankName] || mascotContextDialogues.general;
   const candidates = bank.filter(({ text }) => !recentPhrases.includes(text));
-  const fallback = [...dialogueBanks.spontaneous, ...dialogueBanks.linger]
+  const fallback = [...mascotContextDialogues.general, ...dialogueBanks.linger]
     .filter(({ text }) => !recentPhrases.includes(text));
   const choices = candidates.length ? candidates : fallback;
   return choices[Math.floor(Math.random() * choices.length)];
@@ -169,6 +190,7 @@ export const initializeMascot = () => {
   document.body.append(root);
 
   const companion = root.querySelector('.mascot-companion');
+  const supportLink = root.querySelector('.mascot-support-link');
   const speech = root.querySelector('.mascot-speech');
   const panel = root.querySelector('.mascot-guide');
   const content = root.querySelector('.mascot-guide-content');
@@ -185,7 +207,9 @@ export const initializeMascot = () => {
   let sleepYawnTimer;
   let yawnAnimationTimer;
   let pendingDialogueTimer;
-  let welcomeTimer;
+  let contextualDialogueTimer;
+  let speechEndsAt = 0;
+  let speechIsContextual = false;
   let dragStart = null;
   let guideDragStart = null;
   let moved = false;
@@ -198,7 +222,6 @@ export const initializeMascot = () => {
   let discordBadgeTimer;
   let characterOverlap = false;
   let lastCharacterDialogueAt = 0;
-  let lastInteractionAt = Date.now();
   const recentPhrases = [];
   const moodClasses = ['dizzy', 'cheerful', 'hungry', 'blushing', 'curious', 'surprised', 'dreamy', 'grateful', 'proud', 'playful'];
 
@@ -381,7 +404,6 @@ export const initializeMascot = () => {
     panel.style.bottom = 'auto';
     return true;
   };
-  const supportLink = root.querySelector('.mascot-support-link');
   const positionSupportLink = () => positionCharacterActionLink(supportLink, companion.querySelector('img'));
   const clampPosition = (left, top) => {
     const supportClearance = root.classList.contains('is-support-open') ? 12 : 0;
@@ -434,9 +456,8 @@ export const initializeMascot = () => {
         stopAutonomousTimer();
         return;
       }
-      const idleFor = Date.now() - lastInteractionAt;
-      const bank = idleFor >= 60000 && Math.random() < 0.35 ? 'linger' : 'spontaneous';
-      sayRandom(bank, false);
+      if (!panel.hidden) return;
+      sayRandom(activeMascotSection, false, true);
     }, 15000);
   };
   const scheduleSleepYawn = () => {
@@ -458,39 +479,102 @@ export const initializeMascot = () => {
   };
   const clearDialogue = () => {
     window.clearTimeout(speechTimer);
+    speechEndsAt = 0;
+    speechIsContextual = false;
     speech.hidden = true;
     speech.textContent = '';
+    delete speech.dataset.speechEndsAt;
     clearMood();
   };
-  const say = (entry) => {
+  const say = (entry, priority = false, contextual = false) => {
+    const oniSpeech = document.querySelector('.oni-speech');
+    if (oniSpeech && !oniSpeech.hidden) {
+      if (!priority) return false;
+      document.dispatchEvent(new CustomEvent('maledicta:dialogue-priority', {
+        detail: { speaker: 'lunita' }
+      }));
+    }
     window.clearTimeout(speechTimer);
     clearMood();
+    speechIsContextual = contextual;
     speech.textContent = entry.text;
     speech.hidden = false;
     positionSpeech();
     companion.dataset.mood = entry.mood;
     root.classList.add(`is-${entry.mood}`);
     const duration = Math.min(7000, Math.max(4000, entry.text.length * 35)) + 2000;
-    speechTimer = window.setTimeout(() => { speech.hidden = true; }, duration);
+    speechEndsAt = Date.now() + duration;
+    speech.dataset.speechEndsAt = String(speechEndsAt);
+    speechTimer = window.setTimeout(() => {
+      speech.hidden = true;
+      speechEndsAt = 0;
+      speechIsContextual = false;
+      delete speech.dataset.speechEndsAt;
+    }, duration);
     moodTimer = window.setTimeout(clearMood, 1800);
+    return true;
   };
-  const sayRandom = (bankName, restartTimer = true) => {
+  const speechWait = (otherSpeech) => {
+    const endsAt = Number(otherSpeech.dataset.speechEndsAt);
+    return Number.isFinite(endsAt) ? Math.max(100, endsAt - Date.now() + 40) : 250;
+  };
+  const sayRandom = (bankName, restartTimer = true, contextual = false) => {
     window.clearTimeout(pendingDialogueTimer);
-    if (bankName !== 'welcome') window.clearTimeout(welcomeTimer);
+    if (!contextual) {
+      window.clearTimeout(contextualDialogueTimer);
+      contextualDialogueTimer = null;
+    } else {
+      if (bankName !== activeMascotSection || sleeping || document.hidden || !panel.hidden) return;
+      if (!speech.hidden) {
+        scheduleContextDialogue(bankName, speechWait(speech));
+        return;
+      }
+      const oniSpeech = document.querySelector('.oni-speech');
+      if (oniSpeech && !oniSpeech.hidden) {
+        scheduleContextDialogue(bankName, speechWait(oniSpeech));
+        return;
+      }
+    }
     const entry = chooseDialogue(bankName, recentPhrases);
     if (!entry) return;
+    if (!say(entry, restartTimer, contextual)) return;
     recentPhrases.push(entry.text);
     if (recentPhrases.length > 5) recentPhrases.shift();
-    say(entry);
     if (restartTimer) {
-      lastInteractionAt = Date.now();
       startAutonomousTimer();
     }
   };
+  const scheduleContextDialogue = (section = activeMascotSection, delay = 900) => {
+    window.clearTimeout(contextualDialogueTimer);
+    contextualDialogueTimer = null;
+    if (sleeping || document.hidden || !panel.hidden) return;
+    contextualDialogueTimer = window.setTimeout(() => {
+      contextualDialogueTimer = null;
+      if (section !== activeMascotSection || sleeping || document.hidden || !panel.hidden) return;
+      if (!speech.hidden) {
+        scheduleContextDialogue(section, speechWait(speech));
+        return;
+      }
+      const oniSpeech = document.querySelector('.oni-speech');
+      if (oniSpeech && !oniSpeech.hidden) {
+        scheduleContextDialogue(section, speechWait(oniSpeech));
+        return;
+      }
+      sayRandom(section, false, true);
+    }, delay);
+  };
+  document.addEventListener('maledicta:dialogue-priority', (event) => {
+    if (event.detail?.speaker !== 'oni') return;
+    window.clearTimeout(pendingDialogueTimer);
+    window.clearTimeout(contextualDialogueTimer);
+    contextualDialogueTimer = null;
+    clearDialogue();
+  });
   const interruptForInteraction = () => {
     window.clearTimeout(pendingDialogueTimer);
+    window.clearTimeout(contextualDialogueTimer);
+    contextualDialogueTimer = null;
     clearDialogue();
-    lastInteractionAt = Date.now();
     startAutonomousTimer();
   };
 
@@ -552,6 +636,8 @@ export const initializeMascot = () => {
     stopAutonomousTimer();
     hideSupportLink();
     window.clearTimeout(pendingDialogueTimer);
+    window.clearTimeout(contextualDialogueTimer);
+    contextualDialogueTimer = null;
     clearDialogue();
     panel.hidden = true;
     root.classList.remove('is-support-open');
@@ -682,9 +768,15 @@ export const initializeMascot = () => {
     showSupportLink();
     companion.setAttribute('aria-label', 'Hablar con Lunita');
     sayRandom(wasSleeping ? 'wake' : 'click');
+    if (wasSleeping) scheduleContextDialogue(activeMascotSection, 900);
     save();
   });
+  supportLink.addEventListener('click', () => sayRandom('donaciones'));
   root.addEventListener('click', (event) => {
+    if (event.target.closest('a.mascot-action-link')) {
+      sayRandom('donaciones');
+      return;
+    }
     const actionButton = event.target.closest('[data-mascot-action]');
     if (!actionButton) return;
     const action = actionButton.dataset.mascotAction;
@@ -727,11 +819,15 @@ export const initializeMascot = () => {
       stopAutonomousTimer();
       window.clearTimeout(sleepYawnTimer);
       sleepYawnTimer = null;
+      window.clearTimeout(contextualDialogueTimer);
+      contextualDialogueTimer = null;
       return;
     }
-    lastInteractionAt = Date.now();
     if (sleeping) scheduleSleepYawn();
-    else startAutonomousTimer();
+    else {
+      startAutonomousTimer();
+      scheduleContextDialogue(activeMascotSection);
+    }
   });
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && (!panel.hidden || document.activeElement === companion)) sleep();
@@ -740,10 +836,12 @@ export const initializeMascot = () => {
   if (!sleeping && !welcomed) {
     welcomed = true;
     save();
-    welcomeTimer = window.setTimeout(() => {
-      if (panel.hidden && !sleeping) sayRandom('welcome');
-    }, 1400);
   }
+  mascotSectionChangeHandler = (section) => {
+    if (speechIsContextual) clearDialogue();
+    scheduleContextDialogue(section);
+  };
+  scheduleContextDialogue(activeMascotSection);
   if (sleeping) scheduleSleepYawn();
   else startAutonomousTimer();
   save();
