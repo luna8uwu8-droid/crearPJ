@@ -1,0 +1,185 @@
+/* Mi cuenta · Tienda VIP · Gestión Moneda Luna */
+
+.luna-page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 18px 60px;
+  display: grid;
+  gap: 22px;
+}
+
+.luna-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.luna-top a.luna-volver {
+  color: var(--muted);
+  text-decoration: none;
+  font-family: 'Cinzel', serif;
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+}
+.luna-top a.luna-volver:hover { color: var(--accent-strong); }
+
+.luna-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: 0 18px 40px var(--shadow);
+}
+
+.luna-panel h2,
+.luna-panel h3 {
+  font-family: 'Cinzel', serif;
+  margin: 0 0 12px;
+  letter-spacing: 0.06em;
+}
+
+.luna-eyebrow {
+  font-family: 'Cinzel', serif;
+  color: var(--gold);
+  letter-spacing: 0.22em;
+  font-size: 0.72rem;
+  margin: 0 0 4px;
+}
+
+.luna-perfil {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.luna-perfil img.avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  object-fit: cover;
+}
+.luna-perfil .nombre { font-size: 1.2rem; font-weight: 700; }
+.luna-perfil .sub { color: var(--soft); font-size: 0.85rem; }
+.luna-perfil .acciones { margin-left: auto; display: flex; gap: 8px; }
+
+.luna-saldo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(140, 167, 200, 0.18), rgba(155, 110, 141, 0.18));
+  border: 1px solid rgba(140, 167, 200, 0.35);
+}
+.luna-saldo img { width: 54px; height: 54px; }
+.luna-saldo .cantidad {
+  font-family: 'Cinzel', serif;
+  font-size: 2.1rem;
+  font-weight: 700;
+  color: var(--accent-strong);
+  line-height: 1;
+}
+.luna-saldo .etiqueta { color: var(--muted); font-size: 0.85rem; }
+
+.luna-paquetes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px;
+}
+.luna-paquete {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 18px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-panel-strong);
+  text-align: center;
+  transition: transform var(--transition), border-color var(--transition);
+}
+.luna-paquete:hover { transform: translateY(-3px); border-color: var(--cobalt); }
+.luna-paquete img { width: 64px; height: 64px; }
+.luna-paquete .lunas {
+  font-family: 'Cinzel', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+.luna-paquete .precio { color: var(--gold); font-weight: 700; }
+.luna-paquete .action-btn { width: 100%; }
+
+.luna-aviso {
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--muted);
+}
+.luna-aviso.ok { border-color: rgba(215, 239, 220, 0.5); color: var(--success); }
+.luna-aviso.error { border-color: rgba(255, 157, 157, 0.5); color: var(--danger); }
+
+.luna-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.luna-tabla th,
+.luna-tabla td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+.luna-tabla th {
+  font-family: 'Cinzel', serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--soft);
+  font-weight: 600;
+}
+.luna-tabla td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.luna-tabla .mas { color: var(--success); }
+.luna-tabla .menos { color: var(--danger); }
+.luna-tabla-wrap { overflow-x: auto; }
+
+.luna-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.luna-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.luna-form input,
+.luna-form select {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--text);
+  font: inherit;
+}
+
+.luna-discord-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: none;
+  background: #5865f2;
+  color: #fff;
+  font: 700 1rem 'Manrope', sans-serif;
+  cursor: pointer;
+}
+.luna-discord-btn:hover { filter: brightness(1.1); }
+
+.luna-cargando { color: var(--soft); font-style: italic; }
+.luna-oculto { display: none !important; }

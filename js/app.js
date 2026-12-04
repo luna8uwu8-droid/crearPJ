@@ -1286,6 +1286,9 @@ const renderTcg = () => `
   <div class="game-card-list">
     ${renderGameCard(MALEDICTA_TCG)}
   </div>
+  <div class="button-row" style="justify-content: center; margin-top: 18px">
+    <a class="secondary-btn" href="./cuenta/">Mi cuenta · Monedas Luna</a>
+  </div>
 `;
 
 const renderOtherGames = () => `

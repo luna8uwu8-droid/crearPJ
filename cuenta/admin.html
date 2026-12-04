@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Gestión Moneda Luna | Maledicta TCG</title>
+    <link rel="icon" type="image/png" href="./moneda_luna.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="./luna.css" />
+  </head>
+  <body>
+    <div class="luna-page">
+      <div class="luna-top">
+        <a class="luna-volver" href="./">← Mi cuenta</a>
+      </div>
+
+      <div id="aviso" class="luna-aviso luna-oculto" role="status"></div>
+
+      <section class="luna-panel luna-oculto" id="panel-admin">
+        <p class="luna-eyebrow">ADMINISTRACIÓN</p>
+        <h2>GESTIÓN MONEDA LUNA</h2>
+        <div class="luna-saldo">
+          <img src="./moneda_luna.png" alt="" />
+          <div>
+            <div class="cantidad" id="total-circulacion">—</div>
+            <div class="etiqueta">Lunas en circulación · <span id="total-jugadores">—</span> jugadores</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="luna-panel luna-oculto" id="panel-buscar">
+        <h3>Buscar jugador</h3>
+        <form class="luna-form" id="form-buscar">
+          <label>Nombre o ID de Discord
+            <input id="buscar-texto" type="text" autocomplete="off" placeholder="Ej: elunara o 123456789012345678" />
+          </label>
+          <button class="secondary-btn" type="submit">Buscar</button>
+        </form>
+        <div class="luna-tabla-wrap" style="margin-top: 14px">
+          <table class="luna-tabla">
+            <thead><tr><th>Jugador</th><th>ID de Discord</th><th class="num">Saldo</th><th></th></tr></thead>
+            <tbody id="resultados"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="luna-panel luna-oculto" id="panel-ajuste">
+        <h3>Ajustar saldo de <span id="ajuste-nombre"></span></h3>
+        <form class="luna-form" id="form-ajuste">
+          <label>Cantidad (negativa para restar)
+            <input id="ajuste-cantidad" type="number" step="1" required />
+          </label>
+          <label>Motivo (queda en el historial)
+            <input id="ajuste-motivo" type="text" maxlength="200" required placeholder="Ej: premio del torneo de diciembre" />
+          </label>
+          <button class="action-btn" type="submit">Aplicar ajuste</button>
+        </form>
+        <h3 style="margin-top: 18px">Historial del jugador</h3>
+        <div class="luna-tabla-wrap">
+          <table class="luna-tabla">
+            <thead><tr><th>Fecha</th><th>Tipo</th><th>Detalle</th><th class="num">Lunas</th><th class="num">Saldo</th></tr></thead>
+            <tbody id="historial-jugador"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="luna-panel luna-oculto" id="panel-ordenes">
+        <h3>Últimas compras con PayPal</h3>
+        <div class="luna-tabla-wrap">
+          <table class="luna-tabla">
+            <thead><tr><th>Fecha</th><th>Jugador</th><th>Paquete</th><th class="num">Monto</th><th>Estado</th><th>Captura PayPal</th></tr></thead>
+            <tbody id="ordenes"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="./admin.js"></script>
+  </body>
+</html>

@@ -1,0 +1,150 @@
+// Mi cuenta + Tienda VIP.
+import { configurado, db, escapar, numero, fecha, TIPOS, sesion, entrarConDiscord, salir, servidor, esAdmin } from './luna-comun.js';
+
+const $ = (id) => document.getElementById(id);
+const mostrar = (id, si = true) => $(id).classList.toggle('luna-oculto', !si);
+
+function aviso(texto, tono = '') {
+  const el = $('aviso');
+  el.textContent = texto;
+  el.className = `luna-aviso ${tono}`;
+  mostrar('aviso', Boolean(texto));
+}
+
+async function cargarSaldo(usuarioId) {
+  const { data } = await db.from('saldos_luna').select('saldo').eq('usuario', usuarioId).maybeSingle();
+  $('saldo').textContent = numero(data?.saldo ?? 0);
+}
+
+async function cargarHistorial(usuarioId) {
+  const { data, error } = await db
+    .from('movimientos_luna')
+    .select('cantidad, saldo_resultante, tipo, detalle, creado')
+    .eq('usuario', usuarioId)
+    .order('creado', { ascending: false })
+    .limit(50);
+  const cuerpo = $('movimientos');
+  if (error) {
+    cuerpo.innerHTML = '<tr><td colspan="4">No se pudo cargar el historial.</td></tr>';
+    return;
+  }
+  if (!data.length) {
+    cuerpo.innerHTML = '<tr><td colspan="4" class="luna-cargando">Todavía no hay movimientos.</td></tr>';
+    return;
+  }
+  cuerpo.innerHTML = data.map((m) => `
+    <tr>
+      <td>${escapar(fecha(m.creado))}</td>
+      <td>${escapar(TIPOS[m.tipo] ?? m.tipo)}${m.detalle ? `<br><small style="color: var(--soft)">${escapar(m.detalle)}</small>` : ''}</td>
+      <td class="num ${m.cantidad > 0 ? 'mas' : 'menos'}">${m.cantidad > 0 ? '+' : ''}${numero(m.cantidad)}</td>
+      <td class="num">${numero(m.saldo_resultante)}</td>
+    </tr>
+  `).join('');
+}
+
+async function cargarPaquetes() {
+  const { data, error } = await db
+    .from('paquetes_luna')
+    .select('id, lunas, precio, moneda')
+    .eq('activo', true)
+    .order('orden');
+  const caja = $('paquetes');
+  if (error) {
+    caja.innerHTML = '<p>No se pudo cargar la tienda.</p>';
+    return;
+  }
+  if (!data.length) {
+    caja.innerHTML = '<p class="luna-cargando">La tienda abre pronto.</p>';
+    return;
+  }
+  caja.innerHTML = data.map((p) => `
+    <div class="luna-paquete">
+      <img src="./moneda_luna.png" alt="" />
+      <div class="lunas">${numero(p.lunas)}</div>
+      <div style="color: var(--muted); font-size: 0.8rem">Lunas</div>
+      <div class="precio">${escapar(p.moneda)} ${Number(p.precio).toFixed(2)}</div>
+      <button class="action-btn" type="button" data-comprar="${escapar(p.id)}">Comprar</button>
+    </div>
+  `).join('');
+}
+
+async function comprar(paquete, boton) {
+  boton.disabled = true;
+  boton.textContent = 'Abriendo PayPal…';
+  try {
+    const r = await servidor('luna-crear-orden', { paquete });
+    if (!r?.url_pago) throw new Error('PayPal no devolvió el enlace de pago.');
+    location.href = r.url_pago;
+  } catch (e) {
+    aviso(e.message, 'error');
+    boton.disabled = false;
+    boton.textContent = 'Comprar';
+  }
+}
+
+// Al volver de PayPal: ?luna=volver&token=<ID DE ORDEN>&PayerID=...
+async function procesarVuelta(usuarioId) {
+  const params = new URLSearchParams(location.search);
+  const estado = params.get('luna');
+  if (!estado) return;
+  history.replaceState(null, '', location.pathname);
+
+  if (estado === 'cancelado') {
+    aviso('Cancelaste el pago. No se cobró nada.');
+    return;
+  }
+  const token = params.get('token');
+  if (estado !== 'volver' || !token) return;
+
+  aviso('Confirmando el pago con PayPal…');
+  try {
+    const r = await servidor('luna-capturar-orden', { paypal_order_id: token });
+    if (r.estado === 'pendiente') {
+      aviso('PayPal está revisando el pago. Las Lunas se suman solas apenas lo apruebe.');
+    } else {
+      aviso(`¡Pago confirmado! Tu saldo ahora es de ${numero(r.saldo)} Lunas.`, 'ok');
+    }
+  } catch (e) {
+    aviso(e.message, 'error');
+  }
+  await cargarSaldo(usuarioId);
+  await cargarHistorial(usuarioId);
+}
+
+async function iniciar() {
+  if (!configurado) {
+    aviso('La cuenta de Maledicta TCG todavía no está habilitada.');
+    return;
+  }
+
+  $('btn-entrar').addEventListener('click', () => entrarConDiscord());
+  $('btn-salir').addEventListener('click', () => salir());
+  $('paquetes').addEventListener('click', (ev) => {
+    const boton = ev.target.closest('[data-comprar]');
+    if (boton) comprar(boton.dataset.comprar, boton);
+  });
+
+  const s = await sesion();
+  if (!s) {
+    mostrar('panel-entrar');
+    if (new URLSearchParams(location.search).get('luna')) {
+      aviso('Iniciá sesión con el mismo Discord con el que compraste para confirmar el pago.');
+    }
+    return;
+  }
+
+  const u = s.user;
+  const meta = u.user_metadata ?? {};
+  $('nombre').textContent = meta.full_name || meta.name || 'Jugador';
+  $('sub').textContent = 'Conectado con Discord';
+  if (meta.avatar_url) $('avatar').src = meta.avatar_url;
+  else $('avatar').classList.add('luna-oculto');
+
+  ['panel-cuenta', 'panel-tienda', 'panel-historial'].forEach((id) => mostrar(id));
+
+  await Promise.all([cargarSaldo(u.id), cargarHistorial(u.id), cargarPaquetes()]);
+  await procesarVuelta(u.id);
+  if (await esAdmin()) mostrar('link-admin');
+}
+
+iniciar();

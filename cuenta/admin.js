@@ -1,0 +1,167 @@
+// Panel GESTIÓN MONEDA LUNA. La página solo muestra datos; los permisos
+// reales los controla el servidor (reglas de la base + luna-admin-ajustar).
+import { configurado, db, escapar, numero, fecha, TIPOS, sesion, entrarConDiscord, servidor, esAdmin } from './luna-comun.js';
+
+const $ = (id) => document.getElementById(id);
+const mostrar = (id, si = true) => $(id).classList.toggle('luna-oculto', !si);
+let seleccionado = null;
+const nombres = new Map();
+
+function aviso(texto, tono = '') {
+  const el = $('aviso');
+  el.textContent = texto;
+  el.className = `luna-aviso ${tono}`;
+  mostrar('aviso', Boolean(texto));
+}
+
+const ESTADOS = {
+  creada: 'Sin pagar',
+  completada: 'Pagada',
+  fallida: 'Fallida',
+  reembolsada: 'Reembolsada',
+  reembolso_parcial: 'Reembolso parcial'
+};
+
+async function cargarResumen() {
+  const { data } = await db.from('saldos_luna').select('saldo');
+  const lista = data ?? [];
+  $('total-circulacion').textContent = numero(lista.reduce((t, s) => t + Number(s.saldo), 0));
+  $('total-jugadores').textContent = numero(lista.length);
+}
+
+async function cargarNombres(ids) {
+  const faltan = ids.filter((id) => !nombres.has(id));
+  if (!faltan.length) return;
+  const { data } = await db.from('perfiles').select('id, nombre, discord_id').in('id', faltan);
+  (data ?? []).forEach((p) => nombres.set(p.id, p.nombre || p.discord_id || p.id));
+}
+
+async function buscar(texto) {
+  const t = texto.trim();
+  let consulta = db.from('perfiles').select('id, nombre, discord_id').limit(25);
+  if (/^\d{5,25}$/.test(t)) consulta = consulta.eq('discord_id', t);
+  else if (t) consulta = consulta.ilike('nombre', `%${t.replace(/[%_]/g, '')}%`);
+  const { data: perfiles, error } = await consulta.order('creado', { ascending: false });
+  const cuerpo = $('resultados');
+  if (error) {
+    cuerpo.innerHTML = '<tr><td colspan="4">Error al buscar.</td></tr>';
+    return;
+  }
+  if (!perfiles.length) {
+    cuerpo.innerHTML = '<tr><td colspan="4" class="luna-cargando">Sin resultados. El jugador tiene que haber entrado al menos una vez.</td></tr>';
+    return;
+  }
+  const { data: saldos } = await db.from('saldos_luna').select('usuario, saldo').in('usuario', perfiles.map((p) => p.id));
+  const saldoDe = new Map((saldos ?? []).map((s) => [s.usuario, s.saldo]));
+  perfiles.forEach((p) => nombres.set(p.id, p.nombre || p.discord_id || p.id));
+  cuerpo.innerHTML = perfiles.map((p) => `
+    <tr>
+      <td>${escapar(p.nombre || '—')}</td>
+      <td>${escapar(p.discord_id || '—')}</td>
+      <td class="num">${numero(saldoDe.get(p.id) ?? 0)}</td>
+      <td><button class="ghost-btn" type="button" data-elegir="${escapar(p.id)}">Gestionar</button></td>
+    </tr>
+  `).join('');
+}
+
+async function cargarHistorialJugador() {
+  const { data } = await db
+    .from('movimientos_luna')
+    .select('cantidad, saldo_resultante, tipo, detalle, creado, admin')
+    .eq('usuario', seleccionado)
+    .order('creado', { ascending: false })
+    .limit(100);
+  const lista = data ?? [];
+  await cargarNombres(lista.map((m) => m.admin).filter(Boolean));
+  $('historial-jugador').innerHTML = lista.length
+    ? lista.map((m) => `
+      <tr>
+        <td>${escapar(fecha(m.creado))}</td>
+        <td>${escapar(TIPOS[m.tipo] ?? m.tipo)}</td>
+        <td>${escapar(m.detalle || '')}${m.admin ? `<br><small style="color: var(--soft)">por ${escapar(nombres.get(m.admin) ?? '')}</small>` : ''}</td>
+        <td class="num ${m.cantidad > 0 ? 'mas' : 'menos'}">${m.cantidad > 0 ? '+' : ''}${numero(m.cantidad)}</td>
+        <td class="num">${numero(m.saldo_resultante)}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="5" class="luna-cargando">Sin movimientos.</td></tr>';
+}
+
+async function elegir(id) {
+  seleccionado = id;
+  $('ajuste-nombre').textContent = nombres.get(id) ?? '';
+  mostrar('panel-ajuste');
+  await cargarHistorialJugador();
+  $('panel-ajuste').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function ajustar(ev) {
+  ev.preventDefault();
+  const cantidad = Number($('ajuste-cantidad').value);
+  const motivo = $('ajuste-motivo').value.trim();
+  if (!seleccionado || !Number.isInteger(cantidad) || cantidad === 0) {
+    aviso('Poné una cantidad entera distinta de 0.', 'error');
+    return;
+  }
+  const accion = cantidad > 0 ? `sumar ${numero(cantidad)}` : `restar ${numero(-cantidad)}`;
+  if (!confirm(`¿Seguro que querés ${accion} Lunas a ${nombres.get(seleccionado)}?\nMotivo: ${motivo}`)) return;
+  try {
+    const r = await servidor('luna-admin-ajustar', { usuario: seleccionado, cantidad, motivo });
+    aviso(`Listo. ${r.jugador} ahora tiene ${numero(r.saldo)} Lunas.`, 'ok');
+    $('form-ajuste').reset();
+    await Promise.all([cargarHistorialJugador(), cargarResumen(), buscar($('buscar-texto').value)]);
+  } catch (e) {
+    aviso(e.message, 'error');
+  }
+}
+
+async function cargarOrdenes() {
+  const { data } = await db
+    .from('ordenes_paypal')
+    .select('usuario, paquete, lunas, precio, moneda, estado, paypal_capture_id, creado')
+    .order('creado', { ascending: false })
+    .limit(50);
+  const lista = data ?? [];
+  await cargarNombres([...new Set(lista.map((o) => o.usuario))]);
+  $('ordenes').innerHTML = lista.length
+    ? lista.map((o) => `
+      <tr>
+        <td>${escapar(fecha(o.creado))}</td>
+        <td>${escapar(nombres.get(o.usuario) ?? '')}</td>
+        <td>${numero(o.lunas)} Lunas</td>
+        <td class="num">${escapar(o.moneda)} ${Number(o.precio).toFixed(2)}</td>
+        <td>${escapar(ESTADOS[o.estado] ?? o.estado)}</td>
+        <td><small>${escapar(o.paypal_capture_id || '—')}</small></td>
+      </tr>`).join('')
+    : '<tr><td colspan="6" class="luna-cargando">Todavía no hay compras.</td></tr>';
+}
+
+async function iniciar() {
+  if (!configurado) {
+    aviso('El servidor de la Moneda Luna todavía no está configurado.');
+    return;
+  }
+  const s = await sesion();
+  if (!s) {
+    aviso('Iniciá sesión con Discord para entrar al panel.');
+    await entrarConDiscord(location.href.split('?')[0]);
+    return;
+  }
+  if (!(await esAdmin())) {
+    aviso('No tenés permisos de administrador.', 'error');
+    return;
+  }
+  ['panel-admin', 'panel-buscar', 'panel-ordenes'].forEach((id) => mostrar(id));
+
+  $('form-buscar').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    buscar($('buscar-texto').value);
+  });
+  $('resultados').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-elegir]');
+    if (b) elegir(b.dataset.elegir);
+  });
+  $('form-ajuste').addEventListener('submit', ajustar);
+
+  await Promise.all([cargarResumen(), buscar(''), cargarOrdenes()]);
+}
+
+iniciar();
