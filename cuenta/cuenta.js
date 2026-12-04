@@ -101,7 +101,7 @@ async function procesarVuelta(usuarioId) {
   try {
     const r = await servidor('luna-capturar-orden', { paypal_order_id: token });
     if (r.estado === 'pendiente') {
-      aviso('PayPal está revisando el pago. Las Lunas se suman solas apenas lo apruebe.');
+      aviso('PayPal retuvo el pago para revisarlo. Las Lunas se suman solas cuando lo apruebe; si no ves el cambio, volvé a entrar a Mi cuenta más tarde.');
     } else {
       aviso(`¡Pago confirmado! Tu saldo ahora es de ${numero(r.saldo)} Lunas.`, 'ok');
     }
@@ -110,6 +110,34 @@ async function procesarVuelta(usuarioId) {
   }
   await cargarSaldo(usuarioId);
   await cargarHistorial(usuarioId);
+}
+
+
+// Compras que quedaron pendientes (PayPal las retuvo o el jugador cerró la
+// ventana antes de volver): se le pregunta al servidor si ya se completaron.
+// El servidor solo acredita si PayPal confirma; esto no suma nada por sí solo.
+async function revisarPendientes(usuarioId) {
+  const desde = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
+  const { data } = await db
+    .from('ordenes_paypal')
+    .select('paypal_order_id')
+    .eq('usuario', usuarioId)
+    .eq('estado', 'creada')
+    .not('paypal_order_id', 'is', null)
+    .gte('creado', desde)
+    .limit(10);
+  let acreditadas = 0;
+  for (const orden of data ?? []) {
+    try {
+      const r = await servidor('luna-capturar-orden', { paypal_order_id: orden.paypal_order_id });
+      if (r?.estado === 'acreditada') acreditadas += 1;
+    } catch { /* sin aprobar o abandonada: se ignora */ }
+  }
+  if (acreditadas) {
+    aviso(`¡PayPal confirmó ${acreditadas === 1 ? 'un pago pendiente' : `${acreditadas} pagos pendientes`}! Ya tenés tus Lunas.`, 'ok');
+    await cargarSaldo(usuarioId);
+    await cargarHistorial(usuarioId);
+  }
 }
 
 async function iniciar() {
@@ -145,6 +173,7 @@ async function iniciar() {
 
   await Promise.all([cargarSaldo(u.id), cargarHistorial(u.id), cargarPaquetes()]);
   await procesarVuelta(u.id);
+  await revisarPendientes(u.id);
   if (await esAdmin()) mostrar('link-admin');
 }
 
