@@ -24,7 +24,6 @@ import {
   FAQ,
   OTHER_GAMES,
   OTHER_GAMES_INTRO,
-  MALEDICTA_TCG,
   STAFF_DELIVERY,
   CONTENT_PENDING
 } from './content.js';
@@ -1277,17 +1276,6 @@ const renderFaq = () => `
   </div>
 `;
 
-const renderTcg = () => `
-  <div class="section-intro">
-    <p class="eyebrow">JUEGO DE CARTAS</p>
-    <h2>Maledicta TCG</h2>
-    <p class="section-subtitle">El juego de cartas coleccionables del universo Maledicta. Se juega acá mismo, en el navegador.</p>
-  </div>
-  <div class="game-card-list">
-    ${renderGameCard(MALEDICTA_TCG)}
-  </div>
-`;
-
 const renderOtherGames = () => `
   <div class="section-intro">
     <p class="eyebrow">MÁS ALLÁ DE MALEDICTA</p>
@@ -1409,7 +1397,6 @@ const renderHubSection = () => {
   }
   if (id === 'guias') return renderGuides();
   if (id === 'otros-juegos') return renderOtherGames();
-  if (id === 'tcg') return renderTcg();
   if (id === 'faq') return renderFaq();
   if (id === 'normativas') return renderNormativas();
   return renderHubHome();

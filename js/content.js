@@ -3737,31 +3737,6 @@ Gracias por ser parte de esta aventura, por el tiempo que le dedican, por compar
   }
 ];
 
-/**
- * Maledicta TCG: el juego de cartas del universo Maledicta, versión para navegador.
- * Los archivos del juego (exportados desde Godot) van en la carpeta /tcg/ del sitio.
- */
-export const MALEDICTA_TCG = {
-  id: 'maledicta-tcg',
-  title: 'Maledicta TCG',
-  url: './tcg/',
-  genre: 'Juego de cartas coleccionables · Estrategia',
-  platform: 'Navegador · sin descargas',
-  hook: 'Armá tu mazo, ocupá la mesa y derribá a los campeones de Maledicta.',
-  synopsis: [
-    'Los héroes y criaturas de Maledicta se enfrentan sobre una mesa de seis filas y cinco columnas. Cada carta tiene su coste de maná, su ataque, su vida, su defensa y palabras clave que cambian el combate: veneno, escudo, sigilo, bloqueo y muchas más.',
-    'Empezás con un mazo de 40 cartas y 500 monedas de oro. Vencé a los rivales de la campaña, conseguí sobres y armá el mazo con el que vas a enfrentar al jefe final.'
-  ],
-  features: [
-    'Colocá personajes, movelos por la mesa y atacá a las cartas que tengas al lado.',
-    'Llegá a la última fila rival para golpear directamente a tu oponente.',
-    'Equipá armas a tus personajes y aprovechá las palabras clave de cada carta.',
-    'Abrí sobres, coleccioná cartas (algunas Shiny) y armá hasta cinco mazos.',
-    'Tu progreso se guarda en este navegador.'
-  ],
-  note: 'Recomendado en computadora, con mouse y la pantalla completa (F11). Clic derecho para mover la cámara de la mesa.'
-};
-
 export const OTHER_GAMES_INTRO = {
   kicker: 'Fuera del universo Maledicta',
   title: 'Luna88 Games',
