@@ -9,6 +9,7 @@ function aviso(texto, tono = '') {
   el.textContent = texto;
   el.className = `luna-aviso ${tono}`;
   mostrar('aviso', Boolean(texto));
+  if (texto) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 async function cargarSaldo(usuarioId) {
