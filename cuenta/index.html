@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Mi cuenta | Maledicta TCG</title>
+    <link rel="icon" type="image/png" href="./moneda_luna.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="./luna.css" />
+  </head>
+  <body>
+    <div class="luna-page">
+      <div class="luna-top">
+        <a class="luna-volver" href="../">← Volver a Maledicta</a>
+        <a class="luna-volver luna-oculto" id="link-admin" href="./admin.html">GESTIÓN MONEDA LUNA →</a>
+      </div>
+
+      <div id="aviso" class="luna-aviso luna-oculto" role="status"></div>
+
+      <!-- Sin sesión -->
+      <section class="luna-panel luna-oculto" id="panel-entrar">
+        <p class="luna-eyebrow">MALEDICTA TCG</p>
+        <h2>Mi cuenta</h2>
+        <p>Iniciá sesión con tu Discord para ver tus Lunas, comprar en la Tienda VIP y revisar tu historial.</p>
+        <button class="luna-discord-btn" type="button" id="btn-entrar">
+          <span aria-hidden="true">🎮</span> Entrar con Discord
+        </button>
+      </section>
+
+      <!-- Con sesión -->
+      <section class="luna-panel luna-oculto" id="panel-cuenta">
+        <p class="luna-eyebrow">MI CUENTA</p>
+        <div class="luna-perfil">
+          <img class="avatar" id="avatar" alt="" />
+          <div>
+            <div class="nombre" id="nombre"></div>
+            <div class="sub" id="sub"></div>
+          </div>
+          <div class="acciones">
+            <button class="ghost-btn" type="button" id="btn-salir">Cerrar sesión</button>
+          </div>
+        </div>
+        <div class="luna-saldo" style="margin-top: 18px">
+          <img src="./moneda_luna.png" alt="" />
+          <div>
+            <div class="cantidad" id="saldo">—</div>
+            <div class="etiqueta">Monedas Luna · 1 Luna = 100 de oro en el juego</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="luna-panel luna-oculto" id="panel-tienda">
+        <p class="luna-eyebrow">TIENDA VIP</p>
+        <h2>Monedas Luna</h2>
+        <p class="sub" style="color: var(--muted)">El pago se hace con PayPal. Las Lunas se suman a tu cuenta recién cuando PayPal confirma el pago.</p>
+        <div class="luna-paquetes" id="paquetes"><p class="luna-cargando">Cargando paquetes…</p></div>
+      </section>
+
+      <section class="luna-panel luna-oculto" id="panel-historial">
+        <p class="luna-eyebrow">HISTORIAL</p>
+        <h2>Movimientos</h2>
+        <div class="luna-tabla-wrap">
+          <table class="luna-tabla">
+            <thead><tr><th>Fecha</th><th>Detalle</th><th class="num">Lunas</th><th class="num">Saldo</th></tr></thead>
+            <tbody id="movimientos"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="./cuenta.js"></script>
+  </body>
+</html>
