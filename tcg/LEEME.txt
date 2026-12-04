@@ -1,2 +1,0 @@
-Acá van los archivos de la versión web de Maledicta TCG, exportados desde Godot
-(preset "Web"): index.html, index.js, index.wasm, index.pck y los demás que genere.
