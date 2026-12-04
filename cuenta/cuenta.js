@@ -46,7 +46,7 @@ async function cargarHistorial(usuarioId) {
 async function cargarPaquetes() {
   const { data, error } = await db
     .from('paquetes_luna')
-    .select('id, lunas, precio, moneda')
+    .select('id, nombre, lunas, precio, moneda')
     .eq('activo', true)
     .order('orden');
   const caja = $('paquetes');
@@ -60,10 +60,11 @@ async function cargarPaquetes() {
   }
   caja.innerHTML = data.map((p) => `
     <div class="luna-paquete">
+      ${p.nombre ? `<div class="nombre-paquete">${escapar(p.nombre)}</div>` : ''}
       <img src="./moneda_luna.png" alt="" />
       <div class="lunas">${numero(p.lunas)}</div>
       <div style="color: var(--muted); font-size: 0.8rem">Lunas</div>
-      <div class="precio">${escapar(p.moneda)} ${Number(p.precio).toFixed(2)}</div>
+      <div class="precio">US$ ${Number(p.precio).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
       <button class="action-btn" type="button" data-comprar="${escapar(p.id)}">Comprar</button>
     </div>
   `).join('');

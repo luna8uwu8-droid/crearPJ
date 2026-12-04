@@ -264,3 +264,12 @@
     animation: none;
   }
 }
+
+.luna-paquete .nombre-paquete {
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
