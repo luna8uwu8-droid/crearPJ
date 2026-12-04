@@ -178,6 +178,14 @@ export const mascotContextDialogues = {
     next: 'Si una regla te genera dudas, consulta al Staff antes de actuar.',
     follow: 'Una lectura rápida aquí puede ahorrarte una aventura bastante menos divertida.'
   }),
+  tcg: createContextBank({
+    intro: 'Maledicta TCG es el juego de cartas de nuestro mundo, y se juega desde acá.',
+    tip: 'Tocá «Jugar» para abrir la mesa. En computadora, F11 la pone en pantalla completa.',
+    caution: 'Tu progreso del TCG se guarda en este navegador: si borrás los datos del sitio, se pierde.',
+    oni: 'El Oni dice que ya armó un mazo invencible. Todavía no ganó ninguna partida.',
+    next: 'Empezá por el tutorial del juego: en pocos minutos aprendés a colocar, mover y atacar.',
+    follow: 'Cuando quieras volver al reino, elegí otra pestaña de arriba.'
+  }),
   'otros-juegos': createContextBank({
     intro: 'Otros juegos reúne propuestas más allá del universo de Maledicta.',
     tip: 'Lee la sinopsis y las características de cada ficha antes de abrir «Jugar».',
