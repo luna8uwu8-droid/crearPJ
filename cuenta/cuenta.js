@@ -43,10 +43,20 @@ async function cargarHistorial(usuarioId) {
   `).join('');
 }
 
+// Etiquetas de los paquetes (vienen del servidor) → estilo de la cinta.
+const CINTAS = { 'Para empezar': 'entrada', 'Popular': 'popular', 'Recomendado': 'recomendado', 'Mejor ahorro': 'ahorro', 'Premium': 'premium' };
+
+function textoSobres(lunas) {
+  const sobres = Math.floor(lunas / LUNAS_POR_SOBRE);
+  const sobra = lunas % LUNAS_POR_SOBRE;
+  if (sobres === 0) return `Te faltan ${LUNAS_POR_SOBRE - lunas} para tu primer sobre`;
+  return `Alcanza para <b>${numero(sobres)} sobre${sobres === 1 ? '' : 's'}</b>${sobra ? ` · sobran ${numero(sobra)}` : ''}`;
+}
+
 async function cargarPaquetes() {
   const { data, error } = await db
     .from('paquetes_luna')
-    .select('id, nombre, lunas, precio, moneda')
+    .select('id, nombre, lunas, lunas_base, regalo, etiqueta, precio, moneda')
     .eq('activo', true)
     .order('orden');
   const caja = $('paquetes');
@@ -58,17 +68,23 @@ async function cargarPaquetes() {
     caja.innerHTML = '<p class="luna-cargando">La tienda abre pronto.</p>';
     return;
   }
-  caja.innerHTML = data.map((p) => `
-    <div class="luna-paquete">
+  caja.innerHTML = data.map((p) => {
+    const cinta = CINTAS[p.etiqueta] ?? '';
+    const regalo = Number(p.regalo) || 0;
+    return `
+    <div class="luna-paquete ${cinta ? `cinta-${cinta}` : ''}">
+      ${p.etiqueta ? `<div class="luna-cinta">${escapar(p.etiqueta)}</div>` : ''}
       ${p.nombre ? `<div class="nombre-paquete">${escapar(p.nombre)}</div>` : ''}
       <img src="./moneda_luna.png" alt="" />
       <div class="lunas">${numero(p.lunas)}</div>
-      <div style="color: var(--muted); font-size: 0.8rem">Lunas</div>
-      <div class="alcanza">Alcanza para ${numero(Math.floor(p.lunas / LUNAS_POR_SOBRE))} sobre${Math.floor(p.lunas / LUNAS_POR_SOBRE) === 1 ? '' : 's'}</div>
+      <div style="color: var(--muted); font-size: 0.8rem">Lunas en total</div>
+      <div class="regalo">${regalo > 0 ? `${numero(p.lunas_base ?? p.lunas - regalo)} + <b>${numero(regalo)} de regalo</b>` : '&nbsp;'}</div>
+      <div class="alcanza">${textoSobres(Number(p.lunas))}</div>
       <div class="precio">US$ ${Number(p.precio).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
       <button class="action-btn" type="button" data-comprar="${escapar(p.id)}">Comprar</button>
     </div>
-  `).join('');
+  `;
+  }).join('');
   actualizarBotonesCompra();
 }
 

@@ -317,3 +317,27 @@ html { scroll-behavior: smooth; }
 .luna-uso { padding: 14px 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); }
 .luna-uso-icono { font-size: 1.8rem; }
 .luna-uso p { color: var(--muted); margin: 6px 0 0; }
+
+/* Tienda v2: cintas por categoría, regalo y sobres */
+.luna-paquete { position: relative; padding-top: 26px; }
+.luna-cinta {
+  position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+  padding: 3px 12px; border-radius: 999px; white-space: nowrap;
+  font-family: 'Cinzel', serif; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  background: #2a1a3d; color: #e8d9ff; border: 1px solid rgba(209, 168, 255, 0.6);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+.luna-cinta::before, .luna-cinta::after { content: '✦'; font-size: 0.6rem; margin: 0 6px; opacity: 0.8; }
+.luna-paquete .regalo { font-size: 0.8rem; color: var(--muted); min-height: 1.1em; }
+.luna-paquete .regalo b { color: #8ff08f; }
+.luna-paquete .alcanza b { color: #b6ffb6; }
+.cinta-popular { border-color: rgba(209, 168, 255, 0.7); }
+.cinta-recomendado { border-color: var(--gold); box-shadow: 0 0 22px rgba(240, 190, 90, 0.25); transform: translateY(-4px); }
+.cinta-recomendado .luna-cinta { background: linear-gradient(90deg, #6b4a12, #b8862a, #6b4a12); color: #fff4d6; border-color: #f3d28a; }
+.cinta-ahorro .luna-cinta { background: #123222; color: #b6ffcf; border-color: #5fd08f; }
+.cinta-ahorro { border-color: rgba(95, 208, 143, 0.6); }
+.cinta-premium { border-color: #d1a8ff; background: linear-gradient(160deg, rgba(120, 60, 190, 0.35), var(--bg-panel-strong) 60%); box-shadow: 0 0 26px rgba(170, 110, 255, 0.3); }
+.cinta-premium .luna-cinta { background: linear-gradient(90deg, #3d1a63, #8a4fd6, #3d1a63); color: #fff; border-color: #e3c8ff; }
+.cinta-entrada .luna-cinta { background: #1e1a24; color: #c9bfd6; border-color: rgba(255, 255, 255, 0.25); }
+.luna-paquetes { padding-top: 12px; row-gap: 26px; }
+@media (max-width: 520px) { .cinta-recomendado { transform: none; } }
