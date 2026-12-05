@@ -51,12 +51,23 @@
             <div class="etiqueta">Monedas Luna</div>
           </div>
         </div>
+        <nav class="luna-atajos" aria-label="Secciones">
+          <a href="#panel-tienda" class="luna-atajo"><img src="./moneda_luna.png" alt="" /><span><strong>Conseguir Lunas</strong><small>Paquetes con PayPal</small></span></a>
+          <a href="#panel-usar" class="luna-atajo"><span class="luna-atajo-icono" aria-hidden="true">🃏</span><span><strong>Usar mis Lunas</strong><small>Sobres y oro, en el juego</small></span></a>
+          <a href="#panel-historial" class="luna-atajo"><span class="luna-atajo-icono" aria-hidden="true">📜</span><span><strong>Mi registro</strong><small>Tus movimientos</small></span></a>
+        </nav>
       </section>
 
       <section class="luna-panel luna-oculto" id="panel-tienda">
         <p class="luna-eyebrow">TIENDA VIP</p>
-        <h2>Monedas Luna</h2>
-        <p class="sub" style="color: var(--muted)">El pago se hace con PayPal. Las Lunas se suman a tu cuenta recién cuando PayPal confirma el pago.</p>
+        <h2>Conseguí Monedas Luna</h2>
+        <ol class="luna-pasos">
+          <li><span>1</span>Aceptá los términos</li>
+          <li><span>2</span>Elegí tu paquete</li>
+          <li><span>3</span>Pagá con PayPal</li>
+          <li><span>4</span>Usalas en el juego</li>
+        </ol>
+        <p class="sub" style="color: var(--muted)">Las Lunas se suman a tu cuenta recién cuando PayPal confirma el pago.</p>
         <label class="luna-terminos">
           <input type="checkbox" id="acepto-terminos" />
           <span>Leí y acepto los <a href="./terminos.html" target="_blank" rel="noopener">Términos y condiciones de las Monedas Luna</a>, incluida la política de <strong>no reembolso</strong>.</span>
@@ -64,9 +75,19 @@
         <div class="luna-paquetes" id="paquetes"><p class="luna-cargando">Cargando paquetes…</p></div>
       </section>
 
+      <section class="luna-panel luna-oculto" id="panel-usar">
+        <p class="luna-eyebrow">EN EL JUEGO</p>
+        <h2>¿En qué uso mis Lunas?</h2>
+        <div class="luna-usos">
+          <div class="luna-uso"><div class="luna-uso-icono" aria-hidden="true">🃏</div><strong>Sobres de cartas</strong><p>Cada sobre cuesta <b id="precio-sobre-lunas">22 Lunas</b> (o 300 de oro). En el juego: Tienda → Comprar sobres → <em>Pagar con Lunas</em>.</p></div>
+          <div class="luna-uso"><div class="luna-uso-icono" aria-hidden="true">🪙</div><strong>Oro</strong><p>Cambiá Lunas por oro al mismo valor que los sobres: 22 Lunas = 300 de oro. En el juego: Tienda → Monedas VIP → <em>Lunas a oro</em>.</p></div>
+        </div>
+      </section>
+
       <section class="luna-panel luna-oculto" id="panel-historial">
-        <p class="luna-eyebrow">HISTORIAL</p>
-        <h2>Movimientos</h2>
+        <p class="luna-eyebrow">MI REGISTRO PERSONAL</p>
+        <h2>Mis movimientos</h2>
+        <p class="sub" style="color: var(--muted)">Solo vos ves este registro: tus compras, sobres, cambios por oro y ajustes de tu cuenta.</p>
         <div class="luna-tabla-wrap">
           <table class="luna-tabla">
             <thead><tr><th>Fecha</th><th>Detalle</th><th class="num">Lunas</th><th class="num">Saldo</th></tr></thead>

@@ -64,6 +64,7 @@ async function cargarPaquetes() {
       <img src="./moneda_luna.png" alt="" />
       <div class="lunas">${numero(p.lunas)}</div>
       <div style="color: var(--muted); font-size: 0.8rem">Lunas</div>
+      <div class="alcanza">Alcanza para ${numero(Math.floor(p.lunas / LUNAS_POR_SOBRE))} sobre${Math.floor(p.lunas / LUNAS_POR_SOBRE) === 1 ? '' : 's'}</div>
       <div class="precio">US$ ${Number(p.precio).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
       <button class="action-btn" type="button" data-comprar="${escapar(p.id)}">Comprar</button>
     </div>
@@ -72,6 +73,8 @@ async function cargarPaquetes() {
 }
 
 const TERMINOS_VERSION = '2026-12-04';
+// Precio de referencia del sobre en el juego (solo para mostrar; el cobro lo valida el servidor).
+const LUNAS_POR_SOBRE = 22;
 
 function terminosAceptados() {
   return $('acepto-terminos').checked;
@@ -208,7 +211,7 @@ async function iniciar() {
   if (meta.avatar_url) $('avatar').src = meta.avatar_url;
   else $('avatar').classList.add('luna-oculto');
 
-  ['panel-cuenta', 'panel-tienda', 'panel-historial'].forEach((id) => mostrar(id));
+  ['panel-cuenta', 'panel-tienda', 'panel-usar', 'panel-historial'].forEach((id) => mostrar(id));
 
   await Promise.all([cargarSaldo(u.id), cargarHistorial(u.id), cargarPaquetes()]);
   await procesarVuelta(u.id);

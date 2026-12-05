@@ -292,3 +292,28 @@
 .luna-terminos.resaltar { border-color: rgba(255, 157, 157, 0.8); box-shadow: 0 0 0 3px rgba(255, 157, 157, 0.15); }
 .luna-paquete .action-btn.sin-terminos { filter: grayscale(0.55) brightness(0.8); }
 .luna-paquete .action-btn.sin-terminos::after { display: none; }
+
+/* Atajos, pasos y usos: que cada cosa se encuentre de un vistazo */
+html { scroll-behavior: smooth; }
+.luna-atajos { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 18px; }
+.luna-atajo {
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px;
+  background: rgba(130, 80, 200, 0.14); border: 1px solid rgba(190, 150, 255, 0.35);
+  color: inherit; text-decoration: none; transition: transform .15s, border-color .15s, background .15s;
+}
+.luna-atajo:hover, .luna-atajo:focus-visible { transform: translateY(-2px); border-color: var(--gold); background: rgba(130, 80, 200, 0.24); }
+.luna-atajo img { width: 34px; height: 34px; }
+.luna-atajo-icono { font-size: 1.6rem; width: 34px; text-align: center; }
+.luna-atajo strong { display: block; }
+.luna-atajo small { color: var(--muted); }
+.luna-pasos { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 0; margin: 10px 0 8px; }
+.luna-pasos li { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.luna-pasos span {
+  display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: #d1a8ff; color: #241034; font-weight: 700; font-size: 0.85rem;
+}
+.luna-paquete .alcanza { color: #8ff08f; font-size: 0.8rem; margin: 2px 0 4px; }
+.luna-usos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 10px; }
+.luna-uso { padding: 14px 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); }
+.luna-uso-icono { font-size: 1.8rem; }
+.luna-uso p { color: var(--muted); margin: 6px 0 0; }
