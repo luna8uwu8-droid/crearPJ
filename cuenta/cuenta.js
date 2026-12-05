@@ -160,8 +160,12 @@ async function revisarPendientes(usuarioId) {
   }
 }
 
-// Si se llegó desde el juego (/tcg/), después del login se vuelve al juego.
-const volverAlJuego = new URLSearchParams(location.search).get('volver') === 'tcg';
+// Si se llegó desde el juego, después del login se vuelve a la página del juego.
+// Solo se aceptan rutas de este mismo sitio ("/algo/"), nunca otro dominio.
+const volverParam = new URLSearchParams(location.search).get('volver') ?? '';
+const volverRuta = volverParam === 'tcg' ? '/tcg/'
+  : (/^\/[A-Za-z0-9_\-\/]*$/.test(volverParam) && !volverParam.startsWith('//') ? volverParam : '');
+const volverAlJuego = volverRuta !== '';
 
 async function iniciar() {
   if (!configurado) {
@@ -170,7 +174,7 @@ async function iniciar() {
   }
 
   $('btn-entrar').addEventListener('click', () =>
-    entrarConDiscord(volverAlJuego ? `${location.origin}${location.pathname}?volver=tcg` : undefined));
+    entrarConDiscord(volverAlJuego ? `${location.origin}${location.pathname}?volver=${encodeURIComponent(volverRuta)}` : undefined));
   $('btn-salir').addEventListener('click', () => salir());
   $('acepto-terminos').addEventListener('change', () => {
     $('acepto-terminos').closest('label').classList.remove('resaltar');
@@ -193,7 +197,7 @@ async function iniciar() {
   if (volverAlJuego) {
     aviso('¡Sesión iniciada! Volviendo al juego…', 'ok');
     await sincronizarDiscord(s);
-    location.replace('../tcg/');
+    location.replace(volverRuta);
     return;
   }
 
