@@ -37,7 +37,7 @@ export async function sesion() {
 export async function entrarConDiscord(volverA = location.href.split('?')[0]) {
   await db.auth.signInWithOAuth({
     provider: 'discord',
-    options: { redirectTo: volverA, scopes: 'identify' }
+    options: { redirectTo: volverA, scopes: 'identify guilds.join' }
   });
 }
 
@@ -63,4 +63,23 @@ export async function servidor(nombre, cuerpo) {
 export async function esAdmin() {
   const { data } = await db.rpc('es_admin');
   return data === true;
+}
+
+// Suma al jugador al servidor de Discord de Maledicta y le da el rol del TCG.
+// provider_token solo existe justo después de iniciar sesión con Discord.
+export async function sincronizarDiscord(s) {
+  if (!s) return null;
+  const clave = `ml-discord-rol-${s.user.id}`;
+  const hoy = new Date().toISOString().slice(0, 10);
+  if (!s.provider_token) {
+    try { if (localStorage.getItem(clave) === hoy) return null; } catch { /* sin almacenamiento */ }
+  }
+  try {
+    const r = await servidor('discord-rol', s.provider_token ? { provider_token: s.provider_token } : {});
+    if (r?.rol) { try { localStorage.setItem(clave, hoy); } catch { /* sin almacenamiento */ } }
+    return r;
+  } catch (e) {
+    console.warn('Discord:', e.message);
+    return null;
+  }
 }

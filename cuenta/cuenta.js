@@ -1,5 +1,5 @@
 // Mi cuenta + Tienda VIP.
-import { configurado, db, escapar, numero, fecha, TIPOS, sesion, entrarConDiscord, salir, servidor, esAdmin } from './luna-comun.js';
+import { configurado, db, escapar, numero, fecha, TIPOS, sesion, entrarConDiscord, salir, servidor, esAdmin, sincronizarDiscord } from './luna-comun.js';
 
 const $ = (id) => document.getElementById(id);
 const mostrar = (id, si = true) => $(id).classList.toggle('luna-oculto', !si);
@@ -198,6 +198,9 @@ async function iniciar() {
   await Promise.all([cargarSaldo(u.id), cargarHistorial(u.id), cargarPaquetes()]);
   await procesarVuelta(u.id);
   await revisarPendientes(u.id);
+  const discord = await sincronizarDiscord(s);
+  if (discord?.unido) aviso('¡Bienvenido! Te sumamos al servidor de Discord de Maledicta con el rol TCG adict.', 'ok');
+  else if (discord && discord.rol === false) $('sub').textContent = 'Conectado con Discord · entrá al servidor de Maledicta para recibir tu rol';
   if (await esAdmin()) mostrar('link-admin');
 }
 
