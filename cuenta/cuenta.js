@@ -44,7 +44,7 @@ async function cargarHistorial(usuarioId) {
 }
 
 // Etiquetas de los paquetes (vienen del servidor) → estilo de la cinta.
-const CINTAS = { 'Para empezar': 'entrada', 'Popular': 'popular', 'Recomendado': 'recomendado', 'Mejor ahorro': 'ahorro', 'Premium': 'premium' };
+const CINTAS = { 'Prueba': 'entrada', 'Para empezar': 'entrada', 'Popular': 'popular', 'Más popular': 'recomendado', 'Recomendado': 'recomendado', 'Mejor ahorro': 'ahorro', 'Premium': 'premium' };
 
 function textoSobres(lunas) {
   const sobres = Math.floor(lunas / LUNAS_POR_SOBRE);
@@ -68,8 +68,11 @@ async function cargarPaquetes() {
     caja.innerHTML = '<p class="luna-cargando">La tienda abre pronto.</p>';
     return;
   }
+  // Ahorro de cada paquete frente al básico (el de precio por Luna más alto).
+  const precioBase = Math.max(...data.map((p) => Number(p.precio) / Number(p.lunas)));
   caja.innerHTML = data.map((p) => {
     const cinta = CINTAS[p.etiqueta] ?? '';
+    const ahorro = Math.round((1 - (Number(p.precio) / Number(p.lunas)) / precioBase) * 100);
     const regalo = Number(p.regalo) || 0;
     return `
     <div class="luna-paquete ${cinta ? `cinta-${cinta}` : ''}">
@@ -78,7 +81,8 @@ async function cargarPaquetes() {
       <img src="./moneda_luna.png" alt="" />
       <div class="lunas">${numero(p.lunas)}</div>
       <div style="color: var(--muted); font-size: 0.8rem">Lunas en total</div>
-      <div class="regalo">${regalo > 0 ? `${numero(p.lunas_base ?? p.lunas - regalo)} + <b>${numero(regalo)} de regalo</b>` : '&nbsp;'}</div>
+      ${regalo > 0 ? `<div class="regalo">${numero(p.lunas_base ?? p.lunas - regalo)} + <b>${numero(regalo)} de regalo</b></div>` : ''}
+      <div class="ahorro ${ahorro > 0 ? '' : 'sin-ahorro'}">${ahorro > 0 ? `${ahorro} % más barato` : 'Precio base'}</div>
       <div class="alcanza">${textoSobres(Number(p.lunas))}</div>
       <div class="precio">US$ ${Number(p.precio).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
       <button class="action-btn" type="button" data-comprar="${escapar(p.id)}">Comprar</button>
@@ -88,7 +92,7 @@ async function cargarPaquetes() {
   actualizarBotonesCompra();
 }
 
-const TERMINOS_VERSION = '2026-12-04';
+const TERMINOS_VERSION = '2026-12-05';
 // Precio de referencia del sobre en el juego (solo para mostrar; el cobro lo valida el servidor).
 const LUNAS_POR_SOBRE = 22;
 
