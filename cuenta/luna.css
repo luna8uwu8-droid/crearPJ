@@ -273,3 +273,22 @@
   color: var(--gold);
   text-transform: uppercase;
 }
+
+.luna-terminos {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 6px 0 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--muted);
+  cursor: pointer;
+  line-height: 1.5;
+}
+.luna-terminos input { margin-top: 4px; width: 18px; height: 18px; accent-color: #c64d65; flex: none; }
+.luna-terminos a { color: var(--gold); }
+.luna-terminos.resaltar { border-color: rgba(255, 157, 157, 0.8); box-shadow: 0 0 0 3px rgba(255, 157, 157, 0.15); }
+.luna-paquete .action-btn.sin-terminos { filter: grayscale(0.55) brightness(0.8); }
+.luna-paquete .action-btn.sin-terminos::after { display: none; }

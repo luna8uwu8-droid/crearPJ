@@ -68,13 +68,32 @@ async function cargarPaquetes() {
       <button class="action-btn" type="button" data-comprar="${escapar(p.id)}">Comprar</button>
     </div>
   `).join('');
+  actualizarBotonesCompra();
+}
+
+const TERMINOS_VERSION = '2026-12-04';
+
+function terminosAceptados() {
+  return $('acepto-terminos').checked;
+}
+
+function actualizarBotonesCompra() {
+  document.querySelectorAll('[data-comprar]').forEach((b) => {
+    b.classList.toggle('sin-terminos', !terminosAceptados());
+    b.title = terminosAceptados() ? '' : 'Primero aceptá los términos y condiciones';
+  });
 }
 
 async function comprar(paquete, boton) {
+  if (!terminosAceptados()) {
+    aviso('Para comprar tenés que aceptar los Términos y condiciones de las Monedas Luna.', 'error');
+    $('acepto-terminos').closest('label').classList.add('resaltar');
+    return;
+  }
   boton.disabled = true;
   boton.textContent = 'Abriendo PayPal…';
   try {
-    const r = await servidor('luna-crear-orden', { paquete });
+    const r = await servidor('luna-crear-orden', { paquete, acepta_terminos: true, terminos_version: TERMINOS_VERSION });
     if (!r?.url_pago) throw new Error('PayPal no devolvió el enlace de pago.');
     location.href = r.url_pago;
   } catch (e) {
@@ -149,6 +168,10 @@ async function iniciar() {
 
   $('btn-entrar').addEventListener('click', () => entrarConDiscord());
   $('btn-salir').addEventListener('click', () => salir());
+  $('acepto-terminos').addEventListener('change', () => {
+    $('acepto-terminos').closest('label').classList.remove('resaltar');
+    actualizarBotonesCompra();
+  });
   $('paquetes').addEventListener('click', (ev) => {
     const boton = ev.target.closest('[data-comprar]');
     if (boton) comprar(boton.dataset.comprar, boton);
