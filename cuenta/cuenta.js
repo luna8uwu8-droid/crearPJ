@@ -160,13 +160,17 @@ async function revisarPendientes(usuarioId) {
   }
 }
 
+// Si se llegó desde el juego (/tcg/), después del login se vuelve al juego.
+const volverAlJuego = new URLSearchParams(location.search).get('volver') === 'tcg';
+
 async function iniciar() {
   if (!configurado) {
     aviso('La cuenta de Maledicta TCG todavía no está habilitada.');
     return;
   }
 
-  $('btn-entrar').addEventListener('click', () => entrarConDiscord());
+  $('btn-entrar').addEventListener('click', () =>
+    entrarConDiscord(volverAlJuego ? `${location.origin}${location.pathname}?volver=tcg` : undefined));
   $('btn-salir').addEventListener('click', () => salir());
   $('acepto-terminos').addEventListener('change', () => {
     $('acepto-terminos').closest('label').classList.remove('resaltar');
@@ -183,6 +187,13 @@ async function iniciar() {
     if (new URLSearchParams(location.search).get('luna')) {
       aviso('Iniciá sesión con el mismo Discord con el que compraste para confirmar el pago.');
     }
+    return;
+  }
+
+  if (volverAlJuego) {
+    aviso('¡Sesión iniciada! Volviendo al juego…', 'ok');
+    await sincronizarDiscord(s);
+    location.replace('../tcg/');
     return;
   }
 
