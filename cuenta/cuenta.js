@@ -44,7 +44,7 @@ async function cargarHistorial(usuarioId) {
 }
 
 // Etiquetas de los paquetes (vienen del servidor) → estilo de la cinta.
-const CINTAS = { 'Prueba': 'entrada', 'Para empezar': 'entrada', 'Popular': 'popular', 'Más popular': 'recomendado', 'Recomendado': 'recomendado', 'Mejor ahorro': 'ahorro', 'Premium': 'premium' };
+const CINTAS = { 'Nuevo': 'nuevo', 'Prueba': 'entrada', 'Para empezar': 'entrada', 'Popular': 'popular', 'Más popular': 'recomendado', 'Recomendado': 'recomendado', 'Mejor ahorro': 'ahorro', 'Premium': 'premium' };
 
 function textoSobres(lunas) {
   const sobres = Math.floor(lunas / LUNAS_POR_SOBRE);
@@ -56,7 +56,7 @@ function textoSobres(lunas) {
 async function cargarPaquetes() {
   const { data, error } = await db
     .from('paquetes_luna')
-    .select('id, nombre, lunas, lunas_base, regalo, etiqueta, precio, moneda')
+    .select('id, nombre, lunas, lunas_base, regalo, etiqueta, precio, moneda, imagen')
     .eq('activo', true)
     .order('orden');
   const caja = $('paquetes');
@@ -75,10 +75,12 @@ async function cargarPaquetes() {
     const ahorro = Math.round((1 - (Number(p.precio) / Number(p.lunas)) / precioBase) * 100);
     const regalo = Number(p.regalo) || 0;
     return `
-    <div class="luna-paquete ${cinta ? `cinta-${cinta}` : ''}">
-      ${p.etiqueta ? `<div class="luna-cinta">${escapar(p.etiqueta)}</div>` : ''}
+    <div class="luna-paquete ${cinta ? `cinta-${cinta}` : ''} ${p.imagen ? 'con-imagen' : ''}">
+      ${p.etiqueta ? `<div class="luna-cinta">${escapar(p.etiqueta === 'Nuevo' ? 'Nuevo paquete' : p.etiqueta)}</div>` : ''}
       ${p.nombre ? `<div class="nombre-paquete">${escapar(p.nombre)}</div>` : ''}
-      <img src="./moneda_luna.png" alt="" />
+      ${p.imagen && /^[a-z0-9_\/.-]+$/i.test(p.imagen)
+        ? `<img class="ilustracion" src="./${escapar(p.imagen)}" alt="${escapar(p.nombre ?? '')}" />`
+        : '<img src="./moneda_luna.png" alt="" />'}
       <div class="lunas">${numero(p.lunas)}</div>
       <div style="color: var(--muted); font-size: 0.8rem">Lunas en total</div>
       ${regalo > 0 ? `<div class="regalo">${numero(p.lunas_base ?? p.lunas - regalo)} + <b>${numero(regalo)} de regalo</b></div>` : ''}

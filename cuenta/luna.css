@@ -348,3 +348,17 @@ html { scroll-behavior: smooth; }
   color: #b6ffcf; background: rgba(40, 120, 80, 0.25); border: 1px solid rgba(95, 208, 143, 0.5);
 }
 .luna-paquete .ahorro.sin-ahorro { color: var(--muted); background: transparent; border-color: rgba(255, 255, 255, 0.15); font-weight: 600; }
+
+/* Paquete con ilustración propia (Barril de Lunas) */
+.luna-paquete.con-imagen .ilustracion {
+  width: 100%; height: auto; aspect-ratio: 9 / 5; object-fit: cover; border-radius: 10px;
+  border: 1px solid rgba(209, 168, 255, 0.35); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+.cinta-nuevo { border-color: #d1a8ff; box-shadow: 0 0 24px rgba(170, 110, 255, 0.35); }
+.cinta-nuevo .luna-cinta {
+  background: linear-gradient(90deg, #4a1c72, #b07cff, #4a1c72); color: #fff; border-color: #f0dcff;
+  animation: luna-brillo-cinta 2.4s ease-in-out infinite;
+}
+@keyframes luna-brillo-cinta { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.35); } }
+@media (min-width: 700px) { .luna-paquete.con-imagen { grid-column: span 2; } }
+@media (prefers-reduced-motion: reduce) { .cinta-nuevo .luna-cinta { animation: none; } }
