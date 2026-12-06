@@ -125,11 +125,34 @@ async function cambiarPase(activar) {
   await cargarPaseJugador();
 }
 
+// Testers del combate contra bots (mientras está en prueba privada).
+let esTester = false;
+async function cargarTester() {
+  const { data } = await db.from('pve_testers').select('usuario').eq('usuario', seleccionado);
+  esTester = (data ?? []).length > 0;
+  $('pve-admin-estado').innerHTML = esTester
+    ? '<b>Es tester</b>: puede entrar al combate contra bots (con cartera de oro de prueba).'
+    : 'No es tester. La cuenta administradora siempre puede entrar.';
+  $('btn-pve-tester').textContent = esTester ? 'Quitar de testers' : 'Habilitar como tester';
+}
+
+async function cambiarTester() {
+  const nombre = nombres.get(seleccionado);
+  if (!confirm(`¿${esTester ? 'Quitar' : 'Habilitar'} a ${nombre} como tester del combate contra bots?`)) return;
+  const { error } = await db.rpc('admin_pve_tester', { p_usuario: seleccionado, p_activo: !esTester });
+  if (error) {
+    aviso(error.message, 'error');
+    return;
+  }
+  aviso(`Listo: ${nombre} ${esTester ? 'ya no es' : 'ahora es'} tester.`, 'ok');
+  await cargarTester();
+}
+
 async function elegir(id) {
   seleccionado = id;
   $('ajuste-nombre').textContent = nombres.get(id) ?? '';
   mostrar('panel-ajuste');
-  await Promise.all([cargarHistorialJugador(), cargarPaseJugador()]);
+  await Promise.all([cargarHistorialJugador(), cargarPaseJugador(), cargarTester()]);
   $('panel-ajuste').scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -226,6 +249,7 @@ async function iniciar() {
   $('form-ajuste').addEventListener('submit', ajustar);
   $('form-pase').addEventListener('submit', (ev) => { ev.preventDefault(); cambiarPase(true); });
   $('btn-pase-quitar').addEventListener('click', () => cambiarPase(false));
+  $('btn-pve-tester').addEventListener('click', cambiarTester);
 
   await Promise.all([cargarResumen(), buscar(''), cargarOrdenes(), cargarShinys()]);
 }
