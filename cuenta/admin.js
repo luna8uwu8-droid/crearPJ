@@ -122,7 +122,7 @@ async function cambiarPase(activar) {
   const textos = { activado: 'ya tiene el Pase Premium', ya_premium: 'ya tenía el Pase Premium', desactivado: 'ya no tiene el Pase Premium', no_era_premium: 'no tenía el Pase Premium' };
   aviso(`Listo: ${nombre} ${textos[data.resultado] ?? data.resultado}.`, 'ok');
   $('pase-motivo').value = '';
-  await cargarPaseJugador();
+  await Promise.all([cargarPaseJugador(), cargarPases()]);
 }
 
 // Testers del combate contra bots (mientras está en prueba privada).
@@ -174,6 +174,49 @@ async function ajustar(ev) {
   } catch (e) {
     aviso(e.message, 'error');
   }
+}
+
+// Registro de Pases de Batalla: compras con PayPal, reembolsos y los otorgados
+// o quitados por administración (lo arma el servidor: admin_pase_registro).
+const PASE_ESTADOS = {
+  creada: 'Sin pagar', completada: 'Pagado', fallida: 'Fallido', reembolsada: 'Reembolsado',
+  reembolso_parcial: 'Reembolso parcial', activado: 'Activado', ya_premium: 'Ya lo tenía',
+  desactivado: 'Desactivado', no_era_premium: 'No lo tenía'
+};
+async function cargarPases() {
+  const { data, error } = await db.rpc('admin_pase_registro', { p_limite: 300 });
+  const cuerpo = $('pases');
+  if (error || !data) {
+    $('pases-resumen').innerHTML = '<small>No se pudo cargar el registro.</small>';
+    cuerpo.innerHTML = '';
+    return;
+  }
+  const r = data.resumen ?? {};
+  $('pases-resumen').innerHTML = `Pagados: <b>${numero(r.pagados)}</b> · Recaudado: <b>US$ ${Number(r.recaudado ?? 0).toFixed(2)}</b>`
+    + ` · Reembolsados: <b>${numero(r.reembolsados)}</b> · Pendientes de pago: <b>${numero(r.pendientes)}</b>`
+    + ` · Otorgados por administración: <b>${numero(r.otorgados_admin)}</b> · Premium activos ahora: <b>${numero(r.premium_activos)}</b>`;
+  const eventos = data.eventos ?? [];
+  if (!eventos.length) {
+    cuerpo.innerHTML = '<tr><td colspan="7" class="luna-cargando">Todavía no hay Pases de Batalla registrados.</td></tr>';
+    return;
+  }
+  const movimiento = { compra: 'Compra (PayPal)', otorgado: 'Otorgado por admin', quitado: 'Quitado por admin' };
+  cuerpo.innerHTML = eventos.map((e) => {
+    const monto = e.precio == null ? '—'
+      : `${Number(e.precio).toFixed(2)} ${escapar(e.moneda ?? '')}${Number(e.monto_reembolsado) > 0 ? `<br><small>reemb. ${Number(e.monto_reembolsado).toFixed(2)}</small>` : ''}`;
+    const detalle = e.tipo === 'compra'
+      ? (e.paypal_capture_id ? `<small>${escapar(e.paypal_capture_id)}</small>` : '')
+      : `<small>${escapar(e.motivo ?? '')}${e.admin ? ` · por ${escapar(e.admin)}` : ''}</small>`;
+    return `<tr>
+      <td>${escapar(fecha(e.fecha))}</td>
+      <td>${escapar(e.jugador ?? '')}</td>
+      <td>${escapar(movimiento[e.tipo] ?? e.tipo)}</td>
+      <td>${escapar((e.temporada ?? '').toUpperCase())}</td>
+      <td class="num">${monto}</td>
+      <td>${escapar(PASE_ESTADOS[e.estado] ?? e.estado ?? '')}</td>
+      <td>${detalle}</td>
+    </tr>`;
+  }).join('');
 }
 
 async function cargarOrdenes() {
@@ -236,7 +279,7 @@ async function iniciar() {
     aviso('No tenés permisos de administrador.', 'error');
     return;
   }
-  ['panel-admin', 'panel-buscar', 'panel-ordenes', 'panel-shinys'].forEach((id) => mostrar(id));
+  ['panel-admin', 'panel-buscar', 'panel-pases', 'panel-ordenes', 'panel-shinys'].forEach((id) => mostrar(id));
 
   $('form-buscar').addEventListener('submit', (ev) => {
     ev.preventDefault();
@@ -251,7 +294,7 @@ async function iniciar() {
   $('btn-pase-quitar').addEventListener('click', () => cambiarPase(false));
   $('btn-pve-tester').addEventListener('click', cambiarTester);
 
-  await Promise.all([cargarResumen(), buscar(''), cargarOrdenes(), cargarShinys()]);
+  await Promise.all([cargarResumen(), buscar(''), cargarPases(), cargarOrdenes(), cargarShinys()]);
 }
 
 iniciar();
