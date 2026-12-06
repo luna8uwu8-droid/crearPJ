@@ -1,0 +1,1513 @@
+// =============================================================================
+// Maledicta TCG · Motor de combate del SERVIDOR (PvP online)
+//
+// Traducción fiel de scripts/combat/maledicta_rules.gd y grimoire_effects.gd
+// (reglas del autor). El servidor es la ÚNICA autoridad de las partidas online:
+// valida cada jugada, baraja, roba y decide el resultado.
+//
+// Lados: 0 = jugador A (filas 0-2), 1 = jugador B (filas 3-5).
+// El estado es JSON puro para guardarlo en la base de datos entre jugadas.
+// =============================================================================
+import { DATOS } from "./datos.ts";
+
+export const ROWS = 6;
+export const COLS = 5;
+const FIELD_ROWS = 3;
+const MAX_EQUIPMENT_PER_UNIT = 1;
+const MAX_CHAIN = 3;
+const BLOCKING = ["muralla", "agujero"];
+const CHOOSABLE_TERRAINS = ["tierra", "fango", "hielo", "nieve", "arena"];
+const FEATURE_NAMES: Record<string, string> = {
+  raices: "Raíces", pozo: "Pozo", arena_movediza: "Arena movediza", lodazal: "Lodazal",
+  nieve_profunda: "Nieve profunda", lento: "Barro lento", espinas: "Espinas", fuego: "Fuego",
+  fango_corrupto: "Fango corrupto", corrosivo: "Fango corrosivo", maldita: "Tierra maldita",
+  cristal: "Cristal", tormenta: "Tormenta de arena", cenizas: "Cenizas", resbaladizo: "Hielo resbaladizo",
+  muralla: "Muralla", agujero: "Agujero",
+};
+const CARD = { CHARACTER: 0, QUICK_SPELL: 1, TIMED_SPELL: 2, EQUIPMENT: 3, MAGIC: 4, TRAP: 5 };
+
+export type Card = { n: string; t: number; r: number; c: number; a: number; h: number; d: number; k: readonly string[]; v: number; tt: number };
+export type Unit = {
+  id: number; card: string; side: number; row: number; col: number; health: number; max_health: number;
+  placed_turn: number; attacked_this_turn: boolean; moved_this_turn: boolean; equipment: string[];
+  bonus_attack: number; bonus_defense: number; shield: number; defense_penalty: number; stunned_turn: number;
+  frozen_turn: number; poison_turns: number; burn_turns: number; bleed_turns: number; has_attacked: boolean;
+  rooted_until: number; trapped_until: number; attack_penalty: number; last_move_dir: [number, number];
+};
+export type Player = {
+  side: number; life: number; mana: number; deck: string[]; hand: string[]; graveyard: string[];
+  magic_zone: (string | null)[]; timed: { card: string; trigger: number }[]; sells_this_turn: number;
+  turns_taken: number; played_card_this_turn: boolean; mulligan_this_turn: boolean;
+};
+export type Feature = { kind: string; side: number; until: number; value: number };
+export type Trap = { card: string; side: number; revealed: boolean; stepped?: boolean };
+export type Estado = {
+  players: Player[]; current_side: number; turn_number: number; winner: number;
+  terrains: string[][]; units: (Unit | null)[][]; features: Feature[][][]; traps: (Trap | null)[][];
+  terrain_revert: ({ terrain: string; until: number } | null)[][];
+  banished: { unit: Unit; side: number; row: number; col: number; return_turns: number }[];
+  next_unit_id: number; rng: number; names: string[]; turn_started: number; log: string[];
+  historial: { v: number; events: Ev[]; logs: string[] }[];
+};
+export type Ev = { kind: string; data: Record<string, unknown> };
+
+const cfg = DATOS.config;
+const cardOf = (id: string): Card => (DATOS.cartas as Record<string, Card>)[id];
+export const existeCarta = (id: string) => !!(DATOS.cartas as Record<string, Card>)[id];
+const kwValue = (k: string) => (DATOS.kw_valor as Record<string, number>)[k] ?? 0;
+const kwName = (k: string) => (DATOS.kw_nombre as Record<string, string>)[k] ?? k;
+type GEntry = { logica: string; terrenos: readonly string[]; alcance: string; duracion: number; valores: Record<string, number> };
+const gEntry = (id: string): GEntry | undefined => (DATOS.grimorio as Record<string, GEntry>)[id];
+const gLogic = (id: string) => gEntry(id)?.logica ?? "";
+const gTerrains = (id: string): readonly string[] => gEntry(id)?.terrenos ?? [];
+const gArea = (id: string) => gEntry(id)?.alcance ?? "casilla";
+const gDuration = (id: string) => gEntry(id)?.duracion ?? 0;
+const gValue = (id: string, key: string, def = 0) => {
+  const v = gEntry(id)?.valores?.[key];
+  return v === undefined || v === null ? def : Math.trunc(Number(v));
+};
+const terrainName = (id: string) => (DATOS.terrenos as Record<string, readonly [string, number]>)[id]?.[0] ?? id;
+const terrainBurn = (id: string) => (DATOS.terrenos as Record<string, readonly [string, number]>)[id]?.[1] ?? 0;
+const terrainListText = (id: string) => gTerrains(id).map(terrainName).join(", ");
+const gdRound = (x: number) => (x < 0 ? -Math.round(-x) : Math.round(x));
+const sign = (x: number) => (x > 0 ? 1 : x < 0 ? -1 : 0);
+
+export const opponentOf = (side: number) => 1 - side;
+export const ownRow = (side: number) => (side === 0 ? FIELD_ROWS - 1 : FIELD_ROWS);
+export const isOwnField = (side: number, row: number) => (side === 0 ? row < FIELD_ROWS : row >= FIELD_ROWS);
+export const forward = (side: number) => (side === 0 ? 1 : -1);
+export const inBounds = (row: number, col: number) => row >= 0 && row < ROWS && col >= 0 && col < COLS;
+const enemyBackRow = (side: number) => (side === 0 ? ROWS - 1 : 0);
+
+const isCharacter = (c: Card) => c.t === CARD.CHARACTER;
+const isSpell = (c: Card) => c.t === CARD.QUICK_SPELL || c.t === CARD.TIMED_SPELL;
+const isEquipment = (c: Card) => c.t === CARD.EQUIPMENT;
+const isFieldMagic = (c: Card) => c.t === CARD.MAGIC;
+const isTrap = (c: Card) => c.t === CARD.TRAP;
+const hasKeyword = (c: Card, k: string) => c.k.includes(k);
+
+// Generador aleatorio con estado guardable (mulberry32).
+function nextRandom(state: Estado): number {
+  let t = (state.rng = (state.rng + 0x6d2b79f5) | 0);
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+export class Motor {
+  s: Estado;
+  events: Ev[] = [];
+  logs: string[] = [];
+
+  constructor(state: Estado) {
+    this.s = state;
+  }
+
+  // ===========================================================================
+  // Preparación
+  // ===========================================================================
+  static crear(mazoA: string[], mazoB: string[], nombres: string[], semilla: number): Motor {
+    const grid = <T>(f: () => T) => Array.from({ length: ROWS }, () => Array.from({ length: COLS }, f));
+    const state: Estado = {
+      players: [], current_side: 0, turn_number: 0, winner: -1,
+      terrains: grid(() => "tierra"), units: grid(() => null), features: grid(() => [] as Feature[]),
+      traps: grid(() => null), terrain_revert: grid(() => null), banished: [], next_unit_id: 1,
+      rng: semilla | 0, names: nombres, turn_started: Date.now(), log: [], historial: [],
+    };
+    const m = new Motor(state);
+    for (const [side, mazo] of [[0, mazoA], [1, mazoB]] as [number, string[]][]) {
+      const deck = mazo.filter(existeCarta);
+      m.shuffle(deck);
+      state.players.push({
+        side, life: cfg.starting_life, mana: cfg.starting_mana, deck, hand: [], graveyard: [],
+        magic_zone: Array(cfg.magic_zone_slots).fill(null), timed: [], sells_this_turn: 0, turns_taken: 0,
+        played_card_this_turn: false, mulligan_this_turn: false,
+      });
+    }
+    for (const p of state.players) m.draw(p.side, cfg.starting_hand, false);
+    // Quién empieza se sortea (en el modo historia empieza siempre el jugador).
+    state.current_side = m.randomInt(0, 1);
+    m.log(`Comienza el combate: ${nombres[0]} contra ${nombres[1]}. Empieza ${nombres[state.current_side]}.`);
+    m.beginTurn(true);
+    return m;
+  }
+
+  shuffle(list: unknown[]) {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = this.randomInt(0, i);
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+  }
+
+  randomInt(from: number, to: number) {
+    return from + Math.floor(nextRandom(this.s) * (to - from + 1));
+  }
+
+  name(side: number) {
+    return this.s.names[side] ?? `Jugador ${side + 1}`;
+  }
+
+  // ===========================================================================
+  // Consultas
+  // ===========================================================================
+  player(side: number) {
+    return this.s.players[side];
+  }
+  getUnit(row: number, col: number): Unit | null {
+    return inBounds(row, col) ? this.s.units[row][col] : null;
+  }
+  getUnitById(id: number): Unit | null {
+    for (const u of this.getUnits()) if (u.id === id) return u;
+    return null;
+  }
+  getUnits(side = -1): Unit[] {
+    const list: Unit[] = [];
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const u = this.s.units[r][c];
+      if (u && (side < 0 || u.side === side)) list.push(u);
+    }
+    return list;
+  }
+  terrain(row: number, col: number) {
+    return inBounds(row, col) ? this.s.terrains[row][col] : "";
+  }
+  card(u: Unit) {
+    return cardOf(u.card);
+  }
+
+  effectiveAttack(u: Unit) {
+    const percent = this.featureAttackPercent(u);
+    const base = this.card(u).a + u.bonus_attack + this.keywordAttackBonus(u) - u.attack_penalty;
+    return Math.max(0, Math.trunc(gdRound((base * (100 + percent)) / 100)));
+  }
+  effectiveDefense(u: Unit) {
+    let base = Math.max(0, this.card(u).d + u.bonus_defense - u.defense_penalty);
+    base += this.featureDefenseBonus(u);
+    return Math.max(0, Math.trunc(gdRound(base)));
+  }
+
+  ownerTurnLimit(side: number, n: number) {
+    return this.s.turn_number + (this.s.current_side === side ? 2 * n : 2 * n - 1);
+  }
+  roundLimit(n: number) {
+    return this.s.turn_number + 2 * n;
+  }
+  features(row: number, col: number): Feature[] {
+    return inBounds(row, col) ? this.s.features[row][col] : [];
+  }
+  getTrap(row: number, col: number): Trap | null {
+    return inBounds(row, col) ? this.s.traps[row][col] : null;
+  }
+  removeTrap(row: number, col: number) {
+    if (inBounds(row, col)) this.s.traps[row][col] = null;
+  }
+  countTraps(side: number) {
+    let n = 0;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (this.s.traps[r][c]?.side === side) n++;
+    return n;
+  }
+  replaceTerrain(row: number, col: number, terrainId: string, rounds = 0) {
+    const previous = this.s.terrains[row][col];
+    this.s.terrains[row][col] = terrainId;
+    if (rounds > 0) {
+      const revert = this.s.terrain_revert[row][col];
+      const original = revert ? revert.terrain : previous;
+      this.s.terrain_revert[row][col] = { terrain: original, until: this.roundLimit(rounds) };
+    } else this.s.terrain_revert[row][col] = null;
+    this.log(`La casilla (${col + 1}, ${row + 1}) se vuelve ${terrainName(terrainId)}.`);
+  }
+  moveUnitRaw(u: Unit, row: number, col: number) {
+    this.s.units[u.row][u.col] = null;
+    u.row = row;
+    u.col = col;
+    this.s.units[row][col] = u;
+  }
+  banishUnit(u: Unit, turns: number) {
+    if (this.getUnit(u.row, u.col) !== u) return;
+    this.s.units[u.row][u.col] = null;
+    this.s.banished.push({ unit: u, side: u.side, row: u.row, col: u.col,
+      return_turns: this.player(u.side).turns_taken + turns + (this.s.current_side === u.side ? 1 : 0) });
+    this.log(`${this.card(u).n} es engullida por la tierra: vuelve en ${turns} turno(s).`);
+    this.emit("destroy", { side: u.side, row: u.row, col: u.col, banished: true });
+  }
+  returnBanished(side: number) {
+    const still: Estado["banished"] = [];
+    for (const entry of this.s.banished) {
+      const u = entry.unit;
+      if (entry.side !== side || this.player(side).turns_taken < entry.return_turns) { still.push(entry); continue; }
+      let cell: [number, number] = [entry.col, entry.row];
+      if (!this.isFree(cell[1], cell[0])) {
+        cell = [-1, -1];
+        for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++)
+          if (cell[0] < 0 && isOwnField(side, r) && this.isFree(r, c)) cell = [c, r];
+      }
+      if (cell[0] < 0) { still.push(entry); continue; }
+      u.row = cell[1];
+      u.col = cell[0];
+      u.moved_this_turn = false;
+      u.attacked_this_turn = false;
+      this.s.units[cell[1]][cell[0]] = u;
+      this.log(`${this.card(u).n} vuelve al campo.`);
+      this.emit("place", { side, row: cell[1], col: cell[0] });
+    }
+    this.s.banished = still;
+  }
+  expireGrimoire() {
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      this.expireFeatures(r, c);
+      const revert = this.s.terrain_revert[r][c];
+      if (revert && this.s.turn_number > revert.until) {
+        this.s.terrain_revert[r][c] = null;
+        this.s.terrains[r][c] = revert.terrain;
+        this.log(`El suelo de (${c + 1}, ${r + 1}) vuelve a ser ${terrainName(revert.terrain)}.`);
+        this.emit("terrain", { row: r, col: c, terrain: revert.terrain });
+        this.checkTrapCompatibility(r, c);
+      }
+    }
+  }
+  effectDamage(u: Unit, amount: number, source: string, killerSide = -1) {
+    if (amount <= 0 || this.getUnit(u.row, u.col) !== u) return;
+    this.statusDamage(u, amount, source, killerSide);
+  }
+  isRooted(u: Unit) {
+    return u.rooted_until >= this.s.turn_number || u.trapped_until >= this.s.turn_number;
+  }
+  isTrapped(u: Unit) {
+    return u.trapped_until >= this.s.turn_number;
+  }
+
+  // ----- Magias del Grimorio -----
+  getMagicProblem(side: number, hi: number, row: number, col: number, choice = ""): string {
+    const p = this.turnProblem(side);
+    if (p) return p;
+    const pl = this.player(side);
+    if (hi < 0 || hi >= pl.hand.length) return "Esa carta no está en tu mano.";
+    const id = pl.hand[hi];
+    const c = cardOf(id);
+    if (!isFieldMagic(c)) return "Esa carta no es una Magia del Grimorio.";
+    if (pl.mana < c.c) return `Te falta maná (${pl.mana} de ${c.c}).`;
+    return this.magicTargetProblem(id, row, col, choice);
+  }
+  castFieldMagic(side: number, hi: number, row: number, col: number, choice = ""): string {
+    const p = this.getMagicProblem(side, hi, row, col, choice);
+    if (p) return p;
+    const pl = this.player(side);
+    const id = pl.hand.splice(hi, 1)[0];
+    const c = cardOf(id);
+    pl.mana -= c.c;
+    pl.played_card_this_turn = true;
+    this.log(`${this.name(side)} lanza ${c.n}.`);
+    this.emit("spell", { side, name: c.n, row, col });
+    this.resolveMagic(side, id, row, col, choice);
+    pl.graveyard.push(id);
+    this.checkWinner();
+    return "";
+  }
+  getTrapProblem(side: number, hi: number, row: number, col: number): string {
+    const p = this.turnProblem(side);
+    if (p) return p;
+    const pl = this.player(side);
+    if (hi < 0 || hi >= pl.hand.length) return "Esa carta no está en tu mano.";
+    const id = pl.hand[hi];
+    const c = cardOf(id);
+    if (!isTrap(c)) return "Esa carta no es una Trampa.";
+    if (pl.mana < c.c) return `Te falta maná (${pl.mana} de ${c.c}).`;
+    const limit = Number((DATOS.grimorio_config as Record<string, number>).max_trampas_por_jugador ?? 4);
+    if (this.countTraps(side) >= limit) return `Ya tenés ${limit} trampas escondidas (máximo ${limit}).`;
+    return this.trapTargetProblem(side, id, row, col);
+  }
+  setTrap(side: number, hi: number, row: number, col: number): string {
+    const p = this.getTrapProblem(side, hi, row, col);
+    if (p) return p;
+    const pl = this.player(side);
+    const id = pl.hand.splice(hi, 1)[0];
+    pl.mana -= cardOf(id).c;
+    pl.played_card_this_turn = true;
+    this.s.traps[row][col] = { card: id, side, revealed: false };
+    this.log(`${this.name(side)} esconde una trampa en su campo.`);
+    this.emit("set_trap", { side, row, col });
+    return "";
+  }
+
+  // ----- Palabras clave -----
+  hasKw(u: Unit, k: string) {
+    if (hasKeyword(this.card(u), k)) return true;
+    for (const item of u.equipment) if (hasKeyword(cardOf(item), k)) return true;
+    return false;
+  }
+  keywordAttackBonus(u: Unit) {
+    let bonus = 0;
+    if (this.hasKw(u, "furia") && u.health < u.max_health) bonus += kwValue("furia");
+    if (this.hasKw(u, "formacion")) bonus += kwValue("formacion") * Math.min(3, this.adjacentUnits(u, true).length);
+    if (this.hasKw(u, "fanatismo") && this.s.players.length === 2 &&
+        this.player(u.side).life < this.player(opponentOf(u.side)).life) bonus += kwValue("fanatismo");
+    return bonus;
+  }
+  adjacentUnits(u: Unit, allies: boolean): Unit[] {
+    const found: Unit[] = [];
+    for (const dr of [-1, 0, 1]) for (const dc of [-1, 0, 1]) {
+      if (dr === 0 && dc === 0) continue;
+      const o = this.getUnit(u.row + dr, u.col + dc);
+      if (o && (o.side === u.side) === allies) found.push(o);
+    }
+    return found;
+  }
+  isInvulnerable(u: Unit) {
+    return this.hasKw(u, "invulnerabilidad") && this.s.turn_number <= u.placed_turn + 1;
+  }
+  isHidden(u: Unit) {
+    return this.hasKw(u, "sigilo") && !u.has_attacked;
+  }
+  isReady(u: Unit) {
+    return u.placed_turn < this.s.turn_number || this.hasKw(u, "embestida");
+  }
+  getAttackProblem(u: Unit): string {
+    const t = this.s.turn_number;
+    if (this.card(u).a <= 0) return "No tiene ataque.";
+    if (u.attacked_this_turn) return "Ya atacó este turno.";
+    if (!this.isReady(u)) return "Recién invocada: ataca el próximo turno.";
+    if (u.frozen_turn >= t && this.s.current_side === u.side) return "Está congelada este turno.";
+    if (u.stunned_turn >= t && this.s.current_side === u.side) return "Está aturdida este turno.";
+    if (this.isTrapped(u)) return "Está atrapada: no puede atacar.";
+    return "";
+  }
+  getAttackTargets(u: Unit): Unit[] {
+    const targets: Unit[] = [];
+    for (const dr of [-1, 0, 1]) for (const dc of [-1, 0, 1]) {
+      if (dr === 0 && dc === 0) continue;
+      const o = this.getUnit(u.row + dr, u.col + dc);
+      if (o && o.side !== u.side && !this.isHidden(o)) targets.push(o);
+    }
+    return targets;
+  }
+  canAttackPlayer(u: Unit) {
+    return u.row === enemyBackRow(u.side);
+  }
+  getPlaceProblem(side: number, hi: number, row: number, col: number): string {
+    const pl = this.player(side);
+    if (hi < 0 || hi >= pl.hand.length) return "Esa carta no está en tu mano.";
+    const c = cardOf(pl.hand[hi]);
+    if (!isCharacter(c)) return "Solo los personajes se colocan en el campo.";
+    if (c.h <= 0) return `${c.n} no tiene vida definida.`;
+    if (!inBounds(row, col) || this.getUnit(row, col) !== null || this.isBlocked(row, col)) return "Esa casilla no está libre.";
+    if (pl.mana < c.c) return `Te falta maná (${pl.mana} de ${c.c}).`;
+    if (isOwnField(side, row)) return "";
+    const behind = this.getUnit(row - forward(side), col);
+    if (behind && behind.side === side) return "";
+    for (const nc of [col - 1, col + 1]) {
+      const n = this.getUnit(row, nc);
+      if (n && n.side === side) return "";
+    }
+    return "En el campo enemigo solo podés colocar delante o al lado de una carta tuya.";
+  }
+  getMoveTargets(u: Unit): [number, number][] {
+    const cells: [number, number][] = [];
+    if (u.placed_turn === this.s.turn_number || u.moved_this_turn || u.frozen_turn >= this.s.turn_number || this.isRooted(u)) return cells;
+    for (const e of this.adjacentUnits(u, false)) if (this.hasKw(e, "bloqueo")) return cells;
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+      const col = u.col + dx, row = u.row + dy;
+      if (inBounds(row, col) && this.getUnit(row, col) === null && !this.isBlocked(row, col)) cells.push([col, row]);
+    }
+    return cells;
+  }
+  canSell(side: number) {
+    return this.player(side).sells_this_turn < cfg.max_sells_per_turn;
+  }
+  freeMagicSlot(side: number) {
+    return this.player(side).magic_zone.findIndex((x) => x === null);
+  }
+
+  // ===========================================================================
+  // Acciones ("" = bien, o el motivo del error)
+  // ===========================================================================
+  applyAction(side: number, a: Record<string, unknown>): string {
+    const n = (k: string) => (a[k] === undefined || a[k] === null ? -1 : Math.trunc(Number(a[k])));
+    switch (String(a.type ?? "")) {
+      case "sell": return this.sellCard(side, n("hand_index"));
+      case "mulligan": return this.mulligan(side);
+      case "place": return this.placeCharacter(side, n("hand_index"), n("row"), n("col"));
+      case "cast": return this.castSpell(side, n("hand_index"));
+      case "set_spell": return this.setSpell(side, n("hand_index"));
+      case "activate": return this.activateSpell(side, n("slot"));
+      case "move": return this.moveUnit(side, n("unit_id"), n("row"), n("col"));
+      case "attack": return this.attack(side, n("unit_id"), n("target_id"));
+      case "equip": return this.equip(side, n("hand_index"), n("unit_id"));
+      case "cast_field": return this.castFieldMagic(side, n("hand_index"), n("row"), n("col"), String(a.choice ?? ""));
+      case "set_trap": return this.setTrap(side, n("hand_index"), n("row"), n("col"));
+      case "draw": return this.drawForMana(side);
+      case "end_turn": return this.endTurn(side);
+    }
+    return "Acción desconocida.";
+  }
+  turnProblem(side: number) {
+    if (this.s.winner >= 0) return "El combate terminó.";
+    if (side !== this.s.current_side) return "No es tu turno.";
+    return "";
+  }
+  spellTimingProblem(side: number, c: Card) {
+    if (this.s.winner >= 0) return "El combate terminó.";
+    if (side === this.s.current_side || c.t === CARD.QUICK_SPELL) return "";
+    return "Las magias de reloj solo se activan en tu turno.";
+  }
+  sellCard(side: number, hi: number): string {
+    const p = this.turnProblem(side);
+    if (p) return p;
+    const pl = this.player(side);
+    if (hi < 0 || hi >= pl.hand.length) return "Esa carta no está en tu mano.";
+    if (!this.canSell(side)) return `Ya vendiste ${cfg.max_sells_per_turn} cartas este turno.`;
+    const id = pl.hand.splice(hi, 1)[0];
+    pl.graveyard.push(id);
+    pl.mana += cfg.mana_per_sold_card;
+    pl.sells_this_turn += 1;
+    pl.played_card_this_turn = true;
+    this.log(`${this.name(side)} vende ${cardOf(id).n} (+${cfg.mana_per_sold_card} de maná).`);
+    this.emit("sell", { side, amount: cfg.mana_per_sold_card });
+    return "";
+  }
+  getDrawProblem(side: number) {
+    const p = this.turnProblem(side);
+    if (p) return p;
+    const cost = cfg.draw_for_mana_cost;
+    if (this.player(side).deck.length === 0) return "Tu mazo no tiene más cartas.";
+    if (this.player(side).mana < cost) return `Robar una carta cuesta ${cost} de maná (tenés ${this.player(side).mana}).`;
+    return "";
+  }
+  drawForMana(side: number): string {
+    const p = this.getDrawProblem(side);
+    if (p) return p;
+    const cost = cfg.draw_for_mana_cost;
+    this.player(side).mana -= cost;
+    this.draw(side, 1, true);
+    this.log(`${this.name(side)} roba una carta (-${cost} de maná).`);
+    this.emit("draw", { side, amount: 1, cost });
+    return "";
+  }
+  getMulliganProblem(side: number) {
+    const p = this.turnProblem(side);
+    if (p) return p;
+    const pl = this.player(side);
+    if (pl.mulligan_this_turn) return "Ya hiciste un Mulligan este turno (uno por turno).";
+    if (pl.played_card_this_turn) return "El Mulligan solo se hace al comienzo del turno, antes de colocar o vender cartas.";
+    if (pl.hand.length === 0) return "No tenés cartas en la mano.";
+    return "";
+  }
+  mulligan(side: number): string {
+    const p = this.getMulliganProblem(side);
+    if (p) return p;
+    const pl = this.player(side);
+    const discarded = pl.hand.length;
+    pl.graveyard.push(...pl.hand);
+    pl.hand = [];
+    this.draw(side, discarded, false);
+    pl.mulligan_this_turn = true;
+    this.log(`${this.name(side)} hace Mulligan: ${discarded} cartas al cementerio, ${pl.hand.length} nuevas.`);
+    return "";
+  }
+  placeCharacter(side: number, hi: number, row: number, col: number): string {
+    let p = this.turnProblem(side);
+    if (!p) p = this.getPlaceProblem(side, hi, row, col);
+    if (p) return p;
+    const pl = this.player(side);
+    const id = pl.hand.splice(hi, 1)[0];
+    const c = cardOf(id);
+    pl.mana -= c.c;
+    pl.played_card_this_turn = true;
+    const u: Unit = {
+      id: this.s.next_unit_id++, card: id, side, row, col, health: c.h, max_health: c.h,
+      placed_turn: this.s.turn_number, attacked_this_turn: false, moved_this_turn: false, equipment: [],
+      bonus_attack: 0, bonus_defense: 0, shield: 0, defense_penalty: 0, stunned_turn: -1, frozen_turn: -1,
+      poison_turns: 0, burn_turns: 0, bleed_turns: 0, has_attacked: false, rooted_until: -1, trapped_until: -1,
+      attack_penalty: 0, last_move_dir: [0, 0],
+    };
+    this.s.units[row][col] = u;
+    const invasion = !isOwnField(side, row) ? " ¡invadiendo el campo enemigo!" : "";
+    this.log(`${this.name(side)} coloca ${c.n}${invasion}`);
+    this.emit("place", { side, row, col });
+    this.onEnterKeywords(u);
+    this.onEnter(u);
+    this.checkWinner();
+    return "";
+  }
+  onEnterKeywords(u: Unit) {
+    const side = u.side;
+    const rival = this.player(opponentOf(side));
+    const nm = this.card(u).n;
+    if (this.hasKw(u, "escudo")) {
+      u.shield += kwValue("escudo");
+      this.log(`${nm} levanta un escudo de ${kwValue("escudo")}.`);
+    }
+    if (this.hasKw(u, "robo")) {
+      this.draw(side, kwValue("robo"), true);
+      this.log(`${nm}: Robo, ${this.name(side)} toma ${kwValue("robo")} carta/s.`);
+    }
+    if (this.hasKw(u, "generacion_de_mana")) this.gainMana(side, kwValue("generacion_de_mana"), `${nm}: Generación de maná`);
+    if (this.hasKw(u, "perdida_de_mana")) {
+      const lost = Math.min(kwValue("perdida_de_mana"), rival.mana);
+      rival.mana -= lost;
+      this.log(`${nm}: Pérdida de maná, ${this.name(opponentOf(side))} pierde ${lost}.`);
+    }
+    if (this.hasKw(u, "absorcion_de_mana")) {
+      const stolen = Math.min(kwValue("absorcion_de_mana"), rival.mana);
+      rival.mana -= stolen;
+      this.gainMana(side, stolen, `${nm}: Absorción de maná`);
+    }
+  }
+  gainMana(side: number, amount: number, reason: string) {
+    if (amount <= 0) return;
+    this.player(side).mana += amount;
+    this.log(`${reason} (+${amount} de maná).`);
+    this.emit("mana", { side, amount });
+  }
+  getEquipProblem(side: number, hi: number, unitId: number): string {
+    const pl = this.player(side);
+    if (hi < 0 || hi >= pl.hand.length) return "Esa carta no está en la mano.";
+    if (!isEquipment(cardOf(pl.hand[hi]))) return "Esa carta no es de equipamiento.";
+    if (pl.mana < cfg.equipment_cost) return `Te falta maná (el equipamiento cuesta ${cfg.equipment_cost}).`;
+    const u = this.getUnitById(unitId);
+    if (!u || u.side !== side) return "El equipamiento se asigna a un personaje tuyo que esté en el campo.";
+    if (u.equipment.length >= MAX_EQUIPMENT_PER_UNIT) return `${this.card(u).n} ya lleva un arma (máximo 1 por personaje).`;
+    return "";
+  }
+  equip(side: number, hi: number, unitId: number): string {
+    let p = this.turnProblem(side);
+    if (!p) p = this.getEquipProblem(side, hi, unitId);
+    if (p) return p;
+    const pl = this.player(side);
+    const itemId = pl.hand.splice(hi, 1)[0];
+    const item = cardOf(itemId);
+    const u = this.getUnitById(unitId)!;
+    pl.mana -= cfg.equipment_cost;
+    pl.played_card_this_turn = true;
+    u.equipment.push(itemId);
+    u.bonus_attack += item.a;
+    u.bonus_defense += item.d;
+    u.max_health += item.h;
+    u.health += item.h;
+    if (hasKeyword(item, "escudo")) u.shield += kwValue("escudo");
+    const gains: string[] = [];
+    const fmt = (x: number) => (x >= 0 ? `+${x}` : `${x}`);
+    if (item.a !== 0) gains.push(`${fmt(item.a)} ataque`);
+    if (item.h !== 0) gains.push(`${fmt(item.h)} vida`);
+    if (item.d !== 0) gains.push(`${fmt(item.d)} defensa`);
+    const detail = gains.length ? ": " + gains.join(", ") : " (sin valores cargados)";
+    this.log(`${this.name(side)} equipa ${this.card(u).n} con ${item.n}${detail}.`);
+    this.emit("equip", { side, row: u.row, col: u.col });
+    return "";
+  }
+  castSpell(side: number, hi: number): string {
+    const pl = this.player(side);
+    if (hi < 0 || hi >= pl.hand.length) return "Esa carta no está en tu mano.";
+    const id = pl.hand[hi];
+    const c = cardOf(id);
+    if (!isSpell(c)) return "Esa carta no es una magia.";
+    const p = this.spellTimingProblem(side, c);
+    if (p) return p;
+    if (pl.mana < c.c) return `Te falta maná (${pl.mana} de ${c.c}).`;
+    pl.hand.splice(hi, 1);
+    if (side === this.s.current_side) pl.played_card_this_turn = true;
+    pl.mana -= c.c;
+    this.startSpell(side, id);
+    return "";
+  }
+  setSpell(side: number, hi: number): string {
+    const p = this.turnProblem(side);
+    if (p) return p;
+    const pl = this.player(side);
+    if (hi < 0 || hi >= pl.hand.length) return "Esa carta no está en tu mano.";
+    if (!isSpell(cardOf(pl.hand[hi]))) return "Solo las magias van al tablero de magias.";
+    const slot = this.freeMagicSlot(side);
+    if (slot < 0) return "El tablero de magias está lleno.";
+    pl.magic_zone[slot] = pl.hand.splice(hi, 1)[0];
+    pl.played_card_this_turn = true;
+    this.log(`${this.name(side)} coloca una magia boca abajo.`);
+    return "";
+  }
+  activateSpell(side: number, slot: number): string {
+    const pl = this.player(side);
+    if (slot < 0 || slot >= pl.magic_zone.length || pl.magic_zone[slot] === null) return "No hay una magia en ese espacio.";
+    const id = pl.magic_zone[slot]!;
+    const c = cardOf(id);
+    const p = this.spellTimingProblem(side, c);
+    if (p) return p;
+    if (pl.mana < c.c) return `Te falta maná (${pl.mana} de ${c.c}).`;
+    pl.magic_zone[slot] = null;
+    pl.mana -= c.c;
+    this.startSpell(side, id);
+    return "";
+  }
+  moveUnit(side: number, unitId: number, row: number, col: number): string {
+    const p = this.turnProblem(side);
+    if (p) return p;
+    const u = this.getUnitById(unitId);
+    if (!u || u.side !== side) return "Esa carta no es tuya.";
+    if (!this.getMoveTargets(u).some(([c, r]) => c === col && r === row)) {
+      if (u.placed_turn === this.s.turn_number) return "Las cartas colocadas este turno no se mueven.";
+      if (u.moved_this_turn) return "Esa carta ya se movió este turno.";
+      return "No puede moverse a esa casilla.";
+    }
+    u.moved_this_turn = true;
+    this.onLeave(u);
+    if (this.getUnit(u.row, u.col) !== u) return "";
+    u.last_move_dir = [col - u.col, row - u.row];
+    this.s.units[u.row][u.col] = null;
+    u.row = row;
+    u.col = col;
+    this.s.units[row][col] = u;
+    this.log(`${this.name(side)} mueve ${this.card(u).n}.`);
+    this.emit("move", { side, row, col });
+    this.onEnter(u);
+    this.bleed(u);
+    this.checkWinner();
+    return "";
+  }
+  attack(side: number, unitId: number, targetId = -1): string {
+    let p = this.turnProblem(side);
+    if (p) return p;
+    const u = this.getUnitById(unitId);
+    if (!u || u.side !== side) return "Esa carta no es tuya.";
+    p = this.getAttackProblem(u);
+    if (p) return p;
+    let target: Unit | null = null;
+    if (targetId >= 0) {
+      target = this.getUnitById(targetId);
+      if (!target || !this.getAttackTargets(u).includes(target))
+        return "Solo podés atacar a una carta enemiga que esté al lado (también en diagonal).";
+    } else if (!this.canAttackPlayer(u)) {
+      return "Para atacar directo al rival, la carta tiene que estar en la última fila de su campo.";
+    }
+    u.attacked_this_turn = true;
+    u.has_attacked = true;
+    const damage = this.effectiveAttack(u);
+    const rival = this.player(opponentOf(side));
+    this.arcaneDrain(u);
+    if (!target) {
+      rival.life = Math.max(0, rival.life - damage);
+      this.log(`${this.card(u).n} ataca directo: ${damage} de daño (vida rival: ${rival.life}).`);
+      this.emit("attack_player", { side, target_side: opponentOf(side), damage, row: u.row, col: u.col });
+      this.bleed(u);
+      this.checkWinner();
+      return "";
+    }
+    const defense = this.hasKw(u, "perforacion") ? 0 : this.effectiveDefense(target);
+    const dealt = this.damage(target, Math.max(0, damage - defense), true);
+    let text = `${this.card(u).n} ataca a ${this.card(target).n}: ${dealt} de daño`;
+    let healed = 0;
+    if (this.hasKw(u, "drenaje") && dealt > 0) {
+      healed = Math.min(u.max_health - u.health, dealt);
+      u.health += healed;
+      text += `, recupera ${healed}`;
+    }
+    let counter = 0;
+    if (this.card(target).a > 0) {
+      counter = this.damage(u, Math.max(0, this.effectiveAttack(target) - this.effectiveDefense(u)), true);
+      text += `; recibe ${counter} de contraataque`;
+    }
+    if (this.hasKw(target, "represalia")) {
+      const back = this.damage(u, kwValue("represalia"), false);
+      counter += back;
+      text += ` y ${back} de Represalia`;
+    }
+    this.log(text + ".");
+    this.emit("attack_unit", { side, row: target.row, col: target.col, damage: dealt,
+      attacker_row: u.row, attacker_col: u.col, counter, healed });
+    if (target.health > 0) this.applyHitEffects(u, target, dealt);
+    if (target.health <= 0) this.destroy(target, side, u);
+    this.bleed(u);
+    if (u.health <= 0) this.destroy(u, target.side, target.health > 0 ? target : null);
+    return "";
+  }
+  damage(u: Unit, amount: number, fromAttack: boolean): number {
+    if (amount <= 0 || this.isInvulnerable(u)) return 0;
+    if (fromAttack) {
+      if (this.hasKw(u, "proteccion")) amount -= kwValue("proteccion");
+      for (const ally of this.adjacentUnits(u, true)) {
+        if (this.hasKw(ally, "guardia_real")) {
+          amount -= kwValue("guardia_real");
+          break;
+        }
+      }
+    } else if (this.hasKw(u, "resistencia")) amount = Math.ceil(amount / 2);
+    amount = Math.max(0, amount);
+    if (u.shield > 0 && amount > 0) {
+      const absorbed = Math.min(u.shield, amount);
+      u.shield -= absorbed;
+      amount -= absorbed;
+      this.log(`El escudo de ${this.card(u).n} absorbe ${absorbed}.`);
+    }
+    u.health -= amount;
+    return amount;
+  }
+  applyHitEffects(attacker: Unit, target: Unit, dealt: number) {
+    const nm = this.card(target).n;
+    if (this.hasKw(attacker, "ejecucion") && target.health * 100 <= target.max_health * kwValue("ejecucion")) {
+      target.health = 0;
+      this.log(`${this.card(attacker).n} ejecuta a ${nm}.`);
+      return;
+    }
+    if (this.hasKw(target, "inmunidad")) return;
+    if (this.hasKw(attacker, "veneno")) { target.poison_turns = 3; this.log(`${nm} queda envenenada.`); }
+    if (this.hasKw(attacker, "quemadura")) { target.burn_turns = 2; this.log(`${nm} se prende fuego.`); }
+    if (this.hasKw(attacker, "sangrado")) { target.bleed_turns = 3; this.log(`${nm} empieza a sangrar.`); }
+    if (this.hasKw(attacker, "aturdimiento")) { target.stunned_turn = this.s.turn_number + 1; this.log(`${nm} queda aturdida.`); }
+    if (this.hasKw(attacker, "congelacion")) { target.frozen_turn = this.s.turn_number + 1; this.log(`${nm} queda congelada.`); }
+    if (this.hasKw(attacker, "desgarramiento") && dealt > 0) {
+      target.defense_penalty += kwValue("desgarramiento");
+      this.log(`${nm} pierde ${kwValue("desgarramiento")} de defensa.`);
+    }
+  }
+  arcaneDrain(u: Unit) {
+    if (!this.hasKw(u, "drenaje_arcano")) return;
+    const rival = this.player(opponentOf(u.side));
+    const lost = Math.min(kwValue("drenaje_arcano"), rival.mana);
+    rival.mana -= lost;
+    this.log(`${this.card(u).n}: Drenaje arcano, el rival pierde ${lost} de maná.`);
+  }
+  bleed(u: Unit) {
+    if (u.bleed_turns <= 0 || this.getUnit(u.row, u.col) !== u) return;
+    this.statusDamage(u, kwValue("sangrado"), "Sangrado");
+  }
+  statusDamage(u: Unit, amount: number, source: string, killerSide = -1) {
+    const lost = this.damage(u, amount, false);
+    this.log(`${this.card(u).n} pierde ${lost} de vida por ${source}.`);
+    if (lost > 0) this.emit("terrain_damage", { side: u.side, row: u.row, col: u.col, damage: lost });
+    if (u.health <= 0) this.destroy(u, killerSide);
+  }
+  endTurn(side: number): string {
+    const p = this.turnProblem(side);
+    if (p) return p;
+    for (const u of this.getUnits(side)) {
+      this.onTurnEnd(u);
+      if (this.getUnit(u.row, u.col) !== u) continue;
+      const burn = terrainBurn(this.terrain(u.row, u.col));
+      if (burn > 0) {
+        const loss = Math.max(1, gdRound((u.max_health * burn) / 100));
+        this.statusDamage(u, loss, terrainName(this.terrain(u.row, u.col)));
+      }
+      if (u.burn_turns > 0 && this.getUnit(u.row, u.col) === u) {
+        u.burn_turns -= 1;
+        this.statusDamage(u, kwValue("quemadura"), "Quemadura");
+      }
+      if (u.bleed_turns > 0) u.bleed_turns -= 1;
+    }
+    this.s.current_side = opponentOf(side);
+    this.beginTurn(false);
+    return "";
+  }
+
+  // ===========================================================================
+  // Interno
+  // ===========================================================================
+  beginTurn(first: boolean) {
+    this.s.turn_number += 1;
+    this.s.turn_started = Date.now();
+    const pl = this.player(this.s.current_side);
+    pl.turns_taken += 1;
+    pl.sells_this_turn = 0;
+    pl.played_card_this_turn = false;
+    pl.mulligan_this_turn = false;
+    const manaBefore = pl.mana;
+    pl.mana += cfg.mana_per_turn;
+    if (!first || cfg.draw_on_first_turn) this.draw(this.s.current_side, cfg.draw_per_turn, true);
+    this.expireGrimoire();
+    this.returnBanished(this.s.current_side);
+    for (const u of this.getUnits(this.s.current_side)) {
+      u.attacked_this_turn = false;
+      u.moved_this_turn = false;
+      this.turnStartKeywords(u, manaBefore);
+      if (this.getUnit(u.row, u.col) === u) this.onTurnStart(u);
+    }
+    const still: Player["timed"] = [];
+    for (const e of pl.timed) {
+      if (e.trigger <= pl.turns_taken) this.resolveSpell(this.s.current_side, e.card);
+      else still.push(e);
+    }
+    pl.timed = still;
+    this.log(`— Turno ${this.s.turn_number}: ${this.name(this.s.current_side)} (+${cfg.mana_per_turn} de maná) —`);
+    this.emit("turn", { side: this.s.current_side, turn: this.s.turn_number });
+  }
+  draw(side: number, amount: number, announce: boolean) {
+    const pl = this.player(side);
+    for (let i = 0; i < amount; i++) {
+      if (pl.deck.length === 0) {
+        if (announce) this.log(`${this.name(side)} no tiene más cartas en el mazo.`);
+        break;
+      }
+      pl.hand.push(pl.deck.pop()!);
+    }
+  }
+  startSpell(side: number, id: string) {
+    const c = cardOf(id);
+    if (c.t === CARD.TIMED_SPELL) {
+      const pl = this.player(side);
+      pl.timed.push({ card: id, trigger: pl.turns_taken + c.tt });
+      this.log(`${this.name(side)} prepara ${c.n} (se activa en ${c.tt} turno/s).`);
+    } else this.resolveSpell(side, id);
+  }
+  turnStartKeywords(u: Unit, manaBefore: number) {
+    if (this.getUnit(u.row, u.col) !== u) return;
+    if (this.hasKw(u, "regeneracion") && u.health < u.max_health) {
+      const heal = Math.min(kwValue("regeneracion"), u.max_health - u.health);
+      u.health += heal;
+      this.log(`${this.card(u).n} regenera ${heal} de vida.`);
+      this.emit("terrain_heal", { side: u.side, row: u.row, col: u.col, amount: heal });
+    }
+    if (this.hasKw(u, "interes") && manaBefore >= 4) this.gainMana(u.side, kwValue("interes"), `${this.card(u).n}: Interés`);
+    if (u.poison_turns > 0) {
+      u.poison_turns -= 1;
+      this.statusDamage(u, kwValue("veneno"), "Veneno");
+    }
+  }
+  resolveSpell(side: number, id: string) {
+    const c = cardOf(id);
+    const pl = this.player(side);
+    const rival = this.player(opponentOf(side));
+    const value = c.v;
+    const effects: string[] = [];
+    for (const k of c.k) {
+      switch (k) {
+        case "robo": this.draw(side, value, true); effects.push(`roba ${value}`); break;
+        case "generacion_de_mana": pl.mana += value; effects.push(`+${value} de maná`); break;
+        case "perdida_de_mana": rival.mana = Math.max(0, rival.mana - value); effects.push(`el rival pierde ${value} de maná`); break;
+        case "absorcion_de_mana": {
+          const stolen = Math.min(value, rival.mana);
+          rival.mana -= stolen;
+          pl.mana += stolen;
+          effects.push(`absorbe ${stolen} de maná`);
+          break;
+        }
+        default: effects.push(`${kwName(k)} (efecto pendiente)`);
+      }
+    }
+    pl.graveyard.push(id);
+    const detail = effects.length ? ": " + effects.join(", ") : " (sin efectos)";
+    this.log(`${this.name(side)} activa ${c.n}${detail}.`);
+    this.emit("spell", { side, name: c.n });
+  }
+  destroy(u: Unit, killerSide: number, killer: Unit | null = null) {
+    if (this.getUnit(u.row, u.col) !== u) return;
+    const lastBreath = this.hasKw(u, "ultimo_aliento");
+    const neighbors = this.adjacentUnits(u, false);
+    this.s.units[u.row][u.col] = null;
+    this.emit("destroy", { side: u.side, row: u.row, col: u.col });
+    this.sendToGraveyard(u.card, u.side, killerSide);
+    for (const item of u.equipment) this.sendToGraveyard(item, u.side, killerSide);
+    u.equipment = [];
+    for (const ally of this.getUnits(u.side)) {
+      if (this.hasKw(ally, "venganza")) {
+        ally.bonus_attack += kwValue("venganza");
+        this.log(`${this.card(ally).n}: Venganza, +${kwValue("venganza")} de ataque.`);
+      }
+    }
+    if (killer && this.getUnit(killer.row, killer.col) === killer && killer.side !== u.side) {
+      if (this.hasKw(killer, "recompensa")) this.gainMana(killer.side, kwValue("recompensa"), `${this.card(killer).n}: Recompensa`);
+      if (this.hasKw(killer, "saciedad") && killer.health < killer.max_health) {
+        const heal = Math.min(kwValue("saciedad"), killer.max_health - killer.health);
+        killer.health += heal;
+        this.log(`${this.card(killer).n}: Saciedad, recupera ${heal}.`);
+      }
+      if (this.hasKw(killer, "absorcion")) {
+        killer.bonus_attack += kwValue("absorcion");
+        this.log(`${this.card(killer).n}: Absorción, +${kwValue("absorcion")} de ataque.`);
+      }
+    }
+    if (lastBreath) {
+      this.log(`${this.card(u).n}: Último aliento.`);
+      for (const e of neighbors) if (this.getUnit(e.row, e.col) === e) this.statusDamage(e, kwValue("ultimo_aliento"), "Último aliento", u.side);
+    }
+  }
+  sendToGraveyard(id: string, owner: number, killerSide: number) {
+    this.player(owner).graveyard.push(id);
+    this.log(`${cardOf(id).n} es destruida.`);
+    if (killerSide >= 0 && killerSide !== owner) {
+      this.player(killerSide).mana += cfg.mana_per_kill;
+      this.log(`${this.name(killerSide)} gana ${cfg.mana_per_kill} de maná.`);
+      this.emit("mana", { side: killerSide, amount: cfg.mana_per_kill });
+    }
+  }
+  checkWinner() {
+    if (this.s.winner >= 0) return;
+    for (const p of this.s.players) {
+      if (p.life <= 0) {
+        this.s.winner = opponentOf(p.side);
+        this.log(`¡${this.name(this.s.winner)} gana el combate!`);
+        return;
+      }
+    }
+  }
+  log(text: string) {
+    this.logs.push(text);
+    this.s.log.push(text);
+    if (this.s.log.length > 200) this.s.log.splice(0, this.s.log.length - 200);
+  }
+  emit(kind: string, data: Record<string, unknown>) {
+    this.events.push({ kind, data });
+  }
+
+  // ===========================================================================
+  // GRIMORIO (grimoire_effects.gd)
+  // ===========================================================================
+  areaCells(area: string, row: number, col: number): [number, number][] {
+    const cells: [number, number][] = [];
+    switch (area) {
+      case "cruz": for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) cells.push([col + dx, row + dy]); break;
+      case "3x3": for (const dr of [-1, 0, 1]) for (const dc of [-1, 0, 1]) cells.push([col + dc, row + dr]); break;
+      case "fila3": for (const dc of [-1, 0, 1]) cells.push([col + dc, row]); break;
+      case "columna": for (let r = 0; r < ROWS; r++) cells.push([col, r]); break;
+      default: cells.push([col, row]);
+    }
+    return cells.filter(([c, r]) => inBounds(r, c));
+  }
+  neighbors8(row: number, col: number): [number, number][] {
+    const cells: [number, number][] = [];
+    for (const dr of [-1, 0, 1]) for (const dc of [-1, 0, 1])
+      if ((dr !== 0 || dc !== 0) && inBounds(row + dr, col + dc)) cells.push([col + dc, row + dr]);
+    return cells;
+  }
+  addFeature(row: number, col: number, kind: string, side: number, rounds: number, value = 0) {
+    const list = this.features(row, col);
+    for (let i = list.length - 1; i >= 0; i--) if (list[i].kind === kind) list.splice(i, 1);
+    list.push({ kind, side, until: rounds > 0 ? this.roundLimit(rounds) : -1, value });
+  }
+  findFeature(row: number, col: number, kind: string): Feature | null {
+    return this.features(row, col).find((f) => f.kind === kind) ?? null;
+  }
+  removeFeature(row: number, col: number, f: Feature) {
+    const list = this.features(row, col);
+    const i = list.indexOf(f);
+    if (i >= 0) list.splice(i, 1);
+  }
+  isBlocked(row: number, col: number) {
+    return this.features(row, col).some((f) => BLOCKING.includes(f.kind));
+  }
+  isFree(row: number, col: number) {
+    return inBounds(row, col) && this.getUnit(row, col) === null && !this.isBlocked(row, col);
+  }
+  featureAttackPercent(u: Unit) {
+    let percent = 0;
+    for (const f of this.features(u.row, u.col)) {
+      if (f.kind === "tormenta") percent -= f.value;
+      else if (f.kind === "cenizas" && f.side !== u.side) percent -= f.value;
+    }
+    return percent;
+  }
+  featureDefenseBonus(u: Unit) {
+    let bonus = 0;
+    for (const f of this.features(u.row, u.col)) if (f.kind === "cristal" && f.side === u.side) bonus += f.value;
+    return bonus;
+  }
+  expireFeatures(row: number, col: number) {
+    const list = this.features(row, col);
+    for (const f of [...list]) {
+      if (f.until >= 0 && this.s.turn_number > f.until) {
+        this.removeFeature(row, col, f);
+        this.log(`${FEATURE_NAMES[f.kind] ?? f.kind} desaparece.`);
+      }
+    }
+  }
+  alive(u: Unit | null): u is Unit {
+    return !!u && u.health > 0 && this.getUnit(u.row, u.col) === u;
+  }
+  onEnter(u: Unit, chain = 0) {
+    if (!this.alive(u)) return;
+    const row = u.row, col = u.col;
+    for (const f of [...this.features(row, col)]) {
+      if (!this.alive(u) || u.row !== row || u.col !== col) return;
+      const enemy = f.side !== u.side;
+      switch (f.kind) {
+        case "raices":
+          if (enemy) { this.removeFeature(row, col, f); this.root(u, f.value, "Raíces"); }
+          break;
+        case "pozo": case "arena_movediza":
+          if (enemy) { this.removeFeature(row, col, f); this.trapUnit(u, f.value, FEATURE_NAMES[f.kind]); }
+          break;
+        case "lodazal": case "nieve_profunda":
+          if (enemy) this.root(u, f.value, FEATURE_NAMES[f.kind]);
+          break;
+        case "espinas":
+          this.effectDamage(u, f.value, "Espinas", f.side);
+          break;
+        case "resbaladizo":
+          if (chain < MAX_CHAIN && (u.last_move_dir[0] !== 0 || u.last_move_dir[1] !== 0)) {
+            const nc = col + u.last_move_dir[0], nr = row + u.last_move_dir[1];
+            if (this.isFree(nr, nc)) {
+              this.log(`${this.card(u).n} se desliza sobre el hielo.`);
+              this.relocate(u, nr, nc, chain + 1);
+              return;
+            }
+          }
+          break;
+      }
+    }
+    if (!this.alive(u) || u.row !== row || u.col !== col) return;
+    const trap = this.getTrap(row, col);
+    if (trap && trap.side !== u.side) {
+      const logic = gLogic(trap.card);
+      if (logic === "espinas_pantano") trap.stepped = true;
+      else if (logic !== "espejo") this.triggerTrap(row, col, u, chain);
+    }
+    for (const [c, r] of this.neighbors8(row, col)) {
+      if (!this.alive(u)) return;
+      const near = this.getTrap(r, c);
+      if (near && near.side !== u.side && gLogic(near.card) === "cristales") this.triggerTrap(r, c, u, chain);
+    }
+  }
+  onLeave(u: Unit) {
+    const trap = this.getTrap(u.row, u.col);
+    if (!trap || trap.side === u.side) return;
+    if (gLogic(trap.card) === "espinas_pantano") this.triggerTrap(u.row, u.col, u, 0);
+  }
+  relocate(u: Unit, row: number, col: number, chain = 0): boolean {
+    if (!this.alive(u) || !this.isFree(row, col)) return false;
+    this.onLeave(u);
+    if (!this.alive(u)) return false;
+    u.last_move_dir = [sign(col - u.col), sign(row - u.row)];
+    this.moveUnitRaw(u, row, col);
+    this.emit("move", { side: u.side, row, col });
+    this.onEnter(u, chain);
+    return true;
+  }
+  pushBack(u: Unit, chain = 0) {
+    return this.relocate(u, u.row - forward(u.side), u.col, chain);
+  }
+  randomFreeCell(onlySide = -1): [number, number] {
+    const options: [number, number][] = [];
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      if (onlySide >= 0 && !isOwnField(onlySide, r)) continue;
+      if (this.isFree(r, c)) options.push([c, r]);
+    }
+    if (!options.length) return [-1, -1];
+    return options[this.randomInt(0, options.length - 1)];
+  }
+  root(u: Unit, turns: number, source: string) {
+    if (turns <= 0 || !this.alive(u)) return;
+    u.rooted_until = Math.max(u.rooted_until, this.ownerTurnLimit(u.side, turns));
+    this.log(`${this.card(u).n} queda inmovilizada (${source}).`);
+  }
+  trapUnit(u: Unit, turns: number, source: string) {
+    if (turns <= 0 || !this.alive(u)) return;
+    u.trapped_until = Math.max(u.trapped_until, this.ownerTurnLimit(u.side, turns));
+    this.log(`${this.card(u).n} queda atrapada (${source}): no se mueve ni ataca.`);
+  }
+  freeze(u: Unit, turns: number, source: string) {
+    if (turns <= 0 || !this.alive(u)) return;
+    if (this.hasKw(u, "inmunidad")) { this.log(`${this.card(u).n} es inmune a la congelación.`); return; }
+    u.frozen_turn = Math.max(u.frozen_turn, this.ownerTurnLimit(u.side, turns));
+    u.rooted_until = Math.max(u.rooted_until, u.frozen_turn);
+    this.log(`${this.card(u).n} queda congelada (${source}).`);
+  }
+  stun(u: Unit, turns: number, source: string) {
+    if (turns <= 0 || !this.alive(u) || this.hasKw(u, "inmunidad")) return;
+    u.stunned_turn = Math.max(u.stunned_turn, this.ownerTurnLimit(u.side, turns));
+    this.log(`${this.card(u).n} queda aturdida (${source}).`);
+  }
+  onTurnStart(u: Unit) {
+    for (const f of [...this.features(u.row, u.col)]) {
+      if (!this.alive(u)) return;
+      const enemy = f.side !== u.side;
+      switch (f.kind) {
+        case "lento":
+          u.rooted_until = Math.max(u.rooted_until, this.s.turn_number);
+          this.log(`${this.card(u).n} está hundida en el barro: no puede moverse este turno.`);
+          break;
+        case "fango_corrupto":
+          if (enemy) this.effectDamage(u, f.value, "Fango corrupto", f.side);
+          break;
+        case "corrosivo":
+          if (enemy) { u.defense_penalty += f.value; this.log(`${this.card(u).n} pierde ${f.value} de defensa (Fango corrosivo).`); }
+          break;
+        case "maldita":
+          if (enemy) { u.attack_penalty += f.value; this.log(`${this.card(u).n} pierde ${f.value} de ataque (Tierra maldita).`); }
+          break;
+      }
+    }
+  }
+  onTurnEnd(u: Unit) {
+    const fire = this.findFeature(u.row, u.col, "fuego");
+    if (fire && this.alive(u)) this.effectDamage(u, fire.value, "Fuego", fire.side);
+  }
+  setTerrain(row: number, col: number, terrainId: string, rounds = 0) {
+    if (!inBounds(row, col) || this.terrain(row, col) === terrainId) return;
+    if (!(DATOS.terrenos as Record<string, unknown>)[terrainId]) return;
+    this.replaceTerrain(row, col, terrainId, rounds);
+    this.emit("terrain", { row, col, terrain: terrainId });
+    this.checkTrapCompatibility(row, col);
+  }
+  checkTrapCompatibility(row: number, col: number) {
+    const trap = this.getTrap(row, col);
+    if (!trap) return;
+    if (gTerrains(trap.card).includes(this.terrain(row, col))) return;
+    this.removeTrap(row, col);
+    this.player(trap.side).graveyard.push(trap.card);
+    this.log(`Una trampa de ${this.name(trap.side)} queda inutilizada por el cambio de suelo.`);
+  }
+  magicTargetProblem(id: string, row: number, col: number, choice = ""): string {
+    if (!inBounds(row, col)) return "Elegí una casilla del campo.";
+    const c = cardOf(id);
+    const logic = gLogic(id);
+    if (!logic) return `${c.n} no tiene efecto cargado en el Grimorio.`;
+    if (!gTerrains(id).includes(this.terrain(row, col))) return `${c.n} se lanza sobre ${terrainListText(id)}.`;
+    if (logic === "muralla" && (this.getUnit(row, col) !== null || this.getTrap(row, col) !== null))
+      return "La muralla se levanta en una casilla vacía.";
+    if (logic === "dominio" && choice && !CHOOSABLE_TERRAINS.includes(choice)) return "Elegí un suelo válido.";
+    return "";
+  }
+  resolveMagic(side: number, id: string, row: number, col: number, choice = "") {
+    const logic = gLogic(id);
+    const cells = this.areaCells(gArea(id), row, col);
+    const rounds = gDuration(id);
+    const dmg = gValue(id, "dano");
+    const turns = gValue(id, "turnos", 1);
+    const terrains = gTerrains(id);
+    const target = this.getUnit(row, col);
+    const name = cardOf(id).n;
+    const tid = (r: number, c: number) => this.terrain(r, c);
+    for (const [c, r] of cells) {
+      const trap = this.getTrap(r, c);
+      if (trap && trap.side !== side && gLogic(trap.card) === "espejo") {
+        this.reflect(side, id, [c, r], trap);
+        return;
+      }
+    }
+    switch (logic) {
+      case "erupcion":
+        this.setTerrain(row, col, "volcanico");
+        if (target) this.spellDamage(side, target, dmg, name);
+        break;
+      case "prision_escarcha":
+        this.setTerrain(row, col, "hielo");
+        if (target) this.freeze(target, turns, name);
+        break;
+      case "pantano":
+        this.setTerrain(row, col, "fango");
+        this.addFeature(row, col, "lodazal", side, rounds, turns);
+        break;
+      case "dunas":
+        this.setTerrain(row, col, "arena");
+        if (target) {
+          let moved = this.relocate(target, row + forward(side), col);
+          for (const sc of [col - 1, col + 1]) if (!moved) moved = this.relocate(target, row, sc);
+          if (moved) this.log(`${this.card(target).n} es arrastrada por la arena.`);
+        }
+        break;
+      case "raices": this.addFeature(row, col, "raices", side, rounds, turns); break;
+      case "deshielo":
+        this.setTerrain(row, col, "fango");
+        this.addFeature(row, col, "lento", side, rounds, 1);
+        break;
+      case "terremoto":
+        for (const [c, r] of cells) {
+          if (!terrains.includes(tid(r, c))) continue;
+          const u = this.getUnit(r, c);
+          if (u && u.side !== side) { this.spellDamage(side, u, dmg, name); this.stun(u, turns, name); }
+          this.emit("terrain", { row: r, col: c, terrain: tid(r, c) });
+        }
+        break;
+      case "avalancha": this.avalanche(side, col, dmg, gValue(id, "dano_choque"), name, true); break;
+      case "tormenta":
+        for (const [c, r] of cells) {
+          if (["tierra", "nieve"].includes(tid(r, c))) this.setTerrain(r, c, "arena");
+          this.addFeature(r, c, "tormenta", side, rounds, gValue(id, "porcentaje"));
+        }
+        break;
+      case "lluvia":
+        for (const [c, r] of cells) if (terrains.includes(tid(r, c))) this.setTerrain(r, c, "fango");
+        break;
+      case "permafrost":
+        for (const [c, r] of cells) {
+          if (!terrains.includes(tid(r, c))) continue;
+          this.setTerrain(r, c, "hielo", rounds);
+          const u = this.getUnit(r, c);
+          if (u && u.side !== side) {
+            u.rooted_until = Math.max(u.rooted_until, this.roundLimit(rounds));
+            this.log(`${this.card(u).n} queda atrapada en el permafrost.`);
+          }
+        }
+        break;
+      case "geiser":
+        if (target) this.spellDamage(side, target, dmg, name);
+        for (const [c, r] of this.neighbors8(row, col)) {
+          const u = this.getUnit(r, c);
+          if (u && u.side !== side) this.spellDamage(side, u, gValue(id, "dano_cercano"), name);
+        }
+        break;
+      case "manto_nieve":
+        for (const [c, r] of cells) {
+          if (terrains.includes(tid(r, c))) this.setTerrain(r, c, "nieve");
+          if (tid(r, c) === "nieve") this.addFeature(r, c, "nieve_profunda", side, rounds, turns);
+        }
+        break;
+      case "pozo": this.addFeature(row, col, "pozo", side, rounds, turns); break;
+      case "cristal": this.addFeature(row, col, "cristal", side, rounds, gValue(id, "defensa")); break;
+      case "vientos":
+        for (const [c, r] of cells) {
+          if (tid(r, c) === "tierra") this.setTerrain(r, c, "arena");
+          const trap = this.getTrap(r, c);
+          if (!trap || trap.side === side) continue;
+          const hidden = this.findFeature(r, c, "nieve_profunda");
+          if (hidden && hidden.side === trap.side) continue;
+          this.removeTrap(r, c);
+          this.player(trap.side).graveyard.push(trap.card);
+          this.log(`El viento descubre y desarma ${cardOf(trap.card).n}.`);
+          this.emit("trap", { row: r, col: c, name: cardOf(trap.card).n, side: trap.side, disarmed: true });
+        }
+        break;
+      case "llama":
+        this.addFeature(row, col, "fuego", side, rounds, dmg);
+        for (const [c, r] of this.neighbors8(row, col)) {
+          if (tid(r, c) === "volcanico") {
+            this.addFeature(r, c, "fuego", side, rounds, dmg);
+            this.log("El fuego se propaga por el terreno volcánico.");
+          }
+        }
+        break;
+      case "marea":
+        for (const [c, r] of cells) {
+          if (!terrains.includes(tid(r, c))) continue;
+          this.setTerrain(r, c, "hielo");
+          const u = this.getUnit(r, c);
+          if (u && u.side !== side) this.freeze(u, turns, name);
+        }
+        break;
+      case "espinas": this.addFeature(row, col, "espinas", side, rounds, dmg); break;
+      case "sepultura":
+        this.setTerrain(row, col, "arena");
+        this.addFeature(row, col, "arena_movediza", side, rounds, turns);
+        break;
+      case "muralla": this.addFeature(row, col, "muralla", side, rounds); break;
+      case "velo":
+        for (const [c, r] of cells) {
+          if (!terrains.includes(tid(r, c))) continue;
+          this.setTerrain(r, c, "hielo");
+          this.addFeature(r, c, "resbaladizo", side, rounds);
+        }
+        break;
+      case "descomposicion":
+        this.setTerrain(row, col, "fango");
+        this.addFeature(row, col, "fango_corrupto", side, rounds, dmg);
+        break;
+      case "cenizas":
+        for (const [c, r] of cells) this.addFeature(r, c, "cenizas", side, rounds, gValue(id, "porcentaje"));
+        break;
+      case "dominio": {
+        const t = CHOOSABLE_TERRAINS.includes(choice) ? choice : "tierra";
+        for (const [c, r] of cells) this.setTerrain(r, c, t);
+        this.log(`Dominio Elemental: ${cells.length} casillas se vuelven ${terrainName(t)}.`);
+        break;
+      }
+    }
+  }
+  spellDamage(caster: number, u: Unit, amount: number, source: string) {
+    if (!this.alive(u) || amount <= 0) return;
+    const ash = this.findFeature(u.row, u.col, "cenizas");
+    if (ash && ash.side !== caster) amount = Math.ceil(amount / 2);
+    this.effectDamage(u, amount, source, caster);
+  }
+  reflect(caster: number, id: string, cell: [number, number], trap: Trap) {
+    this.removeTrap(cell[1], cell[0]);
+    this.player(trap.side).graveyard.push(trap.card);
+    const damage = gValue(trap.card, "dano", 80);
+    const pl = this.player(caster);
+    pl.life = Math.max(0, pl.life - damage);
+    this.log(`¡${cardOf(trap.card).n} refleja ${cardOf(id).n}! Se anula y su lanzador pierde ${damage} de vida.`);
+    this.emit("trap", { row: cell[1], col: cell[0], name: cardOf(trap.card).n, side: trap.side });
+    this.emit("attack_player", { side: trap.side, target_side: caster, damage, row: cell[1], col: cell[0], no_attacker: true });
+    this.checkWinner();
+  }
+  avalanche(side: number, col: number, damage: number, crash: number, source: string, wholeColumn: boolean) {
+    const victims: Unit[] = [];
+    for (let r = 0; r < ROWS; r++) {
+      const u = this.getUnit(r, col);
+      if (u && u.side !== side && (wholeColumn || isOwnField(side, r))) victims.push(u);
+    }
+    victims.sort((a, b) => a.row * forward(a.side) - b.row * forward(b.side));
+    for (const u of victims) {
+      if (!this.alive(u)) continue;
+      const pushed = this.pushBack(u);
+      this.spellDamage(side, u, damage + (pushed ? 0 : crash), source);
+    }
+    this.emit("terrain", { row: 0, col, terrain: "nieve" });
+  }
+  trapTargetProblem(side: number, id: string, row: number, col: number): string {
+    if (!inBounds(row, col)) return "Elegí una casilla del campo.";
+    if (!isOwnField(side, row)) return "Las trampas se esconden en tu campo.";
+    if (this.getUnit(row, col) !== null || this.isBlocked(row, col)) return "La trampa va en una casilla vacía.";
+    if (this.getTrap(row, col) !== null) return "Ya hay una trampa en esa casilla.";
+    if (!gTerrains(id).includes(this.terrain(row, col))) return `${cardOf(id).n} se coloca sobre ${terrainListText(id)}.`;
+    return "";
+  }
+  triggerTrap(row: number, col: number, u: Unit, chain = 0) {
+    const trap = this.getTrap(row, col);
+    if (!trap || !this.alive(u)) return;
+    const id = trap.card;
+    const owner = trap.side;
+    const logic = gLogic(id);
+    const dmg = gValue(id, "dano");
+    const turns = gValue(id, "turnos", 1);
+    const rounds = gDuration(id);
+    const name = cardOf(id).n;
+    this.removeTrap(row, col);
+    this.player(owner).graveyard.push(id);
+    this.log(`¡Trampa! ${name} atrapa a ${this.card(u).n}.`);
+    this.emit("trap", { row, col, name, side: owner });
+    switch (logic) {
+      case "mandibulas": this.effectDamage(u, dmg, name, owner); this.root(u, turns, name); break;
+      case "hielo_quebradizo":
+        this.effectDamage(u, dmg, name, owner);
+        if (this.alive(u) && !this.pushBack(u, chain + 1)) this.root(u, turns, name);
+        break;
+      case "fosa": case "cadenas": case "sepulcro":
+        if (logic === "sepulcro") this.setTerrain(row, col, "hielo");
+        this.trapUnit(u, turns, name);
+        break;
+      case "runa": {
+        const near = this.enemiesAround(row, col, owner);
+        this.effectDamage(u, dmg, name, owner);
+        for (const o of near) if (o !== u) this.effectDamage(o, gValue(id, "dano_cercano"), name, owner);
+        break;
+      }
+      case "emboscada": this.avalanche(owner, u.col, dmg, 0, name, false); break;
+      case "arenas": this.effectDamage(u, dmg, name, owner); this.root(u, turns, name); break;
+      case "raices_trampa": this.root(u, turns, name); break;
+      case "losa":
+        this.effectDamage(u, dmg, name, owner);
+        if (this.alive(u)) this.pushBack(u, chain + 1);
+        if (this.getUnit(row, col) === null) this.addFeature(row, col, "agujero", owner, Math.max(1, rounds));
+        break;
+      case "espinas_pantano": this.effectDamage(u, dmg, name, owner); break;
+      case "cristales": for (const o of this.enemiesAround(row, col, owner)) this.effectDamage(o, dmg, name, owner); break;
+      case "placa":
+        this.setTerrain(row, col, "hielo");
+        this.effectDamage(u, dmg, name, owner);
+        this.freeze(u, turns, name);
+        break;
+      case "grieta": this.effectDamage(u, dmg, name, owner); this.setTerrain(row, col, "volcanico"); break;
+      case "estacas": this.effectDamage(u, dmg, name, owner); break;
+      case "niebla":
+        for (const o of this.enemiesAround(row, col, owner)) {
+          if (this.hasKw(o, "inmunidad")) continue;
+          o.poison_turns = Math.max(o.poison_turns, turns);
+          this.log(`${this.card(o).n} queda envenenada por la niebla.`);
+        }
+        break;
+      case "destierro": {
+        const [c, r] = this.randomFreeCell();
+        if (c >= 0) { this.log(`${this.card(u).n} es desterrada a otra casilla.`); this.relocate(u, r, c, MAX_CHAIN); }
+        break;
+      }
+      case "ladera":
+        this.effectDamage(u, dmg, name, owner);
+        if (this.alive(u)) this.pushBack(u, chain + 1);
+        break;
+      case "fragmentos": for (const o of this.enemiesAround(row, col, owner)) this.effectDamage(o, dmg, name, owner); break;
+      case "corrosivo":
+        this.addFeature(row, col, "corrosivo", owner, Math.max(1, rounds), gValue(id, "defensa"));
+        u.defense_penalty += gValue(id, "defensa");
+        this.log(`${this.card(u).n} pierde ${gValue(id, "defensa")} de defensa.`);
+        break;
+      case "roca":
+        for (let ci = 0; ci < COLS; ci++) {
+          const o = this.getUnit(row, ci);
+          if (o && o.side !== owner) this.effectDamage(o, dmg, name, owner);
+        }
+        break;
+      case "vortice": {
+        const [c, r] = this.randomFreeCell(u.side);
+        if (c >= 0) { this.log(`${this.card(u).n} es tragada por el vórtice y aparece lejos.`); this.relocate(u, r, c, MAX_CHAIN); }
+        break;
+      }
+      case "maldita":
+        this.addFeature(row, col, "maldita", owner, Math.max(1, rounds), gValue(id, "ataque"));
+        u.attack_penalty += gValue(id, "ataque");
+        this.log(`${this.card(u).n} pierde ${gValue(id, "ataque")} de ataque.`);
+        break;
+      case "boca": this.banishUnit(u, turns); break;
+    }
+    this.checkWinner();
+  }
+  enemiesAround(row: number, col: number, owner: number): Unit[] {
+    const found: Unit[] = [];
+    for (const [c, r] of [[col, row] as [number, number], ...this.neighbors8(row, col)]) {
+      const u = this.getUnit(r, c);
+      if (u && u.side !== owner) found.push(u);
+    }
+    return found;
+  }
+}
+
+// =============================================================================
+// Vista para cada jugador: el que mira siempre es el lado 0 y ve su campo abajo
+// (el tablero se gira 180° para el jugador B). Lo oculto del rival no se envía.
+// =============================================================================
+const flipRow = (r: number) => ROWS - 1 - r;
+const flipCol = (c: number) => COLS - 1 - c;
+
+export function transformarDatos(d: Record<string, unknown>, flip: boolean): Record<string, unknown> {
+  if (!flip) return d;
+  const o: Record<string, unknown> = { ...d };
+  for (const k of ["row", "attacker_row"]) if (typeof o[k] === "number") o[k] = flipRow(o[k] as number);
+  for (const k of ["col", "attacker_col"]) if (typeof o[k] === "number") o[k] = flipCol(o[k] as number);
+  for (const k of ["side", "target_side"]) if (typeof o[k] === "number") o[k] = 1 - (o[k] as number);
+  return o;
+}
+
+export function transformarAccion(a: Record<string, unknown>, side: number): Record<string, unknown> {
+  if (side === 0) return a;
+  const o: Record<string, unknown> = { ...a };
+  if (typeof o.row === "number" && o.row >= 0) o.row = flipRow(o.row);
+  if (typeof o.col === "number" && o.col >= 0) o.col = flipCol(o.col);
+  return o;
+}
+
+function eventoVisible(ev: Ev, viewer: number): Ev | null {
+  // Dónde esconde el rival una trampa no se muestra.
+  if (ev.kind === "set_trap" && ev.data.side !== viewer) return { kind: "set_trap", data: { side: ev.data.side } };
+  return ev;
+}
+
+export function vista(s: Estado, viewer: number, desdeVersion: number, versionActual: number) {
+  const flip = viewer === 1;
+  const fs = (side: number) => (flip ? 1 - side : side);
+  const R = (r: number) => (flip ? flipRow(r) : r);
+  const C = (c: number) => (flip ? flipCol(c) : c);
+  const unidad = (u: Unit) => ({ ...u, side: fs(u.side), row: R(u.row), col: C(u.col),
+    last_move_dir: flip ? [-u.last_move_dir[0], -u.last_move_dir[1]] : u.last_move_dir });
+  const grid = <T, U>(g: T[][], f: (x: T) => U): U[][] => {
+    const out: U[][] = Array.from({ length: ROWS }, () => Array(COLS));
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) out[R(r)][C(c)] = f(g[r][c]);
+    return out;
+  };
+  const yo = s.players[viewer];
+  const rival = s.players[1 - viewer];
+  const jugador = (p: Player, mio: boolean) => ({
+    life: p.life, mana: p.mana, deck_count: p.deck.length,
+    hand: mio ? p.hand : null, hand_count: p.hand.length, graveyard: p.graveyard,
+    magic_zone: p.magic_zone.map((x) => (x === null ? null : mio ? x : "?")),
+    timed: p.timed, sells_this_turn: p.sells_this_turn, turns_taken: p.turns_taken,
+    played_card_this_turn: p.played_card_this_turn, mulligan_this_turn: p.mulligan_this_turn,
+  });
+  const historial = s.historial.filter((h) => h.v > desdeVersion).map((h) => ({
+    v: h.v, logs: h.logs,
+    events: h.events.map((e) => eventoVisible(e, viewer)).filter((e): e is Ev => !!e)
+      .map((e) => ({ kind: e.kind, data: transformarDatos(e.data, flip) })),
+  }));
+  return {
+    version: versionActual,
+    yo: viewer,
+    turn_number: s.turn_number,
+    current_side: s.current_side < 0 ? -1 : fs(s.current_side),
+    winner: s.winner < 0 ? -1 : fs(s.winner),
+    names: flip ? [s.names[1], s.names[0]] : s.names,
+    turn_deadline: s.turn_started + cfg.turn_time_seconds * 1000,
+    server_now: Date.now(),
+    players: [jugador(yo, true), jugador(rival, false)],
+    terrains: grid(s.terrains, (t) => t),
+    units: grid(s.units, (u) => (u ? unidad(u) : null)),
+    features: grid(s.features, (list) => list.map((f) => ({ ...f, side: fs(f.side) }))),
+    traps: grid(s.traps, (t) => (t && (t.side === viewer || t.revealed) ? { ...t, side: fs(t.side) } : null)),
+    banished: s.banished.map((b) => ({ unit: unidad(b.unit), side: fs(b.side), row: R(b.row), col: C(b.col),
+      return_turns: b.return_turns })),
+    next_unit_id: s.next_unit_id,
+    log: desdeVersion < 0 ? s.log.slice(-60) : [],
+    historial,
+  };
+}
