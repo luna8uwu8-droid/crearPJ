@@ -253,9 +253,11 @@ begin
 	end if;
 	insert into public.pase_reportes_campania (usuario, ultimo) values (v_uid, now())
 		on conflict (usuario) do update set ultimo = now();
-	perform public.pase_evento(v_uid, 'combate_jugado');
+	-- Las victorias de campaña ya cuentan desde campania_premio (servidor): acá solo las derrotas.
+	if not coalesce(p_victoria, false) then
+		perform public.pase_evento(v_uid, 'combate_jugado');
+	end if;
 	perform public.pase_evento(v_uid, 'carta_jugada', least(greatest(coalesce(p_cartas, 0), 0), 25));
-	-- Las victorias de campaña cuentan desde campania_premio (servidor).
 	return jsonb_build_object('ok', true);
 end $$;
 
