@@ -86,11 +86,50 @@ async function cargarHistorialJugador() {
     : '<tr><td colspan="5" class="luna-cargando">Sin movimientos.</td></tr>';
 }
 
+// Pase de Batalla del jugador elegido (lo decide y lo registra el servidor).
+let paseActual = null;
+async function cargarPaseJugador() {
+  const estado = $('pase-admin-estado');
+  const { data, error } = await db.rpc('admin_pase_estado', { p_usuario: seleccionado });
+  paseActual = error ? null : data;
+  if (error || !data?.activa) {
+    estado.innerHTML = `<small>${error ? 'No se pudo leer el pase.' : 'No hay una temporada del Pase activa.'}</small>`;
+    mostrar('form-pase', false);
+    return;
+  }
+  mostrar('form-pase');
+  const origen = data.premium ? (data.pagado ? ' (pagado con PayPal)' : ' (otorgado por administración)') : '';
+  estado.innerHTML = `${escapar(data.temporada)} · Nivel <b>${data.nivel}</b> · ${numero(data.xp)} XP · ${data.reclamadas} recompensas reclamadas<br>`
+    + `Pase: <b>${data.premium ? 'PREMIUM' : 'GRATIS'}</b>${escapar(origen)}`;
+  mostrar('btn-pase-otorgar', !data.premium);
+  mostrar('btn-pase-quitar', data.premium);
+}
+
+async function cambiarPase(activar) {
+  const motivo = $('pase-motivo').value.trim();
+  if (!motivo) {
+    aviso('Escribí un motivo para el Pase (queda registrado).', 'error');
+    return;
+  }
+  const nombre = nombres.get(seleccionado);
+  const extra = !activar && paseActual?.pagado ? '\nOJO: este jugador lo PAGÓ con PayPal.' : '';
+  if (!confirm(`¿Seguro que querés ${activar ? 'OTORGAR' : 'QUITAR'} el Pase Premium a ${nombre}?\nMotivo: ${motivo}${extra}`)) return;
+  const { data, error } = await db.rpc('admin_pase_premium', { p_usuario: seleccionado, p_activar: activar, p_motivo: motivo });
+  if (error) {
+    aviso(error.message, 'error');
+    return;
+  }
+  const textos = { activado: 'ya tiene el Pase Premium', ya_premium: 'ya tenía el Pase Premium', desactivado: 'ya no tiene el Pase Premium', no_era_premium: 'no tenía el Pase Premium' };
+  aviso(`Listo: ${nombre} ${textos[data.resultado] ?? data.resultado}.`, 'ok');
+  $('pase-motivo').value = '';
+  await cargarPaseJugador();
+}
+
 async function elegir(id) {
   seleccionado = id;
   $('ajuste-nombre').textContent = nombres.get(id) ?? '';
   mostrar('panel-ajuste');
-  await cargarHistorialJugador();
+  await Promise.all([cargarHistorialJugador(), cargarPaseJugador()]);
   $('panel-ajuste').scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -185,6 +224,8 @@ async function iniciar() {
     if (b) elegir(b.dataset.elegir);
   });
   $('form-ajuste').addEventListener('submit', ajustar);
+  $('form-pase').addEventListener('submit', (ev) => { ev.preventDefault(); cambiarPase(true); });
+  $('btn-pase-quitar').addEventListener('click', () => cambiarPase(false));
 
   await Promise.all([cargarResumen(), buscar(''), cargarOrdenes(), cargarShinys()]);
 }

@@ -59,6 +59,17 @@
           </label>
           <button class="action-btn" type="submit">Aplicar ajuste</button>
         </form>
+        <div class="luna-pase-admin" id="pase-admin">
+          <h3 style="margin-top: 18px">Pase de Batalla</h3>
+          <p id="pase-admin-estado"><small>Cargando…</small></p>
+          <form class="luna-form" id="form-pase">
+            <label>Motivo (queda registrado)
+              <input id="pase-motivo" type="text" maxlength="200" required placeholder="Ej: premio del torneo de diciembre" />
+            </label>
+            <button class="action-btn" type="submit" id="btn-pase-otorgar">Otorgar Pase Premium</button>
+            <button class="ghost-btn luna-oculto" type="button" id="btn-pase-quitar">Quitar Pase Premium</button>
+          </form>
+        </div>
         <h3 style="margin-top: 18px">Historial del jugador</h3>
         <div class="luna-tabla-wrap">
           <table class="luna-tabla">
