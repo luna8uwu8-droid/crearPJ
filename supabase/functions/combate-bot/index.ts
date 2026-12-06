@@ -57,8 +57,37 @@ export type Estado = {
 export type Ev = { kind: string; data: Record<string, unknown> };
 
 const cfg = DATOS.config;
-const cardOf = (id: string): Card => (DATOS.cartas as Record<string, Card>)[id];
-export const existeCarta = (id: string) => !!(DATOS.cartas as Record<string, Card>)[id];
+// Cartas evolucionadas (sistema de Dupes): "carta@rareza" = la misma carta con la
+// rareza que alcanzó esa copia del jugador (1 Rara, 2 Épica, 3 Legendaria, 4 Mítica).
+// Estadísticas con la fórmula existente del TCG (tools/assign_card_values.py):
+// personajes: poder = coste + bonus de rareza; ataque 50×, vida 100×, defensa 12×poder.
+// Equipamientos: presupuesto de la rareza (70/110/160/230, Mítica 310), en proporción.
+const EVO_PODER = [0, 0.3, 0.6, 1.0, 1.4];
+const EVO_PRESUPUESTO = [70, 110, 160, 230, 310];
+const EVO_CACHE: Record<string, Card> = {};
+const redondear = (x: number, paso: number) => Math.round(x / paso) * paso;
+function cartaEvolucionada(id: string): Card | undefined {
+  if (EVO_CACHE[id]) return EVO_CACHE[id];
+  const [base, r] = id.split("@");
+  const c = (DATOS.cartas as Record<string, Card>)[base];
+  const rareza = Math.trunc(Number(r));
+  if (!c || !(rareza >= 1 && rareza <= 4) || rareza <= c.r || (c.t !== 0 && c.t !== 3)) return c;
+  let { a, h, d } = c;
+  if (c.t === 0) {
+    const extra = EVO_PODER[rareza] - EVO_PODER[c.r];
+    a = c.a + redondear(50 * extra, 5);
+    h = c.h + redondear(100 * extra, 10);
+    d = c.d + redondear(12 * extra, 5);
+  } else {
+    const f = EVO_PRESUPUESTO[rareza] / EVO_PRESUPUESTO[c.r];
+    a = redondear(c.a * f, 5);
+    h = redondear(c.h * f, 5);
+    d = redondear(c.d * f, 5);
+  }
+  return (EVO_CACHE[id] = { ...c, r: rareza, a, h, d });
+}
+const cardOf = (id: string): Card => (id.includes("@") ? cartaEvolucionada(id) : (DATOS.cartas as Record<string, Card>)[id]) as Card;
+export const existeCarta = (id: string) => !!cardOf(id);
 const kwValue = (k: string) => (DATOS.kw_valor as Record<string, number>)[k] ?? 0;
 const kwName = (k: string) => (DATOS.kw_nombre as Record<string, string>)[k] ?? k;
 type GEntry = { logica: string; terrenos: readonly string[]; alcance: string; duracion: number; valores: Record<string, number> };
