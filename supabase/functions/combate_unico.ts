@@ -1566,15 +1566,36 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// Sesiones ya verificadas con el servidor de autenticación (token -> usuario),
+// hasta que vence el token. Evita una consulta extra en cada jugada.
+const SESIONES = new Map<string, { uid: string; vence: number }>();
+function venceToken(token: string): number {
+  try {
+    const parte = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return Number(JSON.parse(atob(parte + "=".repeat((4 - parte.length % 4) % 4))).exp) * 1000 || 0;
+  } catch {
+    return 0;
+  }
+}
+async function usuarioDe(token: string): Promise<string | null> {
+  const guardada = SESIONES.get(token);
+  if (guardada && guardada.vence > Date.now() + 5000) return guardada.uid;
+  const { data, error } = await admin.auth.getUser(token);
+  if (error || !data?.user) return null;
+  const vence = Math.min(venceToken(token), Date.now() + 10 * 60 * 1000);
+  if (SESIONES.size > 2000) SESIONES.clear();
+  SESIONES.set(token, { uid: data.user.id, vence });
+  return data.user.id;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return responder({ ok: false, error: "Método no permitido." }, 405);
   try {
     const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
     if (!token) return responder({ ok: false, error: "Tenés que iniciar sesión." }, 401);
-    const { data: auth, error: authError } = await admin.auth.getUser(token);
-    if (authError || !auth?.user) return responder({ ok: false, error: "Tu sesión venció. Volvé a iniciar sesión." }, 401);
-    const uid = auth.user.id;
+    const uid = await usuarioDe(token);
+    if (!uid) return responder({ ok: false, error: "Tu sesión venció. Volvé a iniciar sesión." }, 401);
 
     let cuerpo: Record<string, unknown>;
     try {
@@ -1664,8 +1685,13 @@ Deno.serve(async (req) => {
         if (Number(v) < 0) continue;      // conflicto: se vuelve a leer y a intentar
         versionFinal = Number(v);
       }
-      const { data: actual } = await admin.from("partidas")
-        .select("id,estado,ganador,perdedor,resultado,nombre_a,nombre_b,jugador_a,jugador_b,version").eq("id", partidaId).single();
+      // Solo hace falta volver a leer la fila si la partida terminó (ganador, resultado...).
+      let actual: Record<string, unknown> = { ...partida, version: versionFinal };
+      if (!enCurso || motor.s.winner >= 0) {
+        const { data } = await admin.from("partidas")
+          .select("id,estado,ganador,perdedor,resultado,nombre_a,nombre_b,jugador_a,jugador_b,version").eq("id", partidaId).single();
+        if (data) actual = data;
+      }
       return responder({
         ok: !error_accion, error: error_accion || undefined,
         vista: vista(motor.s, lado, desde, versionFinal),
