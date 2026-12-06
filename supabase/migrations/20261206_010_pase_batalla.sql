@@ -712,3 +712,6 @@ insert into public.pase_recompensas (temporada, nivel, linea, tipo, cantidad, so
 ('t1', 59, 'premium', 'oro', 1000, null, null, '1000 de oro', 'Oro para la tienda: comprá sobres con él.', false, 1000),
 ('t1', 60, 'premium', 'lunas', 10, null, null, '10 Monedas Luna', 'Recompensa final de la Temporada 1.', true, 140)
 on conflict (temporada, nivel, linea) do nothing;
+
+-- Aplicado después de publicar el filtro de la tienda (cuenta.js no lista productos):
+update public.paquetes_luna set activo = true where id = 'pase_premium_t1';
