@@ -58,6 +58,7 @@ async function cargarPaquetes() {
     .from('paquetes_luna')
     .select('id, nombre, lunas, lunas_base, regalo, etiqueta, precio, moneda, imagen')
     .eq('activo', true)
+    .is('producto', null)   // los productos (p. ej. el Pase de Batalla) se venden en su propia página
     .order('orden');
   const caja = $('paquetes');
   if (error) {

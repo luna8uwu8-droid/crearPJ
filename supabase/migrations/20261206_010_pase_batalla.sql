@@ -554,8 +554,9 @@ grant execute on function public.pase_estado(), public.pase_reclamar(int, text),
 -- =============================================================================
 -- Temporada 1 (datos)
 -- =============================================================================
+-- precio_lunas 9999 y activo = false: no se vende; solo se gana en el Pase.
 insert into public.catalogo_sobres (id, nombre, precio_lunas, cartas_por_sobre, pesos, peso_grimorio, prob_shiny, activo, precio_oro)
-	values ('sobre_pase_t1', 'Sobre Pase Temporada 1', 0, 5, '{"0": 45, "1": 32, "2": 17, "3": 6}', 17, 0.02, false, null)
+	values ('sobre_pase_t1', 'Sobre Pase Temporada 1', 9999, 5, '{"0": 45, "1": 32, "2": 17, "3": 6}', 17, 0.02, false, null)
 	on conflict (id) do nothing;
 
 insert into public.paquetes_luna (id, nombre, lunas, precio, moneda, activo, orden, producto, etiqueta)
