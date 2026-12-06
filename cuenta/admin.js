@@ -135,6 +135,30 @@ async function cargarOrdenes() {
     : '<tr><td colspan="6" class="luna-cargando">Todavía no hay compras.</td></tr>';
 }
 
+const RAREZAS = ['Común', 'Rara', 'Épica', 'Legendaria'];
+
+// Control de Shiny: cuáles salieron (y quién las tiene hoy) y cuáles faltan.
+// Los datos los da el servidor solo a la cuenta administradora.
+async function cargarShinys() {
+  const { data, error } = await db.rpc('admin_shinys');
+  if (error) {
+    $('shinys').innerHTML = `<tr><td colspan="6" class="luna-cargando">${escapar(error.message)}</td></tr>`;
+    return;
+  }
+  const lista = data ?? [];
+  const salidas = lista.filter((c) => c.salio).length;
+  $('shinys-resumen').textContent = `Salieron ${numero(salidas)} de ${numero(lista.length)} · faltan ${numero(lista.length - salidas)}.`;
+  $('shinys').innerHTML = lista.map((c) => `
+      <tr>
+        <td>${escapar(c.nombre)}</td>
+        <td>${escapar(RAREZAS[c.rareza] ?? c.rareza)}</td>
+        <td>${c.salio ? '✦ Salió' : 'Falta'}</td>
+        <td>${c.salio ? escapar(fecha(c.fecha)) : '—'}</td>
+        <td>${escapar(c.salio ? (c.primer_dueno ?? '—') : '—')}</td>
+        <td>${escapar(c.salio ? (c.dueno_actual ?? 'vendida') : '—')}</td>
+      </tr>`).join('');
+}
+
 async function iniciar() {
   if (!configurado) {
     aviso('El servidor de la Moneda Luna todavía no está configurado.');
@@ -150,7 +174,7 @@ async function iniciar() {
     aviso('No tenés permisos de administrador.', 'error');
     return;
   }
-  ['panel-admin', 'panel-buscar', 'panel-ordenes'].forEach((id) => mostrar(id));
+  ['panel-admin', 'panel-buscar', 'panel-ordenes', 'panel-shinys'].forEach((id) => mostrar(id));
 
   $('form-buscar').addEventListener('submit', (ev) => {
     ev.preventDefault();
@@ -162,7 +186,7 @@ async function iniciar() {
   });
   $('form-ajuste').addEventListener('submit', ajustar);
 
-  await Promise.all([cargarResumen(), buscar(''), cargarOrdenes()]);
+  await Promise.all([cargarResumen(), buscar(''), cargarOrdenes(), cargarShinys()]);
 }
 
 iniciar();
