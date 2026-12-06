@@ -559,7 +559,7 @@ insert into public.catalogo_sobres (id, nombre, precio_lunas, cartas_por_sobre, 
 	on conflict (id) do nothing;
 
 insert into public.paquetes_luna (id, nombre, lunas, precio, moneda, activo, orden, producto, etiqueta)
-	values ('pase_premium_t1', 'Pase de Batalla Premium · Temporada 1', 0, 12.00, 'USD', true, 900, 'pase_premium:t1', null)
+	values ('pase_premium_t1', 'Pase de Batalla Premium · Temporada 1', 0, 12.00, 'USD', false, 900, 'pase_premium:t1', null)
 	on conflict (id) do nothing;
 
 insert into public.pase_temporadas (id, nombre, inicio, fin, precio_usd, niveles, xp_base, xp_incremento, paquete_premium, tema, estado)
