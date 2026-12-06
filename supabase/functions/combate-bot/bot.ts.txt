@@ -1,0 +1,265 @@
+// =============================================================================
+// Maledicta TCG · IA de los bots (PvE). Corre en el SERVIDOR con el mismo motor
+// de combate que el PvP: el bot elige entre las jugadas LEGALES que el motor
+// acepta y no tiene ventajas (misma vida, maná, mano y reglas que el jugador).
+//
+// Cómo decide: genera las jugadas posibles, prueba cada una sobre una COPIA del
+// estado (sin ver la mano ni las trampas escondidas del rival, y con el azar
+// cambiado para no "adivinar" robos) y puntúa el resultado. La dificultad cambia
+// la calidad de la decisión: errores, ruido, anticipación y profundidad.
+// El estilo táctico cambia qué valora (daño, defensa, control, sinergias).
+// =============================================================================
+
+type Dificultad = {
+  errores: number;      // probabilidad de jugar algo al azar en vez de lo mejor
+  ruido: number;        // imprecisión al comparar jugadas
+  corte: number;        // probabilidad de terminar el turno antes de tiempo (mal manejo de maná)
+  anticipa: boolean;    // evalúa qué le puede hacer el rival en su próximo turno
+  profundidad: 1 | 2;   // 2 = prueba combinaciones de dos jugadas
+  terreno: boolean;     // entiende los efectos del terreno y de las magias del Grimorio
+  usaGrimorio: number;  // 0..1: qué tanto considera magias y trampas
+  maxSim: number;       // simulaciones por turno (tope de cálculo)
+  beam: number;         // con profundidad 2: cuántas opciones se miran a fondo
+  plan?: boolean;       // planifica el turno completo desde cada opción
+};
+
+const DIFICULTADES: Record<number, Dificultad> = {
+  1: { errores: 0.35, ruido: 9, corte: 0.12, anticipa: false, profundidad: 1, terreno: false, usaGrimorio: 0.35, maxSim: 220, beam: 0 },
+  2: { errores: 0.15, ruido: 4.5, corte: 0.12, anticipa: false, profundidad: 1, terreno: false, usaGrimorio: 0.65, maxSim: 400, beam: 0 },
+  3: { errores: 0.05, ruido: 1.6, corte: 0.03, anticipa: false, profundidad: 1, terreno: true, usaGrimorio: 1, maxSim: 700, beam: 0 },
+  4: { errores: 0.0, ruido: 0.6, corte: 0, anticipa: true, profundidad: 2, terreno: true, usaGrimorio: 1, maxSim: 1000, beam: 3 },
+  5: { errores: 0.0, ruido: 0.15, corte: 0, anticipa: true, profundidad: 2, terreno: true, usaGrimorio: 1, maxSim: 4000, beam: 5, plan: true },
+};
+
+type Estilo = { dano: number; vida: number; unidades: number; avance: number; amenaza: number; mano: number;
+  trampas: number; equipo: number; mana: number };
+const ESTILOS: Record<string, Estilo> = {
+  agresivo:    { dano: 1.7, vida: 0.6, unidades: 0.9, avance: 1.4, amenaza: 0.5, mano: 0.6, trampas: 0.5, equipo: 1.0, mana: 0.3 },
+  defensivo:   { dano: 0.8, vida: 1.7, unidades: 1.3, avance: 0.2, amenaza: 1.6, mano: 1.0, trampas: 1.0, equipo: 1.0, mana: 0.5 },
+  control:     { dano: 1.0, vida: 1.1, unidades: 1.3, avance: 0.5, amenaza: 1.1, mano: 1.2, trampas: 2.0, equipo: 0.9, mana: 0.4 },
+  equilibrado: { dano: 1.1, vida: 1.1, unidades: 1.1, avance: 0.8, amenaza: 1.0, mano: 0.9, trampas: 1.0, equipo: 1.1, mana: 0.4 },
+  estrategico: { dano: 1.2, vida: 1.0, unidades: 1.2, avance: 0.8, amenaza: 1.2, mano: 1.0, trampas: 1.2, equipo: 1.8, mana: 0.4 },
+};
+
+type Jugada = Record<string, unknown> & { type: string };
+
+const TIPO = { PERSONAJE: 0, MAGIA_RAPIDA: 1, MAGIA_RELOJ: 2, EQUIPO: 3, GRIMORIO: 4, TRAMPA: 5 };
+const SUELOS = ["tierra", "fango", "hielo", "nieve", "arena"];
+
+// Copia del estado para probar jugadas. Lo que el bot no puede saber se oculta.
+function copiaPrivada(s: Estado, lado: number): Estado {
+  const c = structuredClone({ ...s, historial: [], log: [] }) as Estado;
+  const rival = 1 - lado;
+  for (let r = 0; r < ROWS; r++) for (let k = 0; k < COLS; k++) {
+    const t = c.traps[r][k];
+    if (t && t.side === rival && !t.revealed) c.traps[r][k] = null;
+  }
+  // La mano del rival no se conoce: se reemplaza por cartas genéricas (solo importa cuántas tiene).
+  const generica = Object.keys(DATOS.cartas)[0];
+  c.players[rival].hand = c.players[rival].hand.map(() => generica);
+  c.rng = (Math.random() * 2147483647) | 0;
+  return c;
+}
+
+function motorDe(s: Estado): Motor {
+  const m = new Motor(s);
+  return m;
+}
+
+// Todas las jugadas legales del lado (sin terminar el turno).
+function jugadas(m: Motor, lado: number, d: Dificultad): Jugada[] {
+  const out: Jugada[] = [];
+  if (m.s.winner >= 0 || m.s.current_side !== lado) return out;
+  const pl = m.player(lado);
+  const vistos = new Set<string>();
+  pl.hand.forEach((id, hi) => {
+    if (!id || vistos.has(id)) return;
+    vistos.add(id);
+    const c = cardOf(id);
+    if (!c) return;
+    if (c.t === TIPO.PERSONAJE) {
+      for (let r = 0; r < ROWS; r++) for (let k = 0; k < COLS; k++)
+        if (!m.getPlaceProblem(lado, hi, r, k)) out.push({ type: "place", hand_index: hi, row: r, col: k });
+    } else if (c.t === TIPO.EQUIPO) {
+      for (const u of m.getUnits(lado))
+        if (!m.getEquipProblem(lado, hi, u.id)) out.push({ type: "equip", hand_index: hi, unit_id: u.id });
+    } else if (c.t === TIPO.GRIMORIO) {
+      if (Math.random() > d.usaGrimorio) return;
+      for (let r = 0; r < ROWS; r++) for (let k = 0; k < COLS; k++) {
+        if (!m.getMagicProblem(lado, hi, r, k)) out.push({ type: "cast_field", hand_index: hi, row: r, col: k });
+        else if (!m.getMagicProblem(lado, hi, r, k, "tierra")) {
+          for (const suelo of SUELOS)
+            if (!m.getMagicProblem(lado, hi, r, k, suelo)) out.push({ type: "cast_field", hand_index: hi, row: r, col: k, choice: suelo });
+        }
+      }
+    } else if (c.t === TIPO.TRAMPA) {
+      if (Math.random() > d.usaGrimorio) return;
+      for (let r = 0; r < ROWS; r++) for (let k = 0; k < COLS; k++)
+        if (!m.getTrapProblem(lado, hi, r, k)) out.push({ type: "set_trap", hand_index: hi, row: r, col: k });
+    } else if (c.t === TIPO.MAGIA_RAPIDA || c.t === TIPO.MAGIA_RELOJ) {
+      if (pl.mana >= c.c) out.push({ type: "cast", hand_index: hi });
+    }
+    if (m.canSell(lado)) out.push({ type: "sell", hand_index: hi });
+  });
+  pl.magic_zone.forEach((id, slot) => {
+    if (id && pl.mana >= cardOf(id).c) out.push({ type: "activate", slot });
+  });
+  for (const u of m.getUnits(lado)) {
+    if (!m.getAttackProblem(u)) {
+      for (const t of m.getAttackTargets(u)) out.push({ type: "attack", unit_id: u.id, target_id: t.id });
+      if (m.canAttackPlayer(u)) out.push({ type: "attack", unit_id: u.id, target_id: -1 });
+    }
+    for (const [col, row] of m.getMoveTargets(u)) out.push({ type: "move", unit_id: u.id, row, col });
+  }
+  if (!m.getDrawProblem(lado)) out.push({ type: "draw" });
+  return out;
+}
+
+// Puntaje del estado desde el punto de vista del bot.
+function evaluar(m: Motor, lado: number, d: Dificultad, e: Estilo): number {
+  const s = m.s;
+  if (s.winner === lado) return 1e6;
+  if (s.winner >= 0) return -1e6;
+  const yo = m.player(lado);
+  const rival = m.player(1 - lado);
+  let p = 0;
+  p += e.vida * yo.life / 8;
+  p -= e.dano * rival.life / 8;
+  const valorUnidad = (u: Unit) => {
+    const c = cardOf(u.card);
+    let v = (m.effectiveAttack(u) * 0.55 + u.health * 0.35 + m.effectiveDefense(u) * 1.5) / 8 + c.c * 3;
+    v += u.equipment.length * 6 * e.equipo + c.k.length * 2 * e.equipo + u.shield / 10;
+    if (d.terreno) {
+      v -= (u.poison_turns + u.burn_turns + u.bleed_turns) * 3;
+      if (m.isTrapped(u) || m.isRooted(u)) v -= 4;
+    }
+    return v;
+  };
+  for (const u of m.getUnits(lado)) {
+    p += e.unidades * valorUnidad(u);
+    // Avanzar hacia la fila del fondo rival permite atacar directo a su vida.
+    const fondo = lado === 0 ? ROWS - 1 : 0;
+    p += e.avance * (5 - Math.abs(fondo - u.row)) * 1.5;
+    if (m.canAttackPlayer(u)) p += e.avance * 6;
+  }
+  for (const u of m.getUnits(1 - lado)) p -= e.unidades * 1.1 * valorUnidad(u);
+  p += e.mano * yo.hand.length * 4 - e.mano * rival.hand.length;
+  p += e.mana * yo.mana;
+  p += e.trampas * m.countTraps(lado) * 7;
+  if (d.anticipa) {
+    // Daño que el rival podría hacer en su próximo turno con lo que ya tiene en el campo.
+    let riesgo = 0;
+    for (const ru of m.getUnits(1 - lado)) {
+      if (m.card(ru).a <= 0 || m.isTrapped(ru)) continue;
+      let mejor = 0;
+      for (const t of m.getAttackTargets(ru)) {
+        const dmg = Math.max(0, m.effectiveAttack(ru) - m.effectiveDefense(t));
+        mejor = Math.max(mejor, dmg >= t.health ? valorUnidad(t) + dmg / 8 : dmg / 8);
+      }
+      if (m.canAttackPlayer(ru)) mejor = Math.max(mejor, m.effectiveAttack(ru) / 8 * e.vida);
+      riesgo += mejor;
+    }
+    p -= e.amenaza * riesgo * 0.8;
+  }
+  return p;
+}
+
+function probar(s: Estado, lado: number, j: Jugada): Motor | null {
+  const m = motorDe(structuredClone(s));
+  const err = m.applyAction(lado, j);
+  if (err) return null;
+  m.checkWinner();
+  return m;
+}
+
+// Juega el turno completo del bot sobre el motor REAL. Devuelve las jugadas hechas.
+export function jugarTurnoBot(real: Motor, lado: number, dificultad: number, estilo: string): Jugada[] {
+  const d = DIFICULTADES[dificultad] ?? DIFICULTADES[3];
+  const e = ESTILOS[estilo] ?? ESTILOS.equilibrado;
+  const hechas: Jugada[] = [];
+  const inicio = Date.now();
+  let sims = 0;
+  for (let paso = 0; paso < 40; paso++) {
+    if (real.s.winner >= 0 || real.s.current_side !== lado) break;
+    if (Date.now() - inicio > 2500) break;
+    if (paso > 0 && Math.random() < d.corte) break;
+    const base = copiaPrivada(real.s, lado);
+    const mb = motorDe(base);
+    const lista = jugadas(mb, lado, d);
+    if (lista.length === 0) break;
+    const actual = evaluar(mb, lado, d, e);
+    let elegida: Jugada | null = null;
+    if (Math.random() < d.errores) {
+      // Error estratégico: una jugada legal cualquiera (prioriza colocar cartas).
+      const colocar = lista.filter((j) => j.type === "place");
+      const pool = colocar.length && Math.random() < 0.6 ? colocar : lista.filter((j) => j.type !== "sell" && j.type !== "draw");
+      if (pool.length) elegida = pool[Math.floor(Math.random() * pool.length)];
+    } else {
+      // Si hay muchas jugadas, se prueba una muestra (siempre incluye ataques).
+      let candidatas = lista;
+      const cupo = Math.max(20, Math.floor((d.maxSim - sims) / Math.max(1, 12 - paso)));
+      if (candidatas.length > cupo) {
+        const ataques = lista.filter((j) => j.type === "attack");
+        const resto = lista.filter((j) => j.type !== "attack").sort(() => Math.random() - 0.5);
+        candidatas = ataques.concat(resto).slice(0, cupo);
+      }
+      const puntuadas: { j: Jugada; v: number; m: Motor }[] = [];
+      for (const j of candidatas) {
+        const m = probar(base, lado, j);
+        sims++;
+        if (!m) continue;
+        puntuadas.push({ j, v: evaluar(m, lado, d, e) + (Math.random() * 2 - 1) * d.ruido, m });
+      }
+      puntuadas.sort((a, b) => b.v - a.v);
+      if (d.plan && puntuadas.length > 1) {
+        // Experto: para las mejores opciones planifica el resto del turno (jugadas
+        // codiciosas sucesivas) y elige la que deja la mejor posición al final.
+        for (const op of puntuadas.slice(0, d.beam)) {
+          if (Date.now() - inicio > 2200) break;
+          let m = op.m;
+          let valor = op.v;
+          for (let k = 0; k < 6; k++) {
+            const sig = jugadas(m, lado, d).slice(0, 50);
+            let mejor: { m: Motor; v: number } | null = null;
+            for (const j2 of sig) {
+              const m2 = probar(m.s, lado, j2);
+              sims++;
+              if (!m2) continue;
+              const v2 = evaluar(m2, lado, d, e);
+              if (!mejor || v2 > mejor.v) mejor = { m: m2, v: v2 };
+            }
+            if (!mejor || mejor.v <= valor + 0.5) break;
+            m = mejor.m;
+            valor = mejor.v;
+          }
+          op.v = valor;
+        }
+        puntuadas.sort((a, b) => b.v - a.v);
+      } else if (d.profundidad === 2 && puntuadas.length > 1) {
+        // Difícil y Experto: miran la mejor jugada siguiente de las mejores opciones (combos).
+        for (const op of puntuadas.slice(0, d.beam)) {
+          if (Date.now() - inicio > 2200) break;
+          const sig = jugadas(op.m, lado, d).slice(0, d.beam >= 5 ? 60 : 40);
+          let mejor = op.v;
+          for (const j2 of sig) {
+            const m2 = probar(op.m.s, lado, j2);
+            sims++;
+            if (!m2) continue;
+            mejor = Math.max(mejor, evaluar(m2, lado, d, e));
+          }
+          op.v = op.v * 0.4 + mejor * 0.6;
+        }
+        puntuadas.sort((a, b) => b.v - a.v);
+      }
+      if (puntuadas.length && puntuadas[0].v > actual + 0.5) elegida = puntuadas[0].j;
+    }
+    if (!elegida) break;
+    const err = real.applyAction(lado, elegida);
+    if (err) break;
+    real.checkWinner();
+    hechas.push(elegida);
+    if (sims > d.maxSim * 1.5) break;
+  }
+  if (real.s.winner < 0 && real.s.current_side === lado) real.endTurn(lado);
+  return hechas;
+}
