@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Pase de Batalla · Temporada 1 | Maledicta TCG</title>
+    <link rel="icon" type="image/png" href="./moneda_luna.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="./luna.css" />
+    <style>
+      .pase-hero { display: grid; grid-template-columns: 190px 1fr; gap: 22px; align-items: center;
+        background: radial-gradient(circle at 15% 20%, rgba(170, 110, 255, 0.25), transparent 55%),
+                    linear-gradient(135deg, rgba(60, 20, 90, 0.85), rgba(25, 10, 35, 0.95));
+        border: 1px solid rgba(255, 210, 110, 0.55); box-shadow: 0 0 30px rgba(170, 110, 255, 0.25); }
+      .pase-hero img { width: 100%; border-radius: 10px; filter: drop-shadow(0 8px 22px rgba(170, 110, 255, 0.55)); animation: flotar 3.2s ease-in-out infinite; }
+      @keyframes flotar { 50% { transform: translateY(-6px); } }
+      .pase-titulo { font-family: 'Cinzel', serif; color: #ffd36e; font-size: 1.9rem; margin: 0; letter-spacing: 0.05em; }
+      .pase-sub { font-family: 'Cinzel', serif; color: #c9a6ff; letter-spacing: 0.2em; margin: 2px 0 12px; }
+      .pase-lista { margin: 0 0 14px; padding-left: 18px; color: var(--soft); line-height: 1.55; }
+      .pase-lista b { color: #ffd36e; }
+      .pase-precio { font-family: 'Cinzel', serif; font-size: 2.2rem; color: #ffe3a1; margin: 4px 0 10px; }
+      .pase-boton { background: linear-gradient(135deg, #ffd36e, #d79a2b); color: #2a1300; border: 0; border-radius: 10px;
+        font-weight: 700; font-size: 1rem; padding: 12px 22px; cursor: pointer; letter-spacing: 0.05em; box-shadow: 0 0 18px rgba(255, 200, 90, 0.45); }
+      .pase-boton[disabled] { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+      .pase-estado { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+      .pase-dato { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+      .pase-dato small { color: var(--muted); display: block; letter-spacing: 0.08em; font-size: 0.72rem; }
+      .pase-dato strong { font-size: 1.15rem; }
+      .pase-barra { height: 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); overflow: hidden; margin-top: 10px; }
+      .pase-barra span { display: block; height: 100%; background: linear-gradient(90deg, #8f5cff, #ffd36e); }
+      .pase-premium-ok { color: #ffd36e; font-family: 'Cinzel', serif; font-size: 1.2rem; }
+      @media (max-width: 640px) { .pase-hero { grid-template-columns: 1fr; } .pase-hero img { max-width: 190px; margin: 0 auto; } }
+    </style>
+  </head>
+  <body>
+    <div class="luna-page">
+      <div class="luna-top">
+        <a class="luna-volver" href="./">← Mi cuenta</a>
+        <a class="luna-volver" href="/tcg-pase-dc7ymhlp6r/">Ir al juego (versión de prueba) →</a>
+      </div>
+
+      <div id="aviso" class="luna-aviso luna-oculto" role="status"></div>
+
+      <section class="luna-panel pase-hero">
+        <img src="./pase/sobre_pase_t1.webp" alt="Sobre Pase Temporada 1" />
+        <div>
+          <p class="luna-eyebrow">MALEDICTA TCG</p>
+          <h1 class="pase-titulo">Pase de Batalla Premium</h1>
+          <p class="pase-sub">TEMPORADA 1</p>
+          <ul class="pase-lista">
+            <li>60 niveles con una línea <b>Gratis</b> y una <b>Premium</b> que avanzan juntas.</li>
+            <li>La línea Premium suma más oro, Monedas Luna, <b>Sobres Pase Temporada 1</b> y cartas Épicas y Legendarias.</li>
+            <li>Recompensa final del nivel 60: <b>10 Monedas Luna</b>.</li>
+            <li>Si lo activás tarde, igual reclamás todas las recompensas Premium de los niveles que ya alcanzaste.</li>
+          </ul>
+          <div class="pase-precio" id="precio">US$ 12,00</div>
+          <div id="zona-compra" class="luna-oculto">
+            <label class="luna-terminos">
+              <input type="checkbox" id="acepto-terminos" />
+              <span>Leí y acepto los <a href="./terminos.html" target="_blank" rel="noopener">Términos y condiciones</a>, incluida la política de <strong>no reembolso</strong>.</span>
+            </label>
+            <p><button class="pase-boton" type="button" id="btn-comprar">ACTIVAR PREMIUM CON PAYPAL</button></p>
+            <p class="sub" style="color: var(--muted)">El Premium se activa recién cuando PayPal confirma el pago al servidor.</p>
+          </div>
+          <div id="ya-premium" class="pase-premium-ok luna-oculto">Tu Pase Premium de la Temporada 1 está activo.</div>
+          <button class="luna-discord-btn luna-oculto" type="button" id="btn-entrar"><span aria-hidden="true">🎮</span> Entrar con Discord</button>
+        </div>
+      </section>
+
+      <section class="luna-panel luna-oculto" id="panel-estado">
+        <p class="luna-eyebrow">MI PASE</p>
+        <h2 id="nombre-temporada">Temporada 1</h2>
+        <div class="pase-estado">
+          <div class="pase-dato"><small>NIVEL</small><strong id="dato-nivel">—</strong></div>
+          <div class="pase-dato"><small>EXPERIENCIA</small><strong id="dato-xp">—</strong></div>
+          <div class="pase-dato"><small>PASE</small><strong id="dato-tipo">—</strong></div>
+          <div class="pase-dato"><small>RECOMPENSAS RECLAMADAS</small><strong id="dato-reclamadas">—</strong></div>
+          <div class="pase-dato"><small>TIEMPO RESTANTE</small><strong id="dato-tiempo">—</strong></div>
+        </div>
+        <div class="pase-barra"><span id="barra" style="width: 0%"></span></div>
+        <p class="sub" style="color: var(--muted); margin-top: 10px">Las recompensas se reclaman dentro del juego: menú principal → PASE DE BATALLA.</p>
+      </section>
+    </div>
+    <script type="module" src="./pase-ul0vzi6zum.js"></script>
+  </body>
+</html>
