@@ -61,7 +61,7 @@ begin
 	select array_agg(id) into v_ids from (
 		select id from public.cartas_online
 		where dueno = v_uid and carta_id = c.carta_id and id <> c.id and not shiny and rareza_evo is null
-			and mazo is null and not coalesce(bloqueo_intercambio, false)
+			and mazo is null and bloqueo_intercambio is null
 		order by obtenida desc, id limit v_n for update) x;
 	v_cuantas := coalesce(array_length(v_ids, 1), 0);
 	if v_cuantas < v_n then
