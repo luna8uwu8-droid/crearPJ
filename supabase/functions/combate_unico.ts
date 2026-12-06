@@ -929,11 +929,28 @@ export class Motor {
       this.emit("mana", { side: killerSide, amount: cfg.mana_per_kill });
     }
   }
+  /** Sin cartas en el mazo y sin cartas suyas en el campo (personajes, trampas
+   *  escondidas o personajes desterrados que van a volver). */
+  sinCartas(side: number) {
+    return this.player(side).deck.length === 0 && this.getUnits(side).length === 0
+      && this.countTraps(side) === 0 && !this.s.banished.some((b) => b.side === side);
+  }
   checkWinner() {
     if (this.s.winner >= 0) return;
     for (const p of this.s.players) {
       if (p.life <= 0) {
         this.s.winner = opponentOf(p.side);
+        this.log(`¡${this.name(this.s.winner)} gana el combate!`);
+        return;
+      }
+    }
+    // Regla: sin mazo y sin cartas en el campo, pierde. Si les pasa a los dos a la
+    // vez, pierde el jugador del turno actual.
+    const orden = [this.s.current_side, opponentOf(this.s.current_side)];
+    for (const side of orden) {
+      if (this.sinCartas(side)) {
+        this.s.winner = opponentOf(side);
+        this.log(`${this.name(side)} se quedó sin cartas en el mazo y en el campo.`);
         this.log(`¡${this.name(this.s.winner)} gana el combate!`);
         return;
       }
@@ -1619,6 +1636,13 @@ Deno.serve(async (req) => {
         if (accion) {
           error_accion = motor.applyAction(lado, transformarAccion(accion, lado));
           if (!error_accion) cambio = true;
+          recolectar();
+        }
+        // Revisa el final de la partida después de cualquier cambio (incluida la
+        // regla de quedarse sin mazo y sin cartas en el campo).
+        if (motor.s.winner < 0) {
+          motor.checkWinner();
+          if (motor.s.winner >= 0) cambio = true;
           recolectar();
         }
       } else if (accion) {

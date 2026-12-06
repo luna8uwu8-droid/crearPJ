@@ -105,6 +105,13 @@ Deno.serve(async (req) => {
           if (!error_accion) cambio = true;
           recolectar();
         }
+        // Revisa el final de la partida después de cualquier cambio (incluida la
+        // regla de quedarse sin mazo y sin cartas en el campo).
+        if (motor.s.winner < 0) {
+          motor.checkWinner();
+          if (motor.s.winner >= 0) cambio = true;
+          recolectar();
+        }
       } else if (accion) {
         error_accion = "La partida ya terminó.";
       }
