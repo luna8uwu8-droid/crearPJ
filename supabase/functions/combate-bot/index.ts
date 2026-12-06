@@ -1808,9 +1808,7 @@ export function jugarTurnoBot(real: Motor, lado: number, dificultad: number, est
 // Igual que "combate" (PvP) pero el rival es un bot que juega en el servidor.
 // Pedido (POST, con la sesión del jugador):
 //   { partida: uuid, desde?: versión que ya tiene el juego, accion?: {...},
-//     protocolo?, validas?: true }
-// Con { validas: true } devuelve la lista de cartas que conoce el motor (para
-// armar el mazo del bot en la base de datos solo con cartas reales del juego).
+//     protocolo? }
 // Respuesta: { ok, error?, vista, partida }.
 //
 // El resultado, el oro (+10 / -5) y las misiones del Pase los aplica la base
@@ -1888,9 +1886,6 @@ Deno.serve(async (req) => {
       cuerpo = await req.json();
     } catch {
       return pveResponder({ ok: false, error: "Pedido inválido." }, 400);
-    }
-    if (cuerpo.validas === true) {
-      return pveResponder({ ok: true, validas: Object.keys(DATOS.cartas) });
     }
     if (cuerpo.protocolo !== undefined && Number(cuerpo.protocolo) !== PVE_PROTOCOLO)
       return pveResponder({ ok: false, error: "Versión incompatible: actualizá el juego." }, 409);
