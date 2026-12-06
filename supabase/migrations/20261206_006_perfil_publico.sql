@@ -158,3 +158,13 @@ create policy avatares_leer_propio on storage.objects for select to authenticate
 drop policy if exists avatares_borrar on storage.objects;
 create policy avatares_borrar on storage.objects for delete to authenticated
 	using (bucket_id = 'avatares' and name = auth.uid()::text || '.png');
+
+-- Nombre y foto públicos de cualquier jugador (para mostrar al rival aunque se
+-- haya desconectado del lobby). Solo datos públicos: nada de Discord ni correo.
+create or replace function public.perfil_publico(p_usuario uuid) returns jsonb
+language sql stable security definer set search_path = public as $$
+	select case when auth.uid() is null then null else
+		jsonb_build_object('nombre', public.mp_nombre(p_usuario), 'avatar', public.mp_avatar(p_usuario)) end
+$$;
+revoke execute on function public.perfil_publico(uuid) from public, anon;
+grant execute on function public.perfil_publico(uuid) to authenticated;
