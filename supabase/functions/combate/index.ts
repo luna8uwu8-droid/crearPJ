@@ -50,6 +50,7 @@ export type Estado = {
   players: Player[]; current_side: number; turn_number: number; winner: number;
   terrains: string[][]; units: (Unit | null)[][]; features: Feature[][][]; traps: (Trap | null)[][];
   terrain_revert: ({ terrain: string; until: number } | null)[][];
+  terrain_owner?: (number | null)[][];
   banished: { unit: Unit; side: number; row: number; col: number; return_turns: number }[];
   next_unit_id: number; rng: number; names: string[]; turn_started: number; log: string[];
   historial: { v: number; events: Ev[]; logs: string[] }[];
@@ -133,6 +134,8 @@ export class Motor {
   events: Ev[] = [];
   logs: string[] = [];
 
+  /** Lado cuya magia/trampa se está resolviendo (-1: ninguno). */
+  _dueno = -1;
   constructor(state: Estado) {
     this.s = state;
   }
@@ -243,6 +246,8 @@ export class Motor {
   replaceTerrain(row: number, col: number, terrainId: string, rounds = 0) {
     const previous = this.s.terrains[row][col];
     this.s.terrains[row][col] = terrainId;
+    if (!this.s.terrain_owner) this.s.terrain_owner = Array.from({ length: ROWS }, () => Array.from({ length: COLS }, () => null));
+    this.s.terrain_owner[row][col] = this._dueno >= 0 ? this._dueno : null;
     if (rounds > 0) {
       const revert = this.s.terrain_revert[row][col];
       const original = revert ? revert.terrain : previous;
@@ -293,6 +298,7 @@ export class Motor {
       if (revert && this.s.turn_number > revert.until) {
         this.s.terrain_revert[r][c] = null;
         this.s.terrains[r][c] = revert.terrain;
+        if (this.s.terrain_owner) this.s.terrain_owner[r][c] = null;
         this.log(`El suelo de (${c + 1}, ${r + 1}) vuelve a ser ${terrainName(revert.terrain)}.`);
         this.emit("terrain", { row: r, col: c, terrain: revert.terrain });
         this.checkTrapCompatibility(r, c);
@@ -812,7 +818,7 @@ export class Motor {
     for (const u of this.getUnits(side)) {
       this.onTurnEnd(u);
       if (this.getUnit(u.row, u.col) !== u) continue;
-      const burn = terrainBurn(this.terrain(u.row, u.col));
+      const burn = this.s.terrain_owner?.[u.row]?.[u.col] === u.side ? 0 : terrainBurn(this.terrain(u.row, u.col));
       if (burn > 0) {
         const loss = Math.max(1, gdRound((u.max_health * burn) / 100));
         this.statusDamage(u, loss, terrainName(this.terrain(u.row, u.col)));
@@ -1036,7 +1042,7 @@ export class Motor {
   featureAttackPercent(u: Unit) {
     let percent = 0;
     for (const f of this.features(u.row, u.col)) {
-      if (f.kind === "tormenta") percent -= f.value;
+      if (f.kind === "tormenta" && f.side !== u.side) percent -= f.value;
       else if (f.kind === "cenizas" && f.side !== u.side) percent -= f.value;
     }
     return percent;
@@ -1075,10 +1081,10 @@ export class Motor {
           if (enemy) this.root(u, f.value, FEATURE_NAMES[f.kind]);
           break;
         case "espinas":
-          this.effectDamage(u, f.value, "Espinas", f.side);
+          if (enemy) this.effectDamage(u, f.value, "Espinas", f.side);
           break;
         case "resbaladizo":
-          if (chain < MAX_CHAIN && (u.last_move_dir[0] !== 0 || u.last_move_dir[1] !== 0)) {
+          if (enemy && chain < MAX_CHAIN && (u.last_move_dir[0] !== 0 || u.last_move_dir[1] !== 0)) {
             const nc = col + u.last_move_dir[0], nr = row + u.last_move_dir[1];
             if (this.isFree(nr, nc)) {
               this.log(`${this.card(u).n} se desliza sobre el hielo.`);
@@ -1157,6 +1163,7 @@ export class Motor {
       const enemy = f.side !== u.side;
       switch (f.kind) {
         case "lento":
+          if (!enemy) break;
           u.rooted_until = Math.max(u.rooted_until, this.s.turn_number);
           this.log(`${this.card(u).n} está hundida en el barro: no puede moverse este turno.`);
           break;
@@ -1174,7 +1181,7 @@ export class Motor {
   }
   onTurnEnd(u: Unit) {
     const fire = this.findFeature(u.row, u.col, "fuego");
-    if (fire && this.alive(u)) this.effectDamage(u, fire.value, "Fuego", fire.side);
+    if (fire && fire.side !== u.side && this.alive(u)) this.effectDamage(u, fire.value, "Fuego", fire.side);
   }
   setTerrain(row: number, col: number, terrainId: string, rounds = 0) {
     if (!inBounds(row, col) || this.terrain(row, col) === terrainId) return;
@@ -1203,13 +1210,19 @@ export class Motor {
     return "";
   }
   resolveMagic(side: number, id: string, row: number, col: number, choice = "") {
+    const prev = this._dueno;
+    this._dueno = side;
+    try { this.resolveMagicInner(side, id, row, col, choice); } finally { this._dueno = prev; }
+  }
+  resolveMagicInner(side: number, id: string, row: number, col: number, choice = "") {
     const logic = gLogic(id);
     const cells = this.areaCells(gArea(id), row, col);
     const rounds = gDuration(id);
     const dmg = gValue(id, "dano");
     const turns = gValue(id, "turnos", 1);
     const terrains = gTerrains(id);
-    const target = this.getUnit(row, col);
+    const enCasilla = this.getUnit(row, col);
+    const target = enCasilla && enCasilla.side !== side ? enCasilla : null;
     const name = cardOf(id).n;
     const tid = (r: number, c: number) => this.terrain(r, c);
     for (const [c, r] of cells) {
@@ -1348,7 +1361,7 @@ export class Motor {
     }
   }
   spellDamage(caster: number, u: Unit, amount: number, source: string) {
-    if (!this.alive(u) || amount <= 0) return;
+    if (!this.alive(u) || amount <= 0 || u.side === caster) return;
     const ash = this.findFeature(u.row, u.col, "cenizas");
     if (ash && ash.side !== caster) amount = Math.ceil(amount / 2);
     this.effectDamage(u, amount, source, caster);
@@ -1387,6 +1400,11 @@ export class Motor {
     return "";
   }
   triggerTrap(row: number, col: number, u: Unit, chain = 0) {
+    const prev = this._dueno;
+    this._dueno = this.getTrap(row, col)?.side ?? -1;
+    try { this.triggerTrapInner(row, col, u, chain); } finally { this._dueno = prev; }
+  }
+  triggerTrapInner(row: number, col: number, u: Unit, chain = 0) {
     const trap = this.getTrap(row, col);
     if (!trap || !this.alive(u)) return;
     const id = trap.card;
