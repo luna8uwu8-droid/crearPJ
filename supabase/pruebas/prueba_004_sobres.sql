@@ -24,7 +24,7 @@ begin
 		end loop;
 	end loop;
 	select count(*) into n from public.cartas_online where dueno = a;
-	log := log || format('cartas=%s total=%s por_rareza=%s grimorio=%s (%.1f%%) shiny=%s quedan=%s',
-		n, tot, cnt, grim, 100.0 * grim / tot, shiny, j->>'quedan');
+	log := log || format('cartas=%s total=%s por_rareza=%s grimorio=%s (%s%%) shiny=%s quedan=%s',
+		n, tot, cnt, grim, round(100.0 * grim / tot, 1), shiny, j->>'quedan');
 	raise exception 'RESULTADOS: %', log;
 end $$;
