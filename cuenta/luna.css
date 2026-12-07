@@ -83,6 +83,17 @@
   line-height: 1;
 }
 .luna-saldo .etiqueta { color: var(--muted); font-size: 0.85rem; }
+.luna-balance { margin-top: 14px; }
+.luna-balance table { width: 100%; max-width: 520px; border-collapse: collapse; font-size: 0.9rem; }
+.luna-balance td { padding: 4px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.luna-balance td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.luna-balance tr.total td { border-top: 1px solid rgba(255, 255, 255, 0.3); font-weight: 700; }
+.luna-balance .mas { color: var(--success); }
+.luna-balance .menos { color: var(--danger); }
+.luna-balance .estado { margin-top: 10px; padding: 8px 12px; border-radius: 8px; border: 1px solid; }
+.luna-balance .estado.ok { border-color: rgba(215, 239, 220, 0.5); color: var(--success); }
+.luna-balance .estado.error { border-color: rgba(255, 157, 157, 0.5); color: var(--danger); }
+.luna-balance .estado ul { margin: 6px 0 0; padding-left: 18px; }
 
 .luna-paquetes {
   display: grid;

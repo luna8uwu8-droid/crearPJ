@@ -23,11 +23,59 @@ const ESTADOS = {
   reembolso_parcial: 'Reembolso parcial'
 };
 
+// Balance de Lunas: lo calcula el servidor (admin_lunas_resumen) sobre TODOS los
+// saldos y movimientos, y comprueba que cuadren entre sí.
+const ORDEN_BALANCE = ['compra_paypal', 'premio_pase', 'ajuste_admin', 'gasto', 'reembolso_paypal', 'intercambio'];
+const firmado = (n) => `${n > 0 ? '+' : ''}${numero(n)}`;
+
 async function cargarResumen() {
-  const { data } = await db.from('saldos_luna').select('saldo');
-  const lista = data ?? [];
-  $('total-circulacion').textContent = numero(lista.reduce((t, s) => t + Number(s.saldo), 0));
-  $('total-jugadores').textContent = numero(lista.length);
+  const { data: r, error } = await db.rpc('admin_lunas_resumen');
+  if (error || !r) {
+    // Respaldo: suma simple de saldos (sin la comprobación del servidor).
+    const { data } = await db.from('saldos_luna').select('saldo');
+    const lista = data ?? [];
+    $('total-circulacion').textContent = numero(lista.reduce((t, s) => t + Number(s.saldo), 0));
+    $('total-jugadores').textContent = numero(lista.length);
+    $('balance-lunas').innerHTML = `<small>No se pudo calcular el balance: ${escapar(error?.message ?? 'sin respuesta')}</small>`;
+    return;
+  }
+  const circ = Number(r.circulacion);
+  $('total-circulacion').textContent = numero(circ);
+  $('total-jugadores').textContent = `${numero(r.con_saldo)} con saldo de ${numero(r.cuentas)}`;
+  const tipos = r.por_tipo ?? {};
+  const claves = [...ORDEN_BALANCE.filter((t) => tipos[t]), ...Object.keys(tipos).filter((t) => !ORDEN_BALANCE.includes(t))];
+  const filas = claves.map((t) => {
+    const x = tipos[t];
+    const neto = Number(x.neto);
+    const detalle = Number(x.entradas) && Number(x.salidas)
+      ? `<small style="color: var(--soft)"> (${firmado(Number(x.entradas))} / ${firmado(Number(x.salidas))})</small>` : '';
+    return `<tr><td>${escapar(TIPOS[t] ?? t)}${detalle}</td>
+      <td class="num ${neto > 0 ? 'mas' : neto < 0 ? 'menos' : ''}">${firmado(neto)}</td></tr>`;
+  }).join('');
+  const suma = Number(r.suma_movimientos);
+  const problemas = [];
+  if (suma !== circ) problemas.push(`La suma de todos los movimientos (${numero(suma)}) no es igual a las Lunas en circulación (${numero(circ)}).`);
+  const descuadres = r.descuadres ?? [];
+  if (descuadres.length) {
+    problemas.push(`${numero(descuadres.length)} cuenta(s) tienen un saldo distinto a la suma de su historial: `
+      + descuadres.slice(0, 10).map((d) => `${escapar(d.jugador)} (saldo ${numero(d.saldo)}, historial ${numero(d.suma_movimientos)})`).join(', ')
+      + (descuadres.length > 10 ? '…' : ''));
+  }
+  const neto_trade = Number(tipos.intercambio?.neto ?? 0);
+  if (neto_trade !== 0) problemas.push(`Los intercambios deberían sumar 0 y suman ${firmado(neto_trade)}.`);
+  const compradas = Number(tipos.compra_paypal?.entradas ?? 0);
+  const ordenes = Number(r.paypal_ordenes_lunas ?? 0);
+  if (compradas !== ordenes) problemas.push(`Las Lunas acreditadas por PayPal (${numero(compradas)}) no coinciden con las órdenes pagadas (${numero(ordenes)}).`);
+  if (Number(r.saldos_negativos)) problemas.push(`${numero(r.saldos_negativos)} cuenta(s) con saldo negativo.`);
+  const estado = problemas.length
+    ? `<div class="estado error"><b>El balance NO cuadra:</b><ul>${problemas.map((p) => `<li>${p}</li>`).join('')}</ul></div>`
+    : `<div class="estado ok">✓ El balance cuadra: cada saldo coincide con su historial, los intercambios suman 0 y las compras de PayPal coinciden con las órdenes pagadas (${numero(r.paypal_ordenes)}).</div>`;
+  $('balance-lunas').innerHTML = `
+    <table>
+      ${filas || '<tr><td colspan="2"><small>Todavía no hay movimientos.</small></td></tr>'}
+      <tr class="total"><td>= Total según el historial</td><td class="num">${numero(suma)}</td></tr>
+      <tr><td>Lunas en circulación (suma de saldos)</td><td class="num">${numero(circ)}</td></tr>
+    </table>${estado}`;
 }
 
 async function cargarNombres(ids) {

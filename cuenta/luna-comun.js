@@ -26,7 +26,8 @@ export const TIPOS = {
   reembolso_paypal: 'Reembolso de PayPal',
   ajuste_admin: 'Ajuste de administración',
   gasto: 'Gasto en el juego',
-  premio_pase: 'Premio del Pase de Batalla'
+  premio_pase: 'Premio del Pase de Batalla',
+  intercambio: 'Intercambio entre jugadores'
 };
 
 export async function sesion() {
