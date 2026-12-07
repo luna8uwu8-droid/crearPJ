@@ -82,15 +82,27 @@ begin
 		d := replace(d, '			select id into v_carta from public.catalogo_cartas where activa and rareza = 3 order by random() limit 1;',
 '			select id into v_carta from public.catalogo_cartas c where c.activa and c.rareza = 3
 				and ((select cartas from public.catalogo_sobres where id = p_sobre) is null
-					or c.id = any((select cartas from public.catalogo_sobres where id = p_sobre))) order by random() limit 1;');
+					or c.id in (select unnest(cartas) from public.catalogo_sobres where id = p_sobre)) order by random() limit 1;');
 		d := replace(d, '		where usuario = p_uid and sobre = p_sobre;
 	delete from public.cajas_garantia where usuario = p_uid and sobre = p_sobre and sobres_restantes <= 0;',
 '		where usuario = p_uid and sobre = ''caja'';
 	delete from public.cajas_garantia where usuario = p_uid and sobre = ''caja'' and sobres_restantes <= 0;');
-		if position('sobre = ''caja'' for update' in d) = 0 or position('c.id = any' in d) = 0
+		if position('sobre = ''caja'' for update' in d) = 0 or position('c.id in (select unnest' in d) = 0
 				or position('sobre = ''caja'' and sobres_restantes' in d) = 0 then
 			raise exception 'No se pudo actualizar la garantía';
 		end if;
+		execute d;
+	end if;
+end $$;
+
+-- Corrección: la lista del sobre se compara con IN (unnest(...)).
+do $$
+declare d text;
+begin
+	d := pg_get_functiondef('public.mp_aplicar_garantia(uuid,text,jsonb)'::regprocedure);
+	if position('c.id = any((select cartas' in d) > 0 then
+		d := replace(d, 'or c.id = any((select cartas from public.catalogo_sobres where id = p_sobre)))',
+			'or c.id in (select unnest(cartas) from public.catalogo_sobres where id = p_sobre))');
 		execute d;
 	end if;
 end $$;
