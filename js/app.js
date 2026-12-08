@@ -45,6 +45,7 @@ import {
   updateGrimoireProgress
 } from './grimorio.js';
 import { initializeMascot, setMascotSection } from './mascota.js';
+import { renderRankingSection, syncRanking } from './tcg-ranking.js';
 import { initializeOni, setOniVisibility } from './oni.js';
 import { initializeSeth, setSethVisibility } from './seth.js';
 
@@ -1286,6 +1287,7 @@ const renderTcg = () => `
   <div class="game-card-list">
     ${renderGameCard(MALEDICTA_TCG)}
   </div>
+  ${renderRankingSection()}
 `;
 
 const renderOtherGames = () => `
@@ -1494,6 +1496,7 @@ const render = () => {
         : 'bienvenida';
   setMascotSection(mascotSection);
   syncNewsVisitTracking();
+  syncRanking(state.phase === 'hub' && state.hubSection === 'tcg');
 };
 
 const handleImageFile = async (file) => {

@@ -1,0 +1,268 @@
+// Maledicta TCG · Salón de las Medallas: clasificación en vivo (online + VS la Maledict-IA).
+// Datos: función pública ranking_publico() del Supabase del juego. Solo entrega nombre de perfil,
+// avatar, medalla y victorias/derrotas; el id es un hash, nunca el id real de la cuenta.
+
+const API = 'https://yfbsvhkykqcntlfzpbvn.supabase.co/rest/v1/rpc/ranking_publico';
+const KEY = 'sb_publishable_NRYGsg6B56Wlq0W0G9ja3Q_oF4mvNz6'; // clave "publishable": pública por diseño
+
+// Medallas del juego (scripts/ui/medalla_pve.gd): 0 Bronce · 1 Plata · 2 Oro · 3 Platino · 4 Diamante · 5 Maestro
+const TIERS = [
+  { lvl: 5, name: 'Maestro', c: '#d175ff', g: ['#f1d9ff', '#b35cf0', '#3d1557'] },
+  { lvl: 4, name: 'Diamante', c: '#7ab8ff', g: ['#e3f1ff', '#5c9ef0', '#173761'] },
+  { lvl: 3, name: 'Platino', c: '#6be0d1', g: ['#e0fffa', '#4fc7b8', '#134a44'] },
+  { lvl: 2, name: 'Oro', c: '#ffcc4d', g: ['#fff3cc', '#f2b632', '#6a4610'] },
+  { lvl: 1, name: 'Plata', c: '#ccd1e0', g: ['#ffffff', '#b5bacb', '#4a4e5c'] },
+  { lvl: 0, name: 'Bronce', c: '#d18042', g: ['#ffd9b8', '#c06a2e', '#4f2610'] }
+];
+const MIN_GAMES = 10;
+const POLL_MS = 15000;
+// Puntos en décimas (evita errores de redondeo): victoria online +1,5 · victoria VS IA +0,5 · derrota −0,3
+const PTS_ONLINE = 15, PTS_IA = 5, PTS_LOSS = 3;
+
+const tierOf = (l) => TIERS.find((t) => t.lvl === Math.max(0, Math.min(5, l | 0)));
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (v) => Math.max(0, +v || 0);
+
+function stats(p) {
+  const wins = p.online.wins + p.ia.wins;
+  const games = p.online.wins + p.online.losses + p.ia.wins + p.ia.losses;
+  return {
+    ...p, wins, games, losses: games - wins,
+    pts: (p.online.wins * PTS_ONLINE + p.ia.wins * PTS_IA - (games - wins) * PTS_LOSS) / 10,
+    on: p.online.wins + p.online.losses,
+    vs: p.ia.wins + p.ia.losses,
+    tier: tierOf(p.medalla),
+    cal: games < MIN_GAMES
+  };
+}
+
+const medal = (t, uid) => `<svg viewBox="0 0 64 76" aria-hidden="true"><defs><linearGradient id="rk${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.g[0]}"/><stop offset=".45" stop-color="${t.g[1]}"/><stop offset="1" stop-color="${t.g[2]}"/></linearGradient></defs>
+<path d="M16 2h12l6 22-9 4z" fill="#6b1328"/><path d="M48 2H36l-6 22 9 4z" fill="#8c1b35"/>
+<circle cx="32" cy="46" r="26" fill="url(#rk${uid})" stroke="${t.g[2]}" stroke-width="2"/>
+<circle cx="32" cy="46" r="19" fill="none" stroke="${t.g[0]}" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="2 3"/>
+<path d="M32 31l4.4 9 9.9 1.4-7.2 7 1.7 9.8L32 53.6l-8.8 4.6 1.7-9.8-7.2-7 9.9-1.4z" fill="${t.g[0]}" stroke="${t.g[2]}" stroke-width="1.5" stroke-linejoin="round"/>
+<ellipse cx="25" cy="34" rx="9" ry="4" fill="#fff" opacity=".22" transform="rotate(-25 25 34)"/></svg>`;
+
+const hue = (id) => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 0);
+const initials = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+const sorters = {
+  rate: (a, b) => b.pts - a.pts || a.losses - b.losses || b.games - a.games,
+  games: (a, b) => b.games - a.games || b.pts - a.pts,
+  name: (a, b) => a.name.localeCompare(b.name, 'es')
+};
+const fmtPts = (v) => v.toLocaleString('es-AR', { minimumFractionDigits: Number.isInteger(v) ? 0 : 1, maximumFractionDigits: 1 });
+const plural = (n, s, pl) => `${n.toLocaleString('es-AR')} ${n === 1 ? s : pl}`;
+
+// ------------------------------------------------ estado (sobrevive a los re-render del sitio)
+let players = [];
+let loaded = false;
+let failed = false;
+let prev = new Map();
+let filter = null;
+let query = '';
+let sortBy = 'rate';
+let paused = false;
+let lastUpdate = 0;
+let active = false;
+let pollTimer = null;
+let tickTimer = null;
+let inflight = false;
+try { const s = localStorage.getItem('tcg-ranking-orden'); if (s && sorters[s]) sortBy = s; } catch { /* sin almacenamiento */ }
+
+const $ = (id) => document.getElementById(id);
+
+export const renderRankingSection = () => `
+  <section class="rank" id="clasificacion" aria-labelledby="rk-title">
+    <div class="rank-head">
+      <div>
+        <p class="eyebrow">Clasificación · online y VS la Maledict-IA</p>
+        <h3 id="rk-title">Salón de las Medallas</h3>
+        <p>Los jugadores se agrupan por la medalla que les da el juego. Dentro de cada medalla se ordenan por <b>puntos</b>: cada victoria <b>online suma 1,5</b>, cada victoria <b>VS la Maledict-IA suma 0,5</b> y cada <b>derrota resta 0,3</b>.</p>
+      </div>
+      <span class="live" id="rk-live"><i></i><span id="rk-live-txt">Conectando…</span><button type="button" id="rk-pause">${paused ? 'Reanudar' : 'Pausar'}</button></span>
+    </div>
+    <p class="sample" id="rk-src">Datos reales del juego, en vivo.</p>
+    <div class="champs" id="rk-champs" role="group" aria-label="Filtrar por medalla"></div>
+    <div class="tools">
+      <input id="rk-q" type="search" placeholder="Buscar jugador…" aria-label="Buscar jugador" autocomplete="off" value="${esc(query)}">
+      <label>Ordenar por
+        <select id="rk-sort">
+          <option value="rate"${sortBy === 'rate' ? ' selected' : ''}>Clasificación (puntos)</option>
+          <option value="games"${sortBy === 'games' ? ' selected' : ''}>Partidas jugadas</option>
+          <option value="name"${sortBy === 'name' ? ' selected' : ''}>Nombre</option>
+        </select>
+      </label>
+    </div>
+    <div id="rk-tiers"><p class="empty">Cargando la clasificación…</p></div>
+    <details>
+      <summary>¿Cómo se arma la clasificación?</summary>
+      <div>
+        <p><b>Medalla</b>: la que tiene cada jugador en el juego (Bronce, Plata, Oro, Platino, Diamante y Maestro). El servidor del juego la evalúa cada 3 días.</p>
+        <p><b>Puntos</b>: cada victoria online suma 1,5 puntos, cada victoria VS la Maledict-IA suma 0,5 y cada derrota (de cualquiera de los dos modos) resta 0,3.</p>
+        <p><b>Orden</b>: dentro de cada medalla, de más a menos puntos. Si dos jugadores empatan, va antes quien perdió menos; si también empatan, quien jugó más. Rendirse o abandonar cuenta como derrota.</p>
+        <p><b>En calibración</b>: con menos de 10 partidas el jugador aparece al final de su medalla hasta completarlas.</p>
+      </div>
+    </details>
+  </section>
+`;
+
+const normalize = (list) => (Array.isArray(list) ? list : []).map((p) => ({
+  id: String(p.id),
+  name: String(p.name ?? 'Jugador'),
+  avatar: typeof p.avatar === 'string' && /^https:\/\//.test(p.avatar) ? p.avatar : null,
+  medalla: num(p.medalla),
+  online: { wins: num(p.online?.wins), losses: num(p.online?.losses) },
+  ia: { wins: num(p.ia?.wins), losses: num(p.ia?.losses) }
+}));
+
+async function poll() {
+  if (inflight) return;
+  inflight = true;
+  try {
+    const r = await fetch(API, {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'content-type': 'application/json' },
+      body: '{}',
+      cache: 'no-store'
+    });
+    if (!r.ok) throw new Error(String(r.status));
+    players = normalize(await r.json());
+    loaded = true;
+    failed = false;
+    lastUpdate = Date.now();
+  } catch {
+    failed = true;
+  } finally {
+    inflight = false;
+  }
+  if (active) draw();
+}
+
+function draw() {
+  const champsEl = $('rk-champs');
+  const tiersEl = $('rk-tiers');
+  if (!champsEl || !tiersEl) return;
+  if (!loaded) {
+    tiersEl.innerHTML = `<p class="empty">${failed ? 'No se pudo conectar con el servidor del juego. Reintentando…' : 'Cargando la clasificación…'}</p>`;
+    updLive();
+    return;
+  }
+  const all = players.map(stats);
+  const global = [...all].sort((a, b) => (a.cal - b.cal) || b.tier.lvl - a.tier.lvl || sorters.rate(a, b));
+  const gpos = new Map(global.map((p, i) => [p.id, i + 1]));
+
+  champsEl.innerHTML = TIERS.map((t, i) => {
+    const top = all.filter((p) => p.tier === t && !p.cal).sort(sorters.rate)[0];
+    const count = all.filter((p) => p.tier === t).length;
+    return `<button type="button" class="champ${filter === t.lvl ? ' on' : ''}" data-rk-tier="${t.lvl}" style="--tc:${t.c}" aria-pressed="${filter === t.lvl}">${medal(t, `c${i}`)}
+      <span class="tn">${t.name}</span><span class="who">${top ? `<small>Campeón</small>${esc(top.name)}` : 'Sin campeón aún'}</span><span class="cnt">${plural(count, 'jugador', 'jugadores')}</span></button>`;
+  }).join('');
+
+  const before = new Map([...tiersEl.querySelectorAll('tr[data-id]')].map((r) => [r.dataset.id, r.getBoundingClientRect().top]));
+  const q = query.trim().toLowerCase();
+  const empties = [];
+  tiersEl.innerHTML = TIERS.filter((t) => filter === null || filter === t.lvl).map((t, i) => {
+    const list = all
+      .filter((p) => p.tier === t && (!q || p.name.toLowerCase().includes(q)))
+      .sort((a, b) => (a.cal - b.cal) || sorters[sortBy](a, b));
+    if (!list.length && filter === null && !q) { empties.push(t.name); return ''; }
+    const rows = list.map((p, k) => `<tr data-id="${esc(p.id)}" style="--tc:${t.c}">
+        <td class="pos" data-l="Pos.">${p.cal ? '—' : `#${k + 1}`}<small>${p.cal ? '' : `global #${gpos.get(p.id)}`}</small></td>
+        <td data-l="Jugador"><div class="pl"><span class="av" style="background:hsl(${hue(p.id)} 45% 72%)">${esc(initials(p.name))}${p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span><span><span class="nm">${esc(p.name)}</span>${p.cal ? `<span class="cal">En calibración ${p.games}/${MIN_GAMES}</span>` : ''}</span></div></td>
+        <td class="num mode" data-l="Online">${p.on.toLocaleString('es-AR')}</td>
+        <td class="num mode" data-l="VS Maledict-IA">${p.vs.toLocaleString('es-AR')}</td>
+        <td class="num" data-l="Total">${p.games.toLocaleString('es-AR')}</td>
+        <td class="num wins" data-l="Puntos">${fmtPts(p.pts)}</td></tr>`).join('');
+    return `<div class="tier-block" style="--tc:${t.c}"><div class="tier-top">${medal(t, `h${i}`)}<b>${t.name}</b><span class="n">${plural(list.length, 'jugador', 'jugadores')}</span></div>
+      ${list.length
+        ? `<div class="scroll"><table class="stack"><thead><tr><th>Pos.</th><th>Jugador</th><th class="num">Online</th><th class="num">VS Maledict-IA</th><th class="num">Total</th><th class="num" title="Victoria online +1,5 · victoria VS Maledict-IA +0,5 · derrota −0,3">Puntos</th></tr></thead><tbody>${rows}</tbody></table></div>`
+        : `<p class="empty">${q ? 'Nadie con ese nombre en esta medalla.' : 'Todavía no hay jugadores en esta medalla.'}</p>`}</div>`;
+  }).join('');
+  if (empties.length) {
+    tiersEl.insertAdjacentHTML('beforeend', `<p class="empty-tiers">${esc(empties.join(', ').replace(/, ([^,]*)$/, ' y $1'))}: todavía nadie alcanzó ${empties.length === 1 ? 'esta medalla' : 'estas medallas'}.</p>`);
+  }
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const r of tiersEl.querySelectorAll('tr[data-id]')) {
+    const y0 = before.get(r.dataset.id);
+    if (y0 == null) continue;
+    const dy = y0 - r.getBoundingClientRect().top;
+    if (Math.abs(dy) > 2 && r.animate && !reduce) {
+      r.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }
+    const p = all.find((x) => x.id === r.dataset.id);
+    const old = prev.get(r.dataset.id);
+    if (old != null && p && old !== p.games) {
+      r.classList.add('flash');
+      setTimeout(() => r.classList.remove('flash'), 900);
+    }
+  }
+  prev = new Map(all.map((p) => [p.id, p.games]));
+  updLive();
+}
+
+function updLive() {
+  const t = $('rk-live-txt');
+  const live = $('rk-live');
+  if (!t || !live) return;
+  live.classList.toggle('paused', paused || !loaded);
+  if (!loaded) { t.textContent = failed ? 'Sin conexión · reintentando' : 'Conectando…'; return; }
+  const s = Math.round((Date.now() - lastUpdate) / 1000);
+  if (paused) t.textContent = 'En pausa';
+  else if (failed) t.textContent = 'Sin conexión · reintentando';
+  else t.textContent = s < 3 ? 'En vivo · recién actualizado' : `En vivo · hace ${s} s`;
+}
+
+function bind() {
+  const root = $('clasificacion');
+  if (!root || root.dataset.rkBound) return;
+  root.dataset.rkBound = '1';
+  root.addEventListener('click', (e) => {
+    const champ = e.target.closest('[data-rk-tier]');
+    if (champ) {
+      e.stopPropagation();
+      const l = +champ.dataset.rkTier;
+      filter = filter === l ? null : l;
+      draw();
+      return;
+    }
+    if (e.target.closest('#rk-pause')) {
+      e.stopPropagation();
+      paused = !paused;
+      $('rk-pause').textContent = paused ? 'Reanudar' : 'Pausar';
+      if (!paused) poll();
+      updLive();
+    }
+  });
+  $('rk-q')?.addEventListener('input', (e) => { query = e.target.value; draw(); });
+  $('rk-sort')?.addEventListener('change', (e) => {
+    sortBy = sorters[e.target.value] ? e.target.value : 'rate';
+    try { localStorage.setItem('tcg-ranking-orden', sortBy); } catch { /* sin almacenamiento */ }
+    draw();
+  });
+}
+
+const onVisibility = () => { if (active && !document.hidden && !paused) poll(); };
+
+// Llamar después de cada render del sitio: isOpen = se está mostrando la sección TCG.
+export function syncRanking(isOpen) {
+  const present = isOpen && Boolean($('clasificacion'));
+  if (!present) {
+    if (active) {
+      active = false;
+      clearInterval(pollTimer);
+      clearInterval(tickTimer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    }
+    return;
+  }
+  bind();
+  draw();
+  if (!active) {
+    active = true;
+    if (!loaded || Date.now() - lastUpdate > POLL_MS) poll();
+    pollTimer = setInterval(() => { if (!paused && !document.hidden) poll(); }, POLL_MS);
+    tickTimer = setInterval(updLive, 1000);
+    document.addEventListener('visibilitychange', onVisibility);
+  }
+}

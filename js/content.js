@@ -3758,9 +3758,10 @@ export const MALEDICTA_TCG = {
     'Equipá armas, lanzá magias del Grimorio y escondé trampas en la mesa.',
     'Abrí sobres, coleccioná cartas (algunas Shiny) y armá hasta cinco mazos de hasta 80 cartas.',
     'Lobby online: chat, combates contra otros jugadores e intercambios de cartas.',
-    'Elegí tu nombre y tu foto de perfil: los ven todos en el lobby y en los combates.'
+    'Elegí tu nombre y tu foto de perfil: los ven todos en el lobby y en los combates.',
+    'Combatí online y contra la Maledict-IA para subir de medalla y escalar en la clasificación.'
   ],
-  note: 'Recomendado en computadora, con mouse y la pantalla completa (F11). Clic derecho para mover la cámara de la mesa. La campaña se guarda en este navegador; tu colección online y tus Lunas, en tu cuenta.'
+  note: 'Recomendado en computadora, con mouse y la pantalla completa (F11). Clic derecho para mover la cámara de la mesa. La campaña se guarda en este navegador; tu colección online, tus Lunas y tu medalla, en tu cuenta.'
 };
 
 export const OTHER_GAMES_INTRO = {

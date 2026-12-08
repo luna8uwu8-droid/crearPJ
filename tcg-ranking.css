@@ -1,0 +1,54 @@
+/* Maledicta TCG · Salón de las Medallas (clasificación en vivo). Todo queda dentro de .rank */
+.rank{--rk-r-md:16px;--rk-r-sm:10px;--rk-win:#7fdc9a;--rk-loss:#ff8f9f;margin-top:34px}
+.rank .rank-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.rank .rank-head h3{margin:0;font-family:"Cormorant Garamond",serif;font-size:clamp(26px,2.6vw,34px);letter-spacing:.08em;line-height:1.15}
+.rank .rank-head p{margin:6px 0 0;color:var(--muted);max-width:62ch;font-size:15px}
+.rank .live{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border:1px solid var(--border-strong);border-radius:999px;background:rgba(169,31,62,.16);font-size:13px;color:var(--muted);white-space:nowrap}
+.rank .live i{width:9px;height:9px;border-radius:50%;background:#ff6b81;box-shadow:0 0 0 0 rgba(255,107,129,.6);animation:rk-pulse 1.8s infinite}
+.rank .live.paused i{background:var(--soft);animation:none}
+.rank .live button{border:0;background:none;color:var(--gold);cursor:pointer;padding:0 0 0 6px;border-left:1px solid var(--border);min-height:24px;font:inherit}
+@keyframes rk-pulse{70%{box-shadow:0 0 0 9px rgba(255,107,129,0)}100%{box-shadow:0 0 0 0 rgba(255,107,129,0)}}
+.rank .sample{color:var(--soft);font-size:13px;margin:0 0 14px}
+.rank .champs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.rank .champ{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px 14px;border:1px solid var(--border);border-radius:var(--rk-r-md);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(0,0,0,.18));text-align:center;cursor:pointer;transition:transform .18s,border-color .18s;color:inherit;font:inherit}
+.rank .champ:hover,.rank .champ.on{transform:translateY(-2px);border-color:var(--tc)}
+.rank .champ.on{box-shadow:0 0 0 1px var(--tc) inset,0 12px 26px rgba(5,1,5,.4)}
+.rank .champ svg{width:64px;height:76px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45))}
+.rank .champ .tn{font-family:Cinzel,serif;font-size:14px;letter-spacing:.12em;color:var(--tc);text-transform:uppercase}
+.rank .champ .who small{display:block;color:var(--soft);font-size:12px}
+.rank .champ .who{font-size:13px;color:var(--text);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .champ .cnt{font-size:12px;color:var(--muted)}
+@media(max-width:980px){.rank .champs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.rank .champs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rank .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.rank .tools input,.rank .tools select{min-height:44px;padding:0 14px;border:1px solid var(--border);border-radius:var(--rk-r-sm);background:rgba(9,7,10,.6);color:var(--text);font:inherit;font-size:16px}
+.rank .tools input{flex:1 1 220px}
+.rank .tools label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
+.rank .tier-block{margin-bottom:22px;border:1px solid var(--border);border-radius:var(--rk-r-md);overflow:hidden;background:rgba(9,7,10,.42)}
+.rank .tier-top{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 16%,transparent),transparent 70%)}
+.rank .tier-top svg{width:34px;height:40px;flex:none}
+.rank .tier-top b{font-family:Cinzel,serif;letter-spacing:.12em;text-transform:uppercase;color:var(--tc);font-size:15px}
+.rank .tier-top .n{margin-left:auto;color:var(--muted);font-size:13px}
+.rank table{width:100%;border-collapse:collapse}
+.rank th,.rank td{padding:10px 12px;text-align:left;border-bottom:1px solid rgba(244,220,224,.07);font-size:14px;vertical-align:middle}
+.rank th{color:var(--soft);font-weight:600;font-size:12px;letter-spacing:.04em}
+.rank th.num,.rank td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rank tr:last-child td{border-bottom:0}
+.rank tbody tr{transition:background .4s}
+.rank tbody tr.flash{background:rgba(231,189,131,.12)}
+.rank .pos{font-family:Cinzel,serif;color:var(--gold);font-size:15px;width:5.5em;white-space:nowrap}
+.rank .pos small{display:block;font-family:Manrope,sans-serif;color:var(--soft);font-size:12px}
+.rank .pl{display:flex;align-items:center;gap:10px}
+.rank .av{position:relative;width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:13px;color:#1b0b12;border:2px solid var(--tc);overflow:hidden}
+.rank .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rank .pl .nm{font-weight:600}
+.rank .mode{color:var(--muted)}
+.rank .wins{font-family:Cinzel,serif;font-size:17px;color:var(--gold)}
+.rank .pl .cal{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;border:1px solid var(--border-strong);color:var(--warning,#f0d39a);font-size:11px}
+.rank .empty{padding:16px;margin:0;color:var(--soft);font-size:14px}
+.rank .empty-tiers{margin:0 0 22px;padding:12px 16px;border:1px dashed var(--border);border-radius:var(--rk-r-md);color:var(--soft);font-size:14px}
+.rank details{margin-top:12px;border:1px solid var(--border);border-radius:var(--rk-r-sm);background:rgba(9,7,10,.4)}
+.rank summary{cursor:pointer;padding:12px 16px;color:var(--gold);font-family:Cinzel,serif;letter-spacing:.08em;font-size:14px;min-height:44px;display:flex;align-items:center}
+.rank details>div{padding:0 16px 14px;color:var(--muted);font-size:14px}
+.rank .scroll{overflow-x:auto}
+@media(max-width:600px){.rank table{font-size:13px}.rank .stack thead{display:none}.rank .stack tr{display:grid;padding-block:10px;border-bottom:1px solid rgba(244,220,224,.07)}.rank .stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(6.5rem + 12px);text-align:start}.rank .stack td::before{content:attr(data-l);float:inline-start;width:6rem;margin-inline-start:-6.5rem;color:var(--soft);font:500 12px/1.9 Manrope,sans-serif;letter-spacing:0}.rank .stack .pos{width:auto}.rank .pos small{display:inline;margin-left:8px}.rank .stack td.num{text-align:start}.rank .stack td:empty{display:none}}
