@@ -101,6 +101,7 @@ export const renderRankingSection = () => `
         <p><b>Puntos</b>: cada victoria online suma 1,5 puntos, cada victoria VS la Maledict-IA suma 0,5 y cada derrota (de cualquiera de los dos modos) resta 0,3.</p>
         <p><b>Orden</b>: dentro de cada medalla, de más a menos puntos. Si dos jugadores empatan, va antes quien perdió menos; si también empatan, quien jugó más. Rendirse o abandonar cuenta como derrota.</p>
         <p><b>En calibración</b>: con menos de 10 partidas el jugador aparece al final de su medalla hasta completarlas.</p>
+        <p><b>Puntaje negativo</b>: quien tiene menos de 0 puntos no aparece en la tabla hasta volver a 0 o más.</p>
       </div>
     </details>
   </section>
@@ -147,7 +148,8 @@ function draw() {
     updLive();
     return;
   }
-  const all = players.map(stats);
+  // Quien tiene puntaje negativo no aparece en la tabla.
+  const all = players.map(stats).filter((p) => p.pts >= 0);
   const global = [...all].sort((a, b) => (a.cal - b.cal) || b.tier.lvl - a.tier.lvl || sorters.rate(a, b));
   const gpos = new Map(global.map((p, i) => [p.id, i + 1]));
 
