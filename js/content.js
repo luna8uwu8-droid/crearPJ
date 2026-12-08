@@ -3756,7 +3756,7 @@ export const MALEDICTA_TCG = {
     'Colocá personajes, movelos por la mesa y atacá a las cartas que tengas al lado.',
     'Llegá a la última fila rival para golpear directamente a tu oponente.',
     'Equipá armas, lanzá magias del Grimorio y escondé trampas en la mesa.',
-    'Abrí sobres, coleccioná cartas (algunas Shiny) y armá hasta cinco mazos: para jugar online, en torneos o VS la Maledict-IA cada mazo necesita entre 60 y 80 cartas, con un máximo de 4 copias de la misma carta.',
+    'Abrí sobres, coleccioná cartas (algunas Shiny) y armá hasta cinco mazos de hasta 60 cartas, con un máximo de 4 copias de la misma carta.',
     'Lobby online: chat, combates contra otros jugadores e intercambios de cartas.',
     'Elegí tu nombre y tu foto de perfil: los ven todos en el lobby y en los combates.',
     'Combatí online y contra la Maledict-IA para subir de medalla y escalar en la clasificación.'
