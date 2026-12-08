@@ -22,7 +22,7 @@
 -- =============================================================================
 
 insert into public.mp_config (clave, valor) values
-	('pve_rango_bono_partida', 2), ('pve_rango_bono_max', 20), ('pve_rango_penal_falta', 10)
+	('pve_rango_bono_partida', '2'::jsonb), ('pve_rango_bono_max', '20'::jsonb), ('pve_rango_penal_falta', '10'::jsonb)
 	on conflict (clave) do nothing;
 
 alter table public.pve_rangos_historial add column if not exists actividad int not null default 0;
