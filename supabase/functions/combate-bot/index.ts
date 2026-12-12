@@ -432,13 +432,15 @@ export class Motor {
     if (!inBounds(row, col) || this.getUnit(row, col) !== null || this.isBlocked(row, col)) return "Esa casilla no está libre.";
     if (pl.mana < c.c) return `Te falta maná (${pl.mana} de ${c.c}).`;
     if (isOwnField(side, row)) return "";
-    const behind = this.getUnit(row - forward(side), col);
-    if (behind && behind.side === side) return "";
+    // Regla del 12/12/2026: invocar no adelanta casilleros. En el campo enemigo solo
+    // al costado o detrás de una carta propia que ya avanzó (nunca delante).
+    const ahead = this.getUnit(row + forward(side), col);
+    if (ahead && ahead.side === side) return "";
     for (const nc of [col - 1, col + 1]) {
       const n = this.getUnit(row, nc);
       if (n && n.side === side) return "";
     }
-    return "En el campo enemigo solo podés colocar delante o al lado de una carta tuya.";
+    return "En el campo enemigo solo podés invocar al costado o detrás de una carta tuya (nunca delante).";
   }
   getMoveTargets(u: Unit): [number, number][] {
     const cells: [number, number][] = [];
