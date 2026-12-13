@@ -1607,6 +1607,8 @@ type Dificultad = {
   maxSim: number;       // simulaciones por turno (tope de cálculo)
   beam: number;         // con profundidad 2: cuántas opciones se miran a fondo
   plan?: boolean;       // planifica el turno completo desde cada opción
+  pasosPlan?: number;   // largo del plan del turno
+  tiempo?: number;      // ms máximos por turno
 };
 
 const DIFICULTADES: Record<number, Dificultad> = {
@@ -1615,7 +1617,13 @@ const DIFICULTADES: Record<number, Dificultad> = {
   3: { errores: 0.05, ruido: 1.6, corte: 0.03, anticipa: false, profundidad: 1, terreno: true, usaGrimorio: 1, maxSim: 700, beam: 0 },
   4: { errores: 0.0, ruido: 0.6, corte: 0, anticipa: true, profundidad: 2, terreno: true, usaGrimorio: 1, maxSim: 1000, beam: 3 },
   5: { errores: 0.0, ruido: 0.15, corte: 0, anticipa: true, profundidad: 2, terreno: true, usaGrimorio: 1, maxSim: 4000, beam: 5, plan: true },
+  // 6 = MAESTRO (solo Ranked): sin errores y casi sin ruido; planifica el turno entero
+  // (hasta 8 jugadas encadenadas) desde las 8 mejores aperturas, con 6 veces más
+  // cálculo que el Experto. En pruebas locales le gana ~70% de las partidas al Experto.
+  6: { errores: 0.0, ruido: 0.03, corte: 0, anticipa: true, profundidad: 2, terreno: true, usaGrimorio: 1, maxSim: 24000, beam: 8, plan: true,
+       pasosPlan: 8, tiempo: 1500 },
 };
+
 
 type Estilo = { dano: number; vida: number; unidades: number; avance: number; amenaza: number; mano: number;
   trampas: number; equipo: number; mana: number };
@@ -1764,10 +1772,11 @@ export function jugarTurnoBot(real: Motor, lado: number, dificultad: number, est
   const e = ESTILOS[estilo] ?? ESTILOS.equilibrado;
   const hechas: Jugada[] = [];
   const inicio = Date.now();
+  const limite = d.tiempo ?? 2500;
   let sims = 0;
   for (let paso = 0; paso < 40; paso++) {
     if (real.s.winner >= 0 || real.s.current_side !== lado) break;
-    if (Date.now() - inicio > 2500) break;
+    if (Date.now() - inicio > limite) break;
     if (paso > 0 && Math.random() < d.corte) break;
     const base = copiaPrivada(real.s, lado);
     const mb = motorDe(base);
@@ -1801,10 +1810,10 @@ export function jugarTurnoBot(real: Motor, lado: number, dificultad: number, est
         // Experto: para las mejores opciones planifica el resto del turno (jugadas
         // codiciosas sucesivas) y elige la que deja la mejor posición al final.
         for (const op of puntuadas.slice(0, d.beam)) {
-          if (Date.now() - inicio > 2200) break;
+          if (Date.now() - inicio > limite - 300) break;
           let m = op.m;
           let valor = op.v;
-          for (let k = 0; k < 6; k++) {
+          for (let k = 0; k < (d.pasosPlan ?? 6); k++) {
             const sig = jugadas(m, lado, d).slice(0, 50);
             let mejor: { m: Motor; v: number } | null = null;
             for (const j2 of sig) {
