@@ -43,6 +43,13 @@ let verificado = null;
 let ocupado = false;
 let poll = null;
 let retornoHecho = false;
+let medio = 'paypal';      // 'paypal' | 'mp' (Mercado Pago vía Cafecito, Argentina)
+let cot = null;           // { cotizacion, precio_cafecito, disponible, t } (la da el servidor)
+let cotPedida = 0;
+let cafe = null;          // orden de Cafecito pendiente { orden, codigo, cafecitos, monto_ars, url, ... }
+let verificando = false;
+let pollCafe = null;
+let cafeError = '';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = (id) => document.getElementById(id);
@@ -148,14 +155,20 @@ function dibujarDonar() {
   const donante = estado?.donante;
   const cabeza = `
     <h3>Encendé la hoguera</h3>
-    <p class="alim-muted">Donación voluntaria con PayPal. No da Lunas ni ventajas en el juego: es un gracias para que Maledicta siga en pie.</p>`;
+    <p class="alim-muted">Donación voluntaria con PayPal o Mercado Pago. No da Lunas ni ventajas en el juego: es un gracias para que Maledicta siga en pie.</p>`;
   if (!sesion) {
     el.innerHTML = `${cabeza}
       <p>Para que tu nombre aparezca en el Muro de Mecenas, entrá con tu cuenta de Discord.</p>
       <button class="action-btn" type="button" data-al="entrar">Entrar con Discord</button>`;
     return;
   }
+  if (medio === 'mp' && cafe) { el.innerHTML = cabeza + dibujarCafe(); return; }
+  const esMp = medio === 'mp';
   el.innerHTML = `${cabeza}
+    <div class="alim-medios" role="tablist" aria-label="Medio de pago">
+      <button type="button" role="tab" aria-selected="${!esMp}" class="${!esMp ? 'on' : ''}" data-al-medio="paypal">PayPal <small>Internacional · USD</small></button>
+      <button type="button" role="tab" aria-selected="${esMp}" class="${esMp ? 'on' : ''}" data-al-medio="mp">Mercado Pago <small>Argentina · pesos</small></button>
+    </div>
     ${donante ? `<p class="alim-sello">Sos Mecenas de Maledicta${estado?.posicion ? ` · puesto #${estado.posicion} en el muro` : ''}. ¡Gracias!</p>` : ''}
     <div class="alim-montos" role="radiogroup" aria-label="Monto de la donación">
       ${MONTOS.map((m) => `<button type="button" role="radio" aria-checked="${!otro && Number(monto) === m}" class="alim-monto${!otro && Number(monto) === m ? ' on' : ''}" data-al-monto="${m}">${m} USD</button>`).join('')}
@@ -165,14 +178,140 @@ function dibujarDonar() {
       <span><input id="al-monto" type="text" value="${esc(montoOtro)}" inputmode="decimal" autocomplete="off" maxlength="8" placeholder="Ej.: 15"> USD</span>
     </label>
     <p class="alim-error" id="al-monto-error" role="alert"></p>` : ''}
+    ${esMp ? `<p class="alim-ars" id="al-ars" aria-live="polite">${textoArs()}</p>` : ''}
     <label class="alim-check"><input type="checkbox" id="al-acepta" ${acepta ? 'checked' : ''}>
       <span>Entiendo que es una donación voluntaria para mantener el servidor, que no da ventajas en el juego y que no se devuelve salvo error de cobro.</span></label>
     <label class="alim-check"><input type="checkbox" id="al-visible" ${visible ? 'checked' : ''}>
       <span>Mostrar mi nombre en el Muro de Mecenas.</span></label>
-    <button class="action-btn alim-boton" type="button" data-al="donar" id="al-boton-donar" ${ocupado ? 'disabled' : ''}>${ocupado ? 'Abriendo PayPal…' : 'Donar con PayPal'}</button>
+    <button class="action-btn alim-boton" type="button" data-al="donar" id="al-boton-donar" ${ocupado ? 'disabled' : ''}>${ocupado ? (esMp ? 'Preparando…' : 'Abriendo PayPal…') : (esMp ? 'Donar con Mercado Pago' : 'Donar con PayPal')}</button>
     <p class="alim-error" id="al-donar-error" role="alert"></p>
-    <p class="alim-pie">El cobro lo hace PayPal. Tu donación se confirma recién cuando PayPal avisa que el pago se completó.</p>`;
+    <p class="alim-pie">${esMp
+      ? 'El cobro lo hace Mercado Pago a través de Cafecito, en pesos argentinos. Tu donación se confirma recién cuando nuestro servidor comprueba que el pago se completó.'
+      : 'El cobro lo hace PayPal. Tu donación se confirma recién cuando PayPal avisa que el pago se completó.'}</p>`;
+  if (esMp) pedirCotizacion();
   if (otro) revisarMonto(String(montoOtro).trim() !== '');
+}
+
+const pesos = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('es-AR');
+
+/** Equivalente en pesos del monto elegido, con el dólar blue del momento (lo informa el servidor). */
+function textoArs() {
+  if (!cot) return 'Calculando el equivalente en pesos con el dólar blue…';
+  if (cot.error) return esc(cot.error);
+  if (cot.disponible === false) return 'Las donaciones con Mercado Pago están en pausa por el momento. Podés donar con PayPal.';
+  const { m } = montoElegido();
+  const base = `Dólar blue hoy: ${pesos(cot.cotizacion)}`;
+  if (!m) return base;
+  const ars = m * cot.cotizacion;
+  const n = Math.max(1, Math.ceil(ars / cot.precio_cafecito));
+  return `${m} USD ≈ <b>ARS ${pesos(ars)}</b> · ${base}<br><span>Se paga como ${n} cafecito${n === 1 ? '' : 's'} de ${pesos(cot.precio_cafecito)} = <b>ARS ${pesos(n * cot.precio_cafecito)}</b></span>`;
+}
+
+function refrescarArs() {
+  const el = $('al-ars');
+  if (el) el.innerHTML = textoArs();
+}
+
+async function pedirCotizacion(forzar = false) {
+  if (!forzar && (Date.now() - cotPedida < 60000)) return;
+  cotPedida = Date.now();
+  try {
+    const l = await cargarLib();
+    const r = await l.servidor('donacion-cafecito', { accion: 'cotizar' });
+    cot = { cotizacion: Number(r.cotizacion), precio_cafecito: Number(r.precio_cafecito), disponible: r.disponible !== false, t: Date.now() };
+  } catch (err) {
+    cot = { error: err.message || 'No se pudo obtener la cotización del dólar. Probá en un momento.' };
+    cotPedida = Date.now() - 45000;
+  }
+  refrescarArs();
+}
+
+function dibujarCafe() {
+  const c = cafe;
+  return `
+    <div class="alim-cafe">
+      <p class="alim-sello">Donación de ${esc(c.monto_usd)} USD · ${c.cafecitos} cafecito${c.cafecitos === 1 ? '' : 's'} = ARS ${pesos(c.monto_ars)}</p>
+      <ol class="alim-pasos">
+        <li><strong>Copiá tu código</strong>
+          <span class="alim-cod">${esc(c.codigo)} <button type="button" class="ghost-btn" data-al-copiar="${esc(c.codigo)}">Copiar</button></span></li>
+        <li><strong>Pagá con Mercado Pago</strong>
+          <span>En la página de pago elegí <b>${c.cafecitos} cafecito${c.cafecitos === 1 ? '' : 's'}</b> y pegá el código <b>${esc(c.codigo)}</b> en el mensaje. No marques el mensaje como privado.</span>
+          <button class="action-btn alim-boton" type="button" data-al="cafe-abrir">Ir a pagar con Mercado Pago</button></li>
+        <li><strong>Listo</strong>
+          <span>Cuando el pago se complete lo detectamos solos: tu nombre aparece en el Muro de Mecenas y se desbloquean las herramientas.</span></li>
+      </ol>
+      <p class="alim-estado" role="status">${verificando ? 'Buscando tu pago…' : 'Esperando la confirmación del pago. Revisamos cada 20 segundos.'}</p>
+      ${cafeError ? `<p class="alim-error" role="alert">${esc(cafeError)}</p>` : ''}
+      <div class="alim-fila">
+        <button class="secondary-btn" type="button" data-al="cafe-verificar" ${verificando ? 'disabled' : ''}>Ya pagué, verificar ahora</button>
+        <button class="ghost-btn" type="button" data-al="cafe-otra">Volver</button>
+      </div>
+      <p class="alim-pie">El código vale 48 horas. Si el pago no aparece, escribinos en Discord con tu código.</p>
+    </div>`;
+}
+
+function seguirCafe() {
+  if (pollCafe || !cafe) return;
+  pollCafe = setInterval(() => { if (!document.hidden && abierto) verificarCafe(); }, 20000);
+}
+function pararCafe() { if (pollCafe) { clearInterval(pollCafe); pollCafe = null; } }
+
+async function verificarCafe(manual = false) {
+  if (verificando || !cafe) return;
+  verificando = true;
+  if (manual) { cafeError = ''; dibujarDonar(); }
+  try {
+    const l = await cargarLib();
+    const r = await l.servidor('donacion-cafecito', { accion: 'verificar' });
+    cafeError = '';
+    if (r?.confirmadas > 0) {
+      const sigue = (r.pendientes || []).find((p) => p.id === cafe.orden);
+      if (!sigue) {
+        cafe = null;
+        pararCafe();
+        aviso = { texto: '¡Gracias por alimentar el servidor! Tu leño ya arde en la hoguera, tu nombre brilla en el Muro de Mecenas y se desbloquearon las herramientas.', ok: true, fiesta: true };
+        celebrarPropia();
+        verificando = false;
+        refrescar();
+        return;
+      }
+    }
+    if (!(r?.pendientes || []).some((p) => p.id === cafe.orden)) { cafe = null; pararCafe(); }
+    else if (manual) cafeError = 'Todavía no vemos tu pago en Cafecito. Si ya pagaste, puede tardar unos minutos.';
+  } catch (err) {
+    if (manual) cafeError = err.message || 'No se pudo verificar ahora. Probá en un momento.';
+  } finally {
+    verificando = false;
+    dibujarDonar();
+  }
+}
+
+async function retomarCafe() {
+  if (!sesion || cafe) return;
+  try {
+    const l = await cargarLib();
+    const r = await l.servidor('donacion-cafecito', { accion: 'pendientes' });
+    const p = (r?.pendientes || [])[0];
+    if (p && !cafe) {
+      cafe = { orden: p.id, codigo: p.codigo, monto_usd: p.monto_usd, cafecitos: p.cafecitos, monto_ars: p.monto_ars, url: null };
+      medio = 'mp';
+      dibujarDonar();
+      seguirCafe();
+      verificarCafe();
+    }
+  } catch { /* sin pendientes */ }
+}
+
+async function abrirCafe() {
+  if (!cafe) return;
+  if (!cafe.url) {   // al retomar no tenemos el enlace: se lo pedimos al servidor sin crear otra orden
+    try {
+      const l = await cargarLib();
+      const r = await l.servidor('donacion-cafecito', { accion: 'enlace' });
+      cafe.url = r?.url || null;
+    } catch (err) { cafeError = err.message || 'No se pudo abrir la página de pago.'; dibujarDonar(); return; }
+  }
+  if (cafe.url) window.open(cafe.url, '_blank', 'noopener');
 }
 
 function dibujarMuro() {
@@ -356,6 +495,16 @@ async function donar() {
     const l = await cargarLib();
     const quiereVisible = !!$('al-visible')?.checked;
     if (quiereVisible !== visible) { await l.db.rpc('donante_visible', { p_visible: quiereVisible }); visible = quiereVisible; }
+    if (medio === 'mp') {
+      const r = await l.servidor('donacion-cafecito', { accion: 'crear', monto: m, acepta_terminos: true, terminos_version: TERMINOS_DONACION });
+      if (!r?.codigo) throw new Error('No se pudo preparar la donación.');
+      cafe = { orden: r.orden, codigo: r.codigo, monto_usd: r.monto_usd, cafecitos: r.cafecitos, monto_ars: r.monto_ars, url: r.url };
+      ocupado = false;
+      cafeError = '';
+      dibujarDonar();
+      seguirCafe();
+      return;
+    }
     const r = await l.servidor('luna-crear-orden', { donacion: m, acepta_terminos: true, terminos_version: TERMINOS_DONACION });
     if (!r?.url_pago) throw new Error('PayPal no devolvió el enlace de pago.');
     location.href = r.url_pago;
@@ -372,7 +521,7 @@ function delegar() {
   if (delegado) return;
   delegado = true;
   document.addEventListener('click', async (ev) => {
-    const t = ev.target.closest('[data-al],[data-al-monto],[data-al-tab],[data-al-copiar],[data-alh]');
+    const t = ev.target.closest('[data-al],[data-al-monto],[data-al-tab],[data-al-copiar],[data-alh],[data-al-medio]');
     if (!t || !abierto) return;
     if (t.dataset.alh === 'leno') {
       const d = $('al-donar');
@@ -397,6 +546,16 @@ function delegar() {
       }
       return;
     }
+    if (t.dataset.alMedio) {
+      acepta = !!$('al-acepta')?.checked;
+      visible = !!($('al-visible')?.checked ?? visible);
+      medio = t.dataset.alMedio === 'mp' ? 'mp' : 'paypal';
+      dibujarDonar();
+      return;
+    }
+    if (t.dataset.al === 'cafe-abrir') { abrirCafe(); return; }
+    if (t.dataset.al === 'cafe-verificar') { verificarCafe(true); return; }
+    if (t.dataset.al === 'cafe-otra') { cafe = null; pararCafe(); dibujarDonar(); return; }
     if (t.dataset.alTab) { herramienta = t.dataset.alTab; resultado = null; dibujarTools(); return; }
     if (t.dataset.alCopiar) {
       try { await navigator.clipboard.writeText(t.dataset.alCopiar); t.textContent = 'Copiado'; } catch { /* sin portapapeles */ }
@@ -410,6 +569,7 @@ function delegar() {
     montoOtro = ev.target.value;
     errorDonar('');
     revisarMonto(true);
+    refrescarArs();
   });
   document.addEventListener('keydown', (ev) => {
     if (abierto && ev.target.id === 'al-monto' && ev.key === 'Enter') { ev.preventDefault(); donar(); }
@@ -445,6 +605,7 @@ export function syncAlimentar(isOpen) {
   if (!isOpen) {
     abierto = false;
     if (poll) { clearInterval(poll); poll = null; }
+    pararCafe();
     syncHoguera(false);
     return;
   }
@@ -454,7 +615,9 @@ export function syncAlimentar(isOpen) {
   dibujar();
   cargarLib().then((l) => { if (abierto) syncHoguera(true, l); }).catch(() => {});
   if (primeraVez) {
-    procesarRetorno().finally(refrescar);
-    poll = setInterval(() => { if (!document.hidden) refrescar(); }, 60000);
+    procesarRetorno().finally(() => refrescar().then(retomarCafe));
+    poll = setInterval(() => { if (!document.hidden) { refrescar(); if (medio === 'mp' && !cafe) pedirCotizacion(); } }, 60000);
+  } else if (cafe) {
+    seguirCafe();
   }
 }
