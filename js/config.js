@@ -22,6 +22,7 @@ export const HUB_SECTIONS = [
   { id: 'faq', label: 'FAQ', icon: '?' },
   { id: 'normativas', label: 'Normas', icon: '⚖' },
   { id: 'tcg', label: 'Maledicta TCG', icon: '♠' },
+  { id: 'alimentar', label: 'Alimentar Servidor', icon: '🔥' },
   // Ajeno al universo Maledicta: siempre al final.
   { id: 'otros-juegos', label: 'Otros juegos', icon: '▷' }
 ];

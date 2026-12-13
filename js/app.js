@@ -46,6 +46,7 @@ import {
 } from './grimorio.js';
 import { initializeMascot, setMascotSection } from './mascota.js';
 import { renderRankingSection, syncRanking } from './tcg-ranking.js?v=20261212d';
+import { renderAlimentarSection, syncAlimentar } from './alimentar.js?v=20261213a';
 import { initializeOni, setOniVisibility } from './oni.js';
 import { initializeSeth, setSethVisibility } from './seth.js';
 
@@ -1412,6 +1413,7 @@ const renderHubSection = () => {
   if (id === 'guias') return renderGuides();
   if (id === 'otros-juegos') return renderOtherGames();
   if (id === 'tcg') return renderTcg();
+  if (id === 'alimentar') return renderAlimentarSection();
   if (id === 'faq') return renderFaq();
   if (id === 'normativas') return renderNormativas();
   return renderHubHome();
@@ -1497,6 +1499,7 @@ const render = () => {
   setMascotSection(mascotSection);
   syncNewsVisitTracking();
   syncRanking(state.phase === 'hub' && state.hubSection === 'tcg');
+  syncAlimentar(state.phase === 'hub' && state.hubSection === 'alimentar');
 };
 
 const handleImageFile = async (file) => {

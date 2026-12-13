@@ -1,0 +1,84 @@
+/* Maledicta · Alimentar Servidor (donaciones, Muro de Mecenas y herramientas). Todo dentro de .alim */
+.alim{--al-fuego:#ff8a3d;--al-oro:#f2c879;--al-ok:#8fe0a8;--al-mal:#ff9d9d;display:flex;flex-direction:column;gap:18px}
+.alim h3{margin:0 0 6px;font-family:"Cormorant Garamond",serif;font-size:clamp(22px,2.2vw,28px);letter-spacing:.06em}
+.alim .alim-muted{color:var(--muted);font-size:14px;margin:0 0 12px}
+.alim-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.alim-col{display:flex;flex-direction:column;gap:18px}
+@media(max-width:980px){.alim-grid{grid-template-columns:1fr}}
+.alim-card{position:relative;padding:22px;border:1px solid var(--border);border-radius:var(--radius-md);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(0,0,0,.2)),var(--bg-panel);box-shadow:0 18px 40px var(--shadow)}
+.alim-donar{overflow:hidden}
+.alim-donar::before{content:"";position:absolute;inset:auto -20% -60% -20%;height:70%;background:radial-gradient(ellipse at center,rgba(255,138,61,.22),transparent 65%);pointer-events:none;animation:al-respira 4s ease-in-out infinite}
+@keyframes al-respira{50%{opacity:.55;transform:scale(1.05)}}
+.alim-aviso{display:none;padding:12px 16px;border-radius:var(--radius-sm);font-size:15px}
+.alim-aviso.ok,.alim-aviso.mal{display:block}
+.alim-aviso.ok{background:rgba(143,224,168,.12);border:1px solid rgba(143,224,168,.4);color:var(--success)}
+.alim-aviso.mal{background:var(--danger-soft);border:1px solid rgba(255,157,157,.4);color:var(--danger)}
+.alim-aviso.fiesta{animation:al-fiesta 1.2s ease 2}
+@keyframes al-fiesta{30%{box-shadow:0 0 0 6px rgba(242,200,121,.25)}}
+.alim-sello{display:inline-block;margin:0 0 12px;padding:6px 12px;border-radius:999px;background:linear-gradient(90deg,rgba(255,138,61,.25),rgba(242,200,121,.18));border:1px solid rgba(242,200,121,.45);color:var(--al-oro);font-size:14px}
+.alim-montos{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px;position:relative}
+.alim-monto{min-height:44px;padding:0 16px;border:1px solid var(--border-strong);border-radius:999px;background:rgba(9,7,10,.55);color:var(--text);font:inherit;font-weight:600;cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
+.alim-monto:hover{transform:translateY(-1px);border-color:var(--al-fuego)}
+.alim-monto.on{background:linear-gradient(180deg,#c2532a,#7e2316);border-color:var(--al-oro);box-shadow:0 0 18px rgba(255,138,61,.35)}
+.alim-otro{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px;margin-bottom:12px;position:relative}
+.alim-otro span{display:flex;align-items:center;gap:8px;color:var(--text)}
+.alim-otro input{width:110px;min-height:44px;padding:0 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:rgba(9,7,10,.6);color:var(--text);font:inherit;font-size:16px}
+.alim-check{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;color:var(--muted);font-size:14px;position:relative;cursor:pointer}
+.alim-check input{margin-top:3px;width:18px;height:18px;accent-color:var(--al-fuego);flex:none}
+.alim-boton{width:100%;margin-top:6px;position:relative}
+.alim-pie{margin:10px 0 0;color:var(--soft);font-size:12px;position:relative}
+.alim-muro{position:sticky;top:16px}
+.alim-muro-head{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.alim-muro-head p{margin:0;color:var(--muted);font-size:13px}
+.alim-llama{width:42px;height:54px;flex:none;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff3b0 0 18%,#ffb347 30%,#ff6a2b 55%,rgba(169,31,62,0) 72%);filter:drop-shadow(0 0 14px rgba(255,138,61,.55));animation:al-llama 1.6s ease-in-out infinite alternate;transform-origin:50% 90%}
+@keyframes al-llama{0%{transform:scale(1,1) rotate(-2deg)}100%{transform:scale(1.06,1.12) rotate(2deg)}}
+.alim-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:640px;overflow:auto}
+.alim-vacio{color:var(--muted);font-size:14px;padding:18px;text-align:center;border:1px dashed var(--border);border-radius:var(--radius-sm)}
+.alim-donante{display:grid;grid-template-columns:44px 44px minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:rgba(9,7,10,.4)}
+.alim-donante.top{border-color:rgba(242,200,121,.5);background:linear-gradient(90deg,rgba(255,138,61,.14),rgba(9,7,10,.4) 70%)}
+.alim-donante.top1{box-shadow:0 0 22px rgba(255,138,61,.25)}
+.alim-pos{font-family:Cinzel,serif;color:var(--gold);font-size:16px;text-align:center}
+.alim-donante.top .alim-pos{font-size:20px;color:var(--al-oro);text-shadow:0 0 10px rgba(255,138,61,.6)}
+.alim-av{position:relative;width:44px;height:44px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#5b2a35;color:#fff;font-size:14px;font-weight:700;border:2px solid rgba(242,200,121,.35)}
+.alim-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.alim-dt{display:flex;flex-direction:column;min-width:0}
+.alim-dt strong{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alim-dt strong em{font-style:normal;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--al-oro);margin-left:6px;padding:2px 7px;border-radius:999px;border:1px solid rgba(242,200,121,.45)}
+.alim-dt small{color:var(--muted);font-size:13px;line-height:1.35}
+.alim-dt .alim-desde{color:var(--soft);font-size:12px}
+.alim-tools-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.alim-chip{padding:5px 12px;border-radius:999px;border:1px solid var(--border-strong);color:var(--muted);font-size:12px;letter-spacing:.06em}
+.alim-chip.on{color:var(--al-ok);border-color:rgba(143,224,168,.45);background:rgba(143,224,168,.08)}
+.alim-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.alim-tabs button{min-height:40px;padding:0 14px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
+.alim-tabs button.on{color:var(--text);border-color:var(--gold);background:rgba(231,189,131,.12)}
+.alim-tool-wrap{position:relative}
+.alim-tool-wrap.bloq .alim-tool{filter:blur(2px) grayscale(.6);opacity:.45;pointer-events:none;user-select:none}
+.alim-candado{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px}
+.alim-candado span{font-size:30px}
+.alim-candado p{margin:0;max-width:34ch;color:var(--text);font-size:15px;text-shadow:0 2px 8px #000}
+.alim-campos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.alim-campos label{display:flex;flex-direction:column;gap:5px;color:var(--soft);font-size:12px;letter-spacing:.04em}
+.alim-campos label.ancho{grid-column:1/-1}
+.alim-campos input,.alim-campos select,.alim-fila input{min-height:42px;padding:0 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:rgba(9,7,10,.6);color:var(--text);font:inherit;font-size:15px}
+@media(max-width:640px){.alim-campos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.alim-res{margin-top:14px;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius-sm);background:rgba(9,7,10,.45);animation:al-aparece .35s ease}
+@keyframes al-aparece{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.alim-res p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.alim-res.dado{display:flex;gap:16px;align-items:center}
+.alim-res.ok{border-color:rgba(143,224,168,.45)}
+.alim-res.mal{border-color:rgba(255,157,157,.45)}
+.alim-d20{flex:none;width:64px;height:64px;display:grid;place-items:center;font-family:Cinzel,serif;font-size:26px;font-weight:700;color:#1a0b10;background:linear-gradient(160deg,#ffe2a8,#e7a24c);clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);animation:al-gira .6s ease}
+@keyframes al-gira{from{transform:rotate(-200deg) scale(.6)}to{transform:none}}
+.alim-codigo b{font-family:monospace;font-size:16px;letter-spacing:.12em;color:var(--al-oro)}
+.alim-codigo .ghost-btn{min-height:30px;padding:0 10px;font-size:12px;margin-left:6px}
+.alim-nombres{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0}
+.alim-nombres button{min-height:38px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:rgba(9,7,10,.5);color:var(--text);font-family:"Cormorant Garamond",serif;font-size:18px;cursor:pointer}
+.alim-nombres button:hover{border-color:var(--gold)}
+.alim-dl{margin:0;display:flex;flex-direction:column;gap:10px}
+.alim-dl dt{font-family:Cinzel,serif;font-size:12px;letter-spacing:.14em;color:var(--gold);text-transform:uppercase}
+.alim-dl dd{margin:2px 0 0;color:var(--text);font-size:15px}
+.alim-fila{display:flex;gap:10px;flex-wrap:wrap}
+.alim-fila input{flex:1 1 200px;text-transform:uppercase;letter-spacing:.12em}
+.alim-mal{color:var(--danger);margin:12px 0 0}
+@media(prefers-reduced-motion:reduce){.alim *{animation:none!important}}

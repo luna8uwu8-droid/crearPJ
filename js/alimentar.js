@@ -1,0 +1,385 @@
+// Maledicta · "Alimentar Servidor": donaciones con PayPal, Muro de Mecenas (sin montos)
+// y herramientas de rol para donantes. Todo lo importante lo valida el servidor:
+// la donación se acredita SOLO cuando PayPal confirma el cobro (luna-capturar-orden),
+// y las herramientas son funciones de la base que exigen haber donado.
+
+const SITIO = 'https://maledicta.com.ar/';
+const MONTOS = [2, 5, 10, 20, 50];
+const TERMINOS_DONACION = 'donacion-1';
+const CARACTERISTICAS = ['Fuerza', 'Destreza', 'Constitución', 'Inteligencia', 'Sabiduría', 'Carisma'];
+const RAZAS = ['Humanos', 'Enanos', 'Elfos', 'Dracónidos', 'Cambiapieles / Yokai', 'Celestiales', 'Elementales',
+  'Semi-Gigantes', 'Serpentinos', 'Cirrus', 'Vampiros', 'Licántropos'];
+const TIPOS_TIRADA = { habilidad: 'Habilidad', ataque: 'Ataque', salvacion: 'Salvación' };
+const RESULTADOS = {
+  critico: '¡20 natural! Éxito crítico', pifia: '1 natural: pifia', exito: 'Éxito', fallo: 'Fallo', sin_cd: 'Tirada sin CD'
+};
+
+// Al volver de PayPal o de Discord, la web abre esta sección (antes de que la app elija ruta).
+const params = new URLSearchParams(location.search);
+const retornoDonacion = params.get('donacion');
+const tokenPaypal = params.get('token');
+if (retornoDonacion || params.has('alimentar')) {
+  history.replaceState(null, '', location.pathname + location.search + '#alimentar');
+}
+
+let lc = null;            // cuenta/luna-comun.js (Supabase), se carga recién al abrir la sección
+let abierto = false;
+let cargando = false;
+let sesion = null;
+let estado = null;        // donante_estado()
+let ranking = [];
+let aviso = null;         // { texto, ok }
+let monto = 5;
+let acepta = false;
+let visible = true;
+let herramienta = 'dados';
+let resultado = null;     // último resultado de una herramienta
+let verificado = null;
+let ocupado = false;
+let poll = null;
+let retornoHecho = false;
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = (id) => document.getElementById(id);
+const iniciales = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+
+export const renderAlimentarSection = () => `
+  <div class="section-intro">
+    <p class="eyebrow">SOSTENÉ MALEDICTA</p>
+    <h2>Alimentar Servidor</h2>
+    <p class="section-subtitle">El servidor vive gracias a su comunidad. Cada donación paga horas de máquina, copias de seguridad y nuevas herramientas para el rol.</p>
+  </div>
+  <section class="alim" aria-label="Alimentar Servidor">
+    <div class="alim-aviso" id="al-aviso" role="status"></div>
+    <div class="alim-grid">
+      <div class="alim-col">
+        <article class="alim-card alim-donar" id="al-donar"><p class="alim-muted">Cargando…</p></article>
+        <article class="alim-card alim-tools" id="al-tools"></article>
+      </div>
+      <aside class="alim-card alim-muro" aria-labelledby="al-muro-t">
+        <div class="alim-muro-head">
+          <span class="alim-llama" aria-hidden="true"></span>
+          <div><h3 id="al-muro-t">Muro de Mecenas</h3><p>Quienes mantienen encendida la hoguera. Nunca mostramos cuánto donó cada uno.</p></div>
+        </div>
+        <ol class="alim-lista" id="al-muro"><li class="alim-muted">Cargando…</li></ol>
+      </aside>
+    </div>
+    <article class="alim-card alim-verif">
+      <h3>Verificar una tirada</h3>
+      <p class="alim-muted">Cualquiera puede comprobar una tirada del Oráculo con su código: así nadie inventa resultados en el rol.</p>
+      <form class="alim-fila" data-al-form="verificar">
+        <input id="al-codigo" maxlength="6" placeholder="Código (ej. 7A3F2C)" autocomplete="off" aria-label="Código de la tirada">
+        <button class="secondary-btn" type="submit">Verificar</button>
+      </form>
+      <div id="al-verif"></div>
+    </article>
+  </section>
+`;
+
+async function cargarLib() {
+  if (!lc) lc = await import('../cuenta/luna-comun.js');
+  return lc;
+}
+
+async function refrescar() {
+  if (cargando) return;
+  cargando = true;
+  try {
+    const l = await cargarLib();
+    sesion = await l.sesion();
+    const [r, e] = await Promise.all([
+      l.db.rpc('donantes_ranking'),
+      sesion ? l.db.rpc('donante_estado') : Promise.resolve({ data: null })
+    ]);
+    ranking = Array.isArray(r.data) ? r.data : [];
+    estado = e.data ?? null;
+    if (estado && typeof estado.visible === 'boolean') visible = estado.visible;
+  } catch (err) {
+    aviso = { texto: 'No se pudo conectar con el servidor. Reintentá en un momento.', ok: false };
+  } finally {
+    cargando = false;
+  }
+  dibujar();
+}
+
+async function procesarRetorno() {
+  if (retornoHecho || !retornoDonacion) return;
+  retornoHecho = true;
+  const limpiar = () => history.replaceState(null, '', location.pathname + '#alimentar');
+  if (retornoDonacion === 'cancelado') {
+    aviso = { texto: 'Cancelaste la donación en PayPal. No se cobró nada.', ok: false };
+    limpiar();
+    return;
+  }
+  if (!tokenPaypal) { limpiar(); return; }
+  aviso = { texto: 'Confirmando tu donación con PayPal…', ok: true };
+  dibujar();
+  try {
+    const l = await cargarLib();
+    const r = await l.servidor('luna-capturar-orden', { paypal_order_id: tokenPaypal });
+    if (r?.estado === 'pendiente') {
+      aviso = { texto: 'PayPal está revisando el pago. Cuando lo libere, tu nombre aparece en el Muro de Mecenas.', ok: true };
+    } else {
+      aviso = { texto: '¡Gracias por alimentar el servidor! Tu nombre ya brilla en el Muro de Mecenas y se desbloquearon las herramientas.', ok: true, fiesta: true };
+    }
+  } catch (err) {
+    aviso = { texto: err.message || 'No se pudo confirmar la donación.', ok: false };
+  }
+  limpiar();
+}
+
+function dibujarAviso() {
+  const el = $('al-aviso');
+  if (!el) return;
+  el.className = `alim-aviso${aviso ? (aviso.ok ? ' ok' : ' mal') : ''}${aviso?.fiesta ? ' fiesta' : ''}`;
+  el.textContent = aviso?.texto ?? '';
+}
+
+function dibujarDonar() {
+  const el = $('al-donar');
+  if (!el) return;
+  const donante = estado?.donante;
+  const cabeza = `
+    <h3>Encendé la hoguera</h3>
+    <p class="alim-muted">Donación voluntaria con PayPal. No da Lunas ni ventajas en el juego: es un gracias para que Maledicta siga en pie.</p>`;
+  if (!sesion) {
+    el.innerHTML = `${cabeza}
+      <p>Para que tu nombre aparezca en el Muro de Mecenas, entrá con tu cuenta de Discord.</p>
+      <button class="action-btn" type="button" data-al="entrar">Entrar con Discord</button>`;
+    return;
+  }
+  el.innerHTML = `${cabeza}
+    ${donante ? `<p class="alim-sello">Sos Mecenas de Maledicta${estado?.posicion ? ` · puesto #${estado.posicion} en el muro` : ''}. ¡Gracias!</p>` : ''}
+    <div class="alim-montos" role="group" aria-label="Monto de la donación">
+      ${MONTOS.map((m) => `<button type="button" class="alim-monto${Number(monto) === m ? ' on' : ''}" data-al-monto="${m}">${m} USD</button>`).join('')}
+    </div>
+    <label class="alim-otro">Otro monto
+      <span><input id="al-monto" type="number" min="1" max="500" step="1" value="${esc(monto)}" inputmode="decimal"> USD</span>
+    </label>
+    <label class="alim-check"><input type="checkbox" id="al-acepta" ${acepta ? 'checked' : ''}>
+      <span>Entiendo que es una donación voluntaria para mantener el servidor, que no da ventajas en el juego y que no se devuelve salvo error de cobro.</span></label>
+    <label class="alim-check"><input type="checkbox" id="al-visible" ${visible ? 'checked' : ''}>
+      <span>Mostrar mi nombre en el Muro de Mecenas.</span></label>
+    <button class="action-btn alim-boton" type="button" data-al="donar" ${ocupado ? 'disabled' : ''}>${ocupado ? 'Abriendo PayPal…' : 'Donar con PayPal'}</button>
+    <p class="alim-pie">El cobro lo hace PayPal. Tu donación se confirma recién cuando PayPal avisa que el pago se completó.</p>`;
+}
+
+function dibujarMuro() {
+  const el = $('al-muro');
+  if (!el) return;
+  if (!ranking.length) {
+    el.innerHTML = '<li class="alim-vacio">Todavía no hay mecenas. ¡El primer nombre en el muro puede ser el tuyo!</li>';
+    return;
+  }
+  el.innerHTML = ranking.map((d) => `
+    <li class="alim-donante${d.mecenas ? ' top top' + d.pos : ''}">
+      <span class="alim-pos">${d.pos <= 3 ? ['', 'I', 'II', 'III'][d.pos] : '#' + d.pos}</span>
+      <span class="alim-av">${esc(iniciales(d.nombre))}${d.avatar && /^https:\/\//.test(d.avatar) ? `<img src="${esc(d.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>
+      <span class="alim-dt">
+        <strong>${esc(d.nombre)}${d.mecenas ? ' <em>Mecenas</em>' : ''}</strong>
+        <small>${esc(d.gracias)}</small>
+        <small class="alim-desde">Alimenta el servidor desde ${esc(d.desde)}</small>
+      </span>
+    </li>`).join('');
+}
+
+function formTirada() {
+  return `
+    <form class="alim-tool" data-al-form="dados">
+      <div class="alim-campos">
+        <label>Tirada<select id="al-tipo">${Object.entries(TIPOS_TIRADA).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+        <label>Característica<select id="al-car">${CARACTERISTICAS.map((c) => `<option>${c}</option>`).join('')}</select></label>
+        <label>Modificador<input id="al-mod" type="number" min="-10" max="20" value="0"></label>
+        <label>Modo<select id="al-modo"><option value="normal">Normal</option><option value="ventaja">Ventaja</option><option value="desventaja">Desventaja</option></select></label>
+        <label>CD (opcional)<input id="al-cd" type="number" min="1" max="40" placeholder="—"></label>
+        <label class="ancho">Nota<input id="al-nota" maxlength="80" placeholder="Ej.: persuadir al guardia de la puerta"></label>
+      </div>
+      <button class="action-btn" type="submit" ${ocupado ? 'disabled' : ''}>Lanzar d20</button>
+    </form>`;
+}
+
+function mostrarResultado() {
+  if (!resultado) return '';
+  const r = resultado;
+  if (r.tipo_h === 'dados') {
+    const clase = r.resultado === 'critico' || r.resultado === 'exito' ? 'ok' : r.resultado === 'sin_cd' ? '' : 'mal';
+    return `<div class="alim-res dado ${clase}">
+      <div class="alim-d20" aria-hidden="true">${esc(r.dado)}</div>
+      <div><strong>${esc(RESULTADOS[r.resultado] ?? r.resultado)}</strong>
+        <p>${esc(TIPOS_TIRADA[r.tipo])} de ${esc(r.caracteristica)} · dados ${esc((r.dados || []).join(' y '))}${r.modo !== 'normal' ? ` (${esc(r.modo)})` : ''} ${r.mod >= 0 ? '+' : '−'} ${Math.abs(r.mod)} = <b>${esc(r.total)}</b>${r.cd ? ` contra CD ${esc(r.cd)}` : ''}</p>
+        ${r.nota ? `<p class="alim-muted">${esc(r.nota)}</p>` : ''}
+        <p class="alim-codigo">Código de verificación: <b>${esc(r.codigo)}</b> <button type="button" class="ghost-btn" data-al-copiar="${esc(r.codigo)}">Copiar</button></p></div></div>`;
+  }
+  if (r.tipo_h === 'nombres') {
+    return `<div class="alim-res"><strong>Nombres para ${esc(r.raza)}</strong><ul class="alim-nombres">${(r.nombres || []).map((n) => `<li><button type="button" data-al-copiar="${esc(n)}" title="Copiar">${esc(n)}</button></li>`).join('')}</ul></div>`;
+  }
+  if (r.tipo_h === 'historia') {
+    const filas = [['Origen', r.origen], ['Motivación', r.motivacion], ['Secreto', r.secreto], ['Vínculo', r.vinculo], ['Presagio', r.presagio]];
+    return `<div class="alim-res"><dl class="alim-dl">${filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`;
+  }
+  if (r.tipo_h === 'encuentro') {
+    return `<div class="alim-res"><dl class="alim-dl">
+      <div><dt>Lugar</dt><dd>${esc(r.lugar)}</dd></div><div><dt>Suceso</dt><dd>${esc(r.suceso)}</dd></div>
+      <div><dt>Complicación</dt><dd>${esc(r.complicacion)}</dd></div><div><dt>CD sugerida</dt><dd>${esc(r.cd_sugerida)}</dd></div></dl></div>`;
+  }
+  return '';
+}
+
+function dibujarTools() {
+  const el = $('al-tools');
+  if (!el) return;
+  const desbloqueado = !!estado?.donante;
+  const tabs = [['dados', 'Oráculo de dados'], ['nombres', 'Forja de nombres'], ['historia', 'Semilla de historia'], ['encuentro', 'Encuentro del Narrador']];
+  let cuerpo = '';
+  if (herramienta === 'dados') cuerpo = formTirada();
+  else if (herramienta === 'nombres') cuerpo = `<form class="alim-tool" data-al-form="nombres"><div class="alim-campos">
+      <label>Raza<select id="al-raza">${RAZAS.map((r) => `<option>${esc(r)}</option>`).join('')}</select></label>
+      <label>Estilo<select id="al-sexo"><option value="cualquiera">Cualquiera</option><option value="femenino">Femenino</option><option value="masculino">Masculino</option></select></label>
+    </div><button class="action-btn" type="submit" ${ocupado ? 'disabled' : ''}>Forjar nombres</button></form>`;
+  else if (herramienta === 'historia') cuerpo = `<form class="alim-tool" data-al-form="historia"><div class="alim-campos">
+      <label>Raza (opcional)<select id="al-raza-h"><option value="">—</option>${RAZAS.map((r) => `<option>${esc(r)}</option>`).join('')}</select></label>
+    </div><button class="action-btn" type="submit" ${ocupado ? 'disabled' : ''}>Sembrar una historia</button></form>`;
+  else cuerpo = `<form class="alim-tool" data-al-form="encuentro"><p class="alim-muted">Una escena lista para que el Narrador la juegue: lugar, suceso, complicación y una CD sugerida.</p>
+    <button class="action-btn" type="submit" ${ocupado ? 'disabled' : ''}>Invocar un encuentro</button></form>`;
+  el.innerHTML = `
+    <div class="alim-tools-head"><h3>Herramientas del Mecenas</h3>
+      <span class="alim-chip ${desbloqueado ? 'on' : ''}">${desbloqueado ? 'Desbloqueadas' : 'Se desbloquean al donar'}</span></div>
+    <p class="alim-muted">Para el rol de Maledicta: dados con el sistema de Redux verificables, nombres por raza, ganchos de historia y escenas para el Narrador.</p>
+    <div class="alim-tabs" role="tablist">${tabs.map(([k, v]) => `<button type="button" role="tab" aria-selected="${herramienta === k}" class="${herramienta === k ? 'on' : ''}" data-al-tab="${k}">${v}</button>`).join('')}</div>
+    <div class="alim-tool-wrap${desbloqueado ? '' : ' bloq'}">
+      ${cuerpo}
+      ${desbloqueado ? mostrarResultado() : `<div class="alim-candado"><span aria-hidden="true">🔒</span><p>Cualquier donación desbloquea las cuatro herramientas para siempre.</p></div>`}
+    </div>`;
+}
+
+function dibujarVerif() {
+  const el = $('al-verif');
+  if (!el) return;
+  if (!verificado) { el.innerHTML = ''; return; }
+  if (verificado.error) { el.innerHTML = `<p class="alim-mal">${esc(verificado.error)}</p>`; return; }
+  const v = verificado;
+  el.innerHTML = `<div class="alim-res dado"><div class="alim-d20" aria-hidden="true">${esc(v.dado)}</div><div>
+    <strong>${esc(v.nombre)} · ${esc(RESULTADOS[v.resultado] ?? v.resultado)}</strong>
+    <p>${esc(TIPOS_TIRADA[v.tipo] ?? v.tipo)} de ${esc(v.caracteristica)} · dados ${esc((v.dados || []).join(' y '))} ${v.mod >= 0 ? '+' : '−'} ${Math.abs(v.mod)} = <b>${esc(v.total)}</b>${v.cd ? ` contra CD ${esc(v.cd)}` : ''}</p>
+    ${v.nota ? `<p class="alim-muted">${esc(v.nota)}</p>` : ''}
+    <p class="alim-muted">Tirada ${esc(v.codigo)} · ${esc(new Date(v.fecha).toLocaleString('es-AR'))}</p></div></div>`;
+}
+
+function dibujar() {
+  if (!abierto) return;
+  dibujarAviso();
+  dibujarDonar();
+  dibujarMuro();
+  dibujarTools();
+  dibujarVerif();
+}
+
+async function usarHerramienta(tipo) {
+  if (ocupado) return;
+  ocupado = true;
+  dibujarTools();
+  try {
+    const l = await cargarLib();
+    let r;
+    if (tipo === 'dados') {
+      const cd = $('al-cd')?.value;
+      r = await l.db.rpc('herramienta_dados', {
+        p_tipo: $('al-tipo').value, p_caracteristica: $('al-car').value, p_mod: Number($('al-mod').value || 0),
+        p_modo: $('al-modo').value, p_cd: cd ? Number(cd) : null, p_nota: $('al-nota').value
+      });
+    } else if (tipo === 'nombres') {
+      r = await l.db.rpc('herramienta_nombres', { p_raza: $('al-raza').value, p_sexo: $('al-sexo').value });
+    } else if (tipo === 'historia') {
+      r = await l.db.rpc('herramienta_historia', { p_raza: $('al-raza-h').value });
+    } else {
+      r = await l.db.rpc('herramienta_encuentro');
+    }
+    if (r.error) throw new Error(r.error.message);
+    resultado = { ...r.data, tipo_h: tipo };
+  } catch (err) {
+    aviso = { texto: err.message || 'No se pudo usar la herramienta.', ok: false };
+    dibujarAviso();
+  } finally {
+    ocupado = false;
+    dibujarTools();
+  }
+}
+
+async function donar() {
+  const m = Math.round(Number($('al-monto')?.value || monto) * 100) / 100;
+  if (!(m >= 1 && m <= 500)) { aviso = { texto: 'La donación va de 1 a 500 USD.', ok: false }; dibujarAviso(); return; }
+  if (!$('al-acepta')?.checked) { aviso = { texto: 'Marcá que entendés las condiciones de la donación.', ok: false }; dibujarAviso(); return; }
+  ocupado = true;
+  dibujarDonar();
+  try {
+    const l = await cargarLib();
+    const quiereVisible = !!$('al-visible')?.checked;
+    if (quiereVisible !== visible) { await l.db.rpc('donante_visible', { p_visible: quiereVisible }); visible = quiereVisible; }
+    const r = await l.servidor('luna-crear-orden', { donacion: m, acepta_terminos: true, terminos_version: TERMINOS_DONACION });
+    if (!r?.url_pago) throw new Error('PayPal no devolvió el enlace de pago.');
+    location.href = r.url_pago;
+  } catch (err) {
+    ocupado = false;
+    aviso = { texto: err.message || 'No se pudo iniciar la donación.', ok: false };
+    dibujar();
+  }
+}
+
+let delegado = false;
+function delegar() {
+  if (delegado) return;
+  delegado = true;
+  document.addEventListener('click', async (ev) => {
+    const t = ev.target.closest('[data-al],[data-al-monto],[data-al-tab],[data-al-copiar]');
+    if (!t || !abierto) return;
+    if (t.dataset.alMonto) { monto = Number(t.dataset.alMonto); acepta = !!$('al-acepta')?.checked; dibujarDonar(); return; }
+    if (t.dataset.alTab) { herramienta = t.dataset.alTab; resultado = null; dibujarTools(); return; }
+    if (t.dataset.alCopiar) {
+      try { await navigator.clipboard.writeText(t.dataset.alCopiar); t.textContent = 'Copiado'; } catch { /* sin portapapeles */ }
+      return;
+    }
+    if (t.dataset.al === 'entrar') { const l = await cargarLib(); l.entrarConDiscord(SITIO + '?alimentar=1'); }
+    if (t.dataset.al === 'donar') donar();
+  });
+  document.addEventListener('change', (ev) => {
+    if (!abierto) return;
+    if (ev.target.id === 'al-acepta') acepta = ev.target.checked;
+    if (ev.target.id === 'al-monto') monto = ev.target.value;
+    if (ev.target.id === 'al-visible') {
+      visible = ev.target.checked;
+      if (sesion && estado) cargarLib().then((l) => l.db.rpc('donante_visible', { p_visible: visible })).then(() => refrescar());
+    }
+  });
+  document.addEventListener('submit', async (ev) => {
+    const f = ev.target.closest('[data-al-form]');
+    if (!f || !abierto) return;
+    ev.preventDefault();
+    const tipo = f.dataset.alForm;
+    if (tipo === 'verificar') {
+      const codigo = ($('al-codigo')?.value || '').trim();
+      if (!codigo) return;
+      const l = await cargarLib();
+      const r = await l.db.rpc('dados_verificar', { p_codigo: codigo });
+      verificado = r.data ?? { error: 'No se pudo verificar.' };
+      dibujarVerif();
+      return;
+    }
+    usarHerramienta(tipo);
+  });
+}
+
+export function syncAlimentar(isOpen) {
+  if (!isOpen) {
+    abierto = false;
+    if (poll) { clearInterval(poll); poll = null; }
+    return;
+  }
+  const primeraVez = !abierto;
+  abierto = true;
+  delegar();
+  dibujar();
+  if (primeraVez) {
+    procesarRetorno().finally(refrescar);
+    poll = setInterval(() => { if (!document.hidden) refrescar(); }, 60000);
+  }
+}
