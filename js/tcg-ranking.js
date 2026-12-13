@@ -174,17 +174,17 @@ function draw() {
       .filter((p) => p.tier === t && (!q || p.name.toLowerCase().includes(q)))
       .sort(sorters[sortBy]);
     if (!list.length && filter === null && !q) { empties.push(t.name); return ''; }
-    const conIa = t.lvl < ORO_LVL;   // desde Oro la Maledict-IA no cuenta: la columna no se muestra
+    const conIa = t.lvl < ORO_LVL;   // desde Oro solo cuenta Ranked: no se muestran las columnas Online / Ranked ni VS Maledict-IA
     const rows = list.map((p, k) => `<tr data-id="${esc(p.id)}" style="--tc:${t.c}">
         <td class="pos" data-l="Pos.">#${tpos.get(p.id)}<small>global #${gpos.get(p.id)}</small></td>
         <td data-l="Jugador"><div class="pl"><span class="av" style="background:hsl(${hue(p.id)} 45% 72%)">${esc(initials(p.name))}${p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span><span><span class="nm">${esc(p.name)}</span></span></div></td>
-        <td class="num mode" data-l="Online">${p.on.toLocaleString('es-AR')}</td>
+        ${conIa ? `<td class="num mode" data-l="Online">${p.on.toLocaleString('es-AR')}</td>` : ''}
         ${conIa ? `<td class="num mode" data-l="VS Maledict-IA">${p.vs.toLocaleString('es-AR')}</td>` : ''}
         <td class="num" data-l="Total">${p.games.toLocaleString('es-AR')}</td>
         <td class="num wins" data-l="Puntos">${fmtPts(p.pts)}</td></tr>`).join('');
     return `<div class="tier-block" style="--tc:${t.c}"><div class="tier-top">${medal(t, `h${i}`)}<b>${t.name}</b><span class="n">${plural(list.length, 'jugador', 'jugadores')}</span></div>
       ${list.length
-        ? `<div class="scroll"><table class="stack"><thead><tr><th>Pos.</th><th>Jugador</th><th class="num" title="Online y Ranked (jugadores y bot Ranked)">Online / Ranked</th>${conIa ? '<th class="num">VS Maledict-IA</th>' : ''}<th class="num">Total</th><th class="num" title="Victoria online/Ranked +1,5 · bot Ranked +1 · VS Maledict-IA +0,5 · derrota −0,3">Puntos</th></tr></thead><tbody>${rows}</tbody></table></div>`
+        ? `<div class="scroll"><table class="stack"><thead><tr><th>Pos.</th><th>Jugador</th>${conIa ? '<th class="num" title="Online y Ranked (jugadores y bot Ranked)">Online / Ranked</th>' : ''}${conIa ? '<th class="num">VS Maledict-IA</th>' : ''}<th class="num">Total</th><th class="num" title="Victoria online/Ranked +1,5 · bot Ranked +1 · VS Maledict-IA +0,5 · derrota −0,3">Puntos</th></tr></thead><tbody>${rows}</tbody></table></div>`
         : `<p class="empty">${q ? 'Nadie con ese nombre en esta medalla.' : 'Todavía no hay jugadores en esta medalla.'}</p>`}</div>`;
   }).join('');
   if (empties.length) {
