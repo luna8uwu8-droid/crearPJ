@@ -2540,7 +2540,7 @@ export class RaidMotor {
     while (this.r.fase < fase && this.s.players[1].life > 0) {
       this.r.fase += 1;
       this.emit("raid_fase", { fase: this.r.fase, nombre: FASES_NOMBRE[this.r.fase] });
-      this.m.log(`★ Fase ${this.r.fase}: ${FASES_NOMBRE[this.r.fase]} ★`);
+      this.m.log(`— Fase ${this.r.fase}: ${FASES_NOMBRE[this.r.fase]} —`);
       this.dialogo(`f${this.r.fase}`, true);
     }
   }
