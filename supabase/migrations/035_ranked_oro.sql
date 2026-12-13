@@ -39,6 +39,11 @@ comment on column public.pve_partidas.cuenta_rango is 'Si la partida contó para
 comment on column public.pve_rangos.oro_desde is 'Desde cuándo el jugador está en Oro o más (solo cuenta Ranked). null = por debajo de Oro.';
 comment on column public.pve_rangos_historial.modo is 'todo = contaban IA + online; solo_ranked = desde Oro, solo partidas Ranked.';
 
+-- Bot Ranked (inactivo para el sorteo común: solo lo crea ranked_bot; en la partida juega con dificultad 6 = Maestro).
+insert into public.pve_bots (id, nombre, dificultad, estilo, activo)
+  values ('ranked_maestro', 'Maledict-IA · Maestro', 5, 'estrategico', false)
+  on conflict (id) do update set activo = false;
+
 create index if not exists partidas_ranked_idx on public.partidas (ranked) where ranked;
 create index if not exists pve_partidas_ranked_idx on public.pve_partidas (ranked) where ranked;
 

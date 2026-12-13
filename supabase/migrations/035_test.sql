@@ -47,7 +47,7 @@ begin
   out := out || format(E'5 casual cuenta U1=%s U3=%s\n', c.cuenta_rango_a, c.cuenta_rango_b);
   -- 6) Bot común: U1 (Oro) no cuenta.
   insert into public.pve_partidas (usuario, bot, nombre_bot, dificultad, estilo, prueba, mazo_jugador, mazo_bot, semilla)
-    values (u1, 'x', 'x', 4, 'equilibrado', false, '[]', '[]', 1) returning id into pv;
+    values (u1, 'bot_4_equilibrado_1', 'x', 4, 'equilibrado', false, '[]', '[]', 1) returning id into pv;
   update public.pve_partidas set estado = 'finalizada', resultado = 'victoria', finalizada = now() where id = pv;
   out := out || format(E'6 bot común U1 cuenta=%s\n', (select cuenta_rango from public.pve_partidas where id = pv));
   -- 7) Conteo del período de U1: 1 partida (la Ranked), 1 victoria.
