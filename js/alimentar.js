@@ -32,6 +32,9 @@ let estado = null;        // donante_estado()
 let ranking = [];
 let aviso = null;         // { texto, ok }
 let monto = 5;
+let otro = false;          // eligió "Otro monto"
+let montoOtro = '';
+const DON_MIN = 1, DON_MAX = 500;   // mismo límite que valida el servidor (luna-crear-orden)
 let acepta = false;
 let visible = true;
 let herramienta = 'dados';
@@ -154,18 +157,22 @@ function dibujarDonar() {
   }
   el.innerHTML = `${cabeza}
     ${donante ? `<p class="alim-sello">Sos Mecenas de Maledicta${estado?.posicion ? ` · puesto #${estado.posicion} en el muro` : ''}. ¡Gracias!</p>` : ''}
-    <div class="alim-montos" role="group" aria-label="Monto de la donación">
-      ${MONTOS.map((m) => `<button type="button" class="alim-monto${Number(monto) === m ? ' on' : ''}" data-al-monto="${m}">${m} USD</button>`).join('')}
+    <div class="alim-montos" role="radiogroup" aria-label="Monto de la donación">
+      ${MONTOS.map((m) => `<button type="button" role="radio" aria-checked="${!otro && Number(monto) === m}" class="alim-monto${!otro && Number(monto) === m ? ' on' : ''}" data-al-monto="${m}">${m} USD</button>`).join('')}
+      <button type="button" role="radio" aria-checked="${otro}" class="alim-monto${otro ? ' on' : ''}" data-al-monto="otro">Otro monto</button>
     </div>
-    <label class="alim-otro">Otro monto
-      <span><input id="al-monto" type="number" min="1" max="500" step="1" value="${esc(monto)}" inputmode="decimal"> USD</span>
+    ${otro ? `<label class="alim-otro">Escribí el monto (de ${DON_MIN} a ${DON_MAX} USD)
+      <span><input id="al-monto" type="text" value="${esc(montoOtro)}" inputmode="decimal" autocomplete="off" maxlength="8" placeholder="Ej.: 15"> USD</span>
     </label>
+    <p class="alim-error" id="al-monto-error" role="alert"></p>` : ''}
     <label class="alim-check"><input type="checkbox" id="al-acepta" ${acepta ? 'checked' : ''}>
       <span>Entiendo que es una donación voluntaria para mantener el servidor, que no da ventajas en el juego y que no se devuelve salvo error de cobro.</span></label>
     <label class="alim-check"><input type="checkbox" id="al-visible" ${visible ? 'checked' : ''}>
       <span>Mostrar mi nombre en el Muro de Mecenas.</span></label>
-    <button class="action-btn alim-boton" type="button" data-al="donar" ${ocupado ? 'disabled' : ''}>${ocupado ? 'Abriendo PayPal…' : 'Donar con PayPal'}</button>
+    <button class="action-btn alim-boton" type="button" data-al="donar" id="al-boton-donar" ${ocupado ? 'disabled' : ''}>${ocupado ? 'Abriendo PayPal…' : 'Donar con PayPal'}</button>
+    <p class="alim-error" id="al-donar-error" role="alert"></p>
     <p class="alim-pie">El cobro lo hace PayPal. Tu donación se confirma recién cuando PayPal avisa que el pago se completó.</p>`;
+  if (otro) revisarMonto(String(montoOtro).trim() !== '');
 }
 
 function dibujarMuro() {
@@ -309,10 +316,40 @@ async function usarHerramienta(tipo) {
   }
 }
 
+/** Monto elegido y, si no sirve, por qué (mismo límite que el servidor). */
+function montoElegido() {
+  if (!otro) return { m: Number(monto), error: '' };
+  const texto = String(montoOtro ?? '').trim().replace(',', '.');
+  if (!texto) return { m: null, error: 'Escribí cuánto querés donar.' };
+  const m = Number(texto);
+  if (!Number.isFinite(m)) return { m: null, error: 'Escribí solo números (por ejemplo 15 o 7.50).' };
+  if (m < DON_MIN) return { m: null, error: `El mínimo es ${DON_MIN} USD.` };
+  if (m > DON_MAX) return { m: null, error: `El máximo por donación es ${DON_MAX} USD.` };
+  if (Math.round(m * 100) !== Math.round(m * 1000) / 10) return { m: null, error: 'Usá como mucho 2 decimales (por ejemplo 7.50).' };
+  return { m: Math.round(m * 100) / 100, error: '' };
+}
+
+/** Actualiza el mensaje del monto y el botón sin redibujar (no se pierde lo que se está escribiendo). */
+function revisarMonto(mostrarError) {
+  const { error } = montoElegido();
+  const el = $('al-monto-error');
+  if (el) el.textContent = mostrarError ? error : '';
+  $('al-monto')?.setAttribute('aria-invalid', error ? 'true' : 'false');
+  const boton = $('al-boton-donar');
+  if (boton && !ocupado) boton.classList.toggle('apagado', !!error);
+  return !error;
+}
+
+function errorDonar(texto) {
+  const el = $('al-donar-error');
+  if (el) el.textContent = texto;
+}
+
 async function donar() {
-  const m = Math.round(Number($('al-monto')?.value || monto) * 100) / 100;
-  if (!(m >= 1 && m <= 500)) { aviso = { texto: 'La donación va de 1 a 500 USD.', ok: false }; dibujarAviso(); return; }
-  if (!$('al-acepta')?.checked) { aviso = { texto: 'Marcá que entendés las condiciones de la donación.', ok: false }; dibujarAviso(); return; }
+  const { m, error } = montoElegido();
+  if (error) { revisarMonto(true); errorDonar(error); $('al-monto')?.focus(); return; }
+  if (!$('al-acepta')?.checked) { errorDonar('Marcá que entendés las condiciones de la donación.'); return; }
+  errorDonar('');
   ocupado = true;
   dibujarDonar();
   try {
@@ -326,6 +363,7 @@ async function donar() {
     ocupado = false;
     aviso = { texto: err.message || 'No se pudo iniciar la donación.', ok: false };
     dibujar();
+    errorDonar(aviso.texto);
   }
 }
 
@@ -343,7 +381,22 @@ function delegar() {
       setTimeout(() => d?.classList.remove('alim-resalta'), 1600);
       return;
     }
-    if (t.dataset.alMonto) { monto = Number(t.dataset.alMonto); acepta = !!$('al-acepta')?.checked; dibujarDonar(); return; }
+    if (t.dataset.alMonto) {
+      acepta = !!$('al-acepta')?.checked;
+      visible = !!($('al-visible')?.checked ?? visible);
+      if (t.dataset.alMonto === 'otro') {
+        otro = true;
+        dibujarDonar();
+        const inp = $('al-monto');
+        inp?.focus();
+        revisarMonto(false);
+      } else {
+        otro = false;
+        monto = Number(t.dataset.alMonto);
+        dibujarDonar();
+      }
+      return;
+    }
     if (t.dataset.alTab) { herramienta = t.dataset.alTab; resultado = null; dibujarTools(); return; }
     if (t.dataset.alCopiar) {
       try { await navigator.clipboard.writeText(t.dataset.alCopiar); t.textContent = 'Copiado'; } catch { /* sin portapapeles */ }
@@ -352,10 +405,19 @@ function delegar() {
     if (t.dataset.al === 'entrar') { const l = await cargarLib(); l.entrarConDiscord(SITIO + '?alimentar=1'); }
     if (t.dataset.al === 'donar') donar();
   });
+  document.addEventListener('input', (ev) => {
+    if (!abierto || ev.target.id !== 'al-monto') return;
+    montoOtro = ev.target.value;
+    errorDonar('');
+    revisarMonto(true);
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (abierto && ev.target.id === 'al-monto' && ev.key === 'Enter') { ev.preventDefault(); donar(); }
+  });
   document.addEventListener('change', (ev) => {
     if (!abierto) return;
     if (ev.target.id === 'al-acepta') acepta = ev.target.checked;
-    if (ev.target.id === 'al-monto') monto = ev.target.value;
+    if (ev.target.id === 'al-monto') { montoOtro = ev.target.value; revisarMonto(true); }
     if (ev.target.id === 'al-visible') {
       visible = ev.target.checked;
       if (sesion && estado) cargarLib().then((l) => l.db.rpc('donante_visible', { p_visible: visible })).then(() => refrescar());

@@ -26,6 +26,10 @@
 .alim-check{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;color:var(--muted);font-size:14px;position:relative;cursor:pointer}
 .alim-check input{margin-top:3px;width:18px;height:18px;accent-color:var(--al-fuego);flex:none}
 .alim-boton{width:100%;margin-top:6px;position:relative}
+.alim-boton.apagado{opacity:.55;filter:saturate(.5)}
+.alim-error{margin:-4px 0 10px;min-height:0;color:var(--danger);font-size:14px;position:relative}
+.alim-error:empty{display:none}
+.alim-otro input[aria-invalid="true"]{border-color:rgba(255,157,157,.7)}
 .alim-pie{margin:10px 0 0;color:var(--soft);font-size:12px;position:relative}
 .alim-muro{position:sticky;top:16px}
 .alim-muro-head{display:flex;gap:14px;align-items:center;margin-bottom:14px}
