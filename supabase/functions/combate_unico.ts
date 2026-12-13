@@ -2,7 +2,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 // Generado desde el proyecto de Godot (resources/cards, data/keywords, data/grimorio, data/configuration).
 // No editar a mano: regenerar con tools/generar_datos_servidor.py
-export const DATOS = {"cartas":{"aethelon":{"n":"Aethelon","t":0,"r":0,"c":2,"a":190,"h":470,"d":35,"k":["represalia"],"v":0,"tt":1},"dalia_drake":{"n":"Dalia Drake","t":0,"r":1,"c":3,"a":260,"h":550,"d":55,"k":["drenaje"],"v":0,"tt":1},"hoar":{"n":"Hoar","t":0,"r":2,"c":4,"a":315,"h":680,"d":75,"k":["sangrado","guardia_real"],"v":0,"tt":1},"khazareth":{"n":"Khazareth","t":0,"r":0,"c":1,"a":135,"h":350,"d":30,"k":["represalia"],"v":0,"tt":1},"lyra_de_aelthiriel":{"n":"Lyra de Aelthiriel","t":0,"r":3,"c":5,"a":405,"h":840,"d":85,"k":["drenaje","aturdimiento","proteccion"],"v":0,"tt":1},"noire":{"n":"Noire","t":0,"r":3,"c":4,"a":340,"h":740,"d":80,"k":["furia","absorcion","perdida_de_mana"],"v":0,"tt":1},"obita_malverna_grimmbook":{"n":"Óbita Malverna Grimmbook","t":0,"r":0,"c":1,"a":130,"h":330,"d":25,"k":["bloqueo"],"v":0,"tt":1},"seth_darkheart":{"n":"Seth Darkheart","t":0,"r":3,"c":5,"a":380,"h":840,"d":95,"k":["drenaje","sangrado","generacion_de_mana"],"v":0,"tt":1},"yukki":{"n":"Yukki","t":0,"r":0,"c":1,"a":150,"h":370,"d":35,"k":["ejecucion"],"v":0,"tt":1},"arco_curvo":{"n":"Arco Curvo","t":3,"r":1,"c":1,"a":80,"h":30,"d":5,"k":["absorcion"],"v":0,"tt":1},"arenas_devoradoras":{"n":"Arenas Devoradoras","t":5,"r":0,"c":1,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"avalancha_del_norte":{"n":"Avalancha del Norte","t":4,"r":2,"c":3,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"boveda_de_granito":{"n":"Bóveda de Granito","t":4,"r":0,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"caden":{"n":"Caden","t":0,"r":0,"c":2,"a":180,"h":460,"d":40,"k":["proteccion"],"v":0,"tt":1},"cadenas_subterraneas":{"n":"Cadenas Subterráneas","t":5,"r":1,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"cenizas_del_cataclismo":{"n":"Cenizas del Cataclismo","t":4,"r":2,"c":3,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"cristales_explosivos":{"n":"Cristales Explosivos","t":5,"r":2,"c":3,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"cristalizacion_terrenal":{"n":"Cristalización Terrenal","t":4,"r":0,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"daga_de_guerra":{"n":"Daga de Guerra","t":3,"r":1,"c":1,"a":80,"h":0,"d":15,"k":["represalia"],"v":0,"tt":1},"descomposicion_del_suelo":{"n":"Descomposición del Suelo","t":4,"r":1,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"deshielo_primordial":{"n":"Deshielo Primordial","t":4,"r":0,"c":1,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"dominio_de_las_dunas":{"n":"Dominio de las Dunas","t":4,"r":0,"c":1,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"dominio_elemental":{"n":"Dominio Elemental","t":4,"r":3,"c":4,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"el_samurai_viajero":{"n":"El Samurai Viajero","t":0,"r":2,"c":4,"a":310,"h":670,"d":75,"k":["resistencia","bloqueo"],"v":0,"tt":1},"emboscada_del_norte":{"n":"Emboscada del Norte","t":5,"r":2,"c":3,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"erupcion_del_abismo":{"n":"Erupción del Abismo","t":4,"r":1,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"espada_dentada":{"n":"Espada Dentada","t":3,"r":0,"c":1,"a":35,"h":10,"d":15,"k":["ejecucion"],"v":0,"tt":1},"espada_serrada":{"n":"Espada Serrada","t":3,"r":3,"c":1,"a":120,"h":120,"d":25,"k":["congelacion","escudo"],"v":0,"tt":1},"espejo_de_escarcha":{"n":"Espejo de Escarcha","t":5,"r":3,"c":3,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"espinas_del_exilio":{"n":"Espinas del Exilio","t":4,"r":0,"c":1,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"espinas_del_pantano":{"n":"Espinas del Pantano","t":5,"r":0,"c":1,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"fango_corrosivo":{"n":"Fango Corrosivo","t":5,"r":0,"c":1,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"fosa_pantanosa":{"n":"Fosa Pantanosa","t":5,"r":1,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"fragmentos_de_hielo":{"n":"Fragmentos de Hielo","t":5,"r":0,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"furia_de_las_profundidades":{"n":"Furia de las Profundidades","t":4,"r":1,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"garrote_con_clavos":{"n":"Garrote con Clavos","t":3,"r":0,"c":1,"a":50,"h":10,"d":5,"k":["represalia"],"v":0,"tt":1},"grieta_ardiente":{"n":"Grieta Ardiente","t":5,"r":1,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"hacha_de_doble_filo":{"n":"Hacha de Doble Filo","t":3,"r":2,"c":1,"a":100,"h":70,"d":10,"k":["congelacion"],"v":0,"tt":1},"hermana_sofia":{"n":"Hermana Sofía","t":0,"r":3,"c":4,"a":355,"h":810,"d":50,"k":["represalia","bloqueo","ejecucion"],"v":0,"tt":1},"hielo_quebradizo":{"n":"Hielo Quebradizo","t":5,"r":0,"c":1,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"hoz_de_guerra":{"n":"Hoz de Guerra","t":3,"r":0,"c":1,"a":40,"h":60,"d":0,"k":["quemadura"],"v":0,"tt":1},"hua":{"n":"Hua","t":0,"r":0,"c":2,"a":180,"h":420,"d":30,"k":["invulnerabilidad"],"v":0,"tt":1},"idril":{"n":"Idril","t":0,"r":0,"c":1,"a":135,"h":340,"d":20,"k":["drenaje_arcano"],"v":0,"tt":1},"inubriel":{"n":"Inubriel","t":0,"r":0,"c":1,"a":125,"h":310,"d":25,"k":["invulnerabilidad"],"v":0,"tt":1},"kara_vorn":{"n":"Kara Vorn","t":0,"r":1,"c":3,"a":260,"h":550,"d":60,"k":["perdida_de_mana"],"v":0,"tt":1},"la_boca_de_la_tierra":{"n":"La Boca de la Tierra","t":5,"r":3,"c":4,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"ladera_traicionera":{"n":"Ladera Traicionera","t":5,"r":0,"c":1,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"lago_le_garde":{"n":"Lago Le'Garde","t":0,"r":0,"c":1,"a":150,"h":370,"d":25,"k":["venganza"],"v":0,"tt":1},"lanza_de_guerra":{"n":"Lanza de Guerra","t":3,"r":2,"c":1,"a":85,"h":0,"d":35,"k":["represalia"],"v":0,"tt":1},"laurel":{"n":"Laurel","t":0,"r":2,"c":3,"a":265,"h":570,"d":60,"k":["fanatismo","proteccion"],"v":0,"tt":1},"llama_subterranea":{"n":"Llama Subterránea","t":4,"r":0,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"llamado_del_geiser":{"n":"Llamado del Géiser","t":4,"r":1,"c":3,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"lluvia_torrencial":{"n":"Lluvia Torrencial","t":4,"r":0,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"losa_desprendida":{"n":"Losa Desprendida","t":5,"r":1,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"lucce":{"n":"Lucce","t":0,"r":2,"c":3,"a":255,"h":580,"d":55,"k":["formacion","guardia_real"],"v":0,"tt":1},"lucce_prime":{"n":"Lucce Prime","t":0,"r":3,"c":4,"a":340,"h":710,"d":65,"k":["inmunidad","perdida_de_mana","formacion"],"v":0,"tt":1},"lucien_valtor":{"n":"Lucien Valtor","t":0,"r":3,"c":4,"a":335,"h":720,"d":75,"k":["interes","ultimo_aliento","formacion"],"v":0,"tt":1},"maldicion_del_permafrost":{"n":"Maldición del Permafrost","t":4,"r":2,"c":3,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"mandibulas_del_cazador":{"n":"Mandíbulas del Cazador","t":5,"r":0,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"mangual":{"n":"Mangual","t":3,"r":0,"c":1,"a":30,"h":20,"d":15,"k":["quemadura"],"v":0,"tt":1},"manto_de_nieve":{"n":"Manto de Nieve","t":4,"r":0,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"marea_congelante":{"n":"Marea Congelante","t":4,"r":2,"c":3,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"martillo_de_guerra":{"n":"Martillo de Guerra","t":3,"r":1,"c":1,"a":65,"h":50,"d":10,"k":["resistencia"],"v":0,"tt":1},"mayne_asceor":{"n":"Mayne Asceor","t":0,"r":0,"c":1,"a":145,"h":320,"d":30,"k":["inmunidad"],"v":0,"tt":1},"maza_de_puas":{"n":"Maza de Púas","t":3,"r":0,"c":1,"a":35,"h":0,"d":15,"k":["drenaje_arcano"],"v":0,"tt":1},"morgana_lacroix":{"n":"Morgana LaCroix","t":0,"r":1,"c":2,"a":210,"h":480,"d":40,"k":["ejecucion"],"v":0,"tt":1},"niebla_venenosa":{"n":"Niebla Venenosa","t":5,"r":1,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"nina":{"n":"Nina","t":0,"r":0,"c":2,"a":185,"h":460,"d":30,"k":["furia"],"v":0,"tt":1},"pantano_de_los_condenados":{"n":"Pantano de los Condenados","t":4,"r":0,"c":1,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"placa_de_congelacion":{"n":"Placa de Congelación","t":5,"r":0,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"pozo_de_estacas":{"n":"Pozo de Estacas","t":5,"r":1,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"prision_de_escarcha":{"n":"Prisión de Escarcha","t":4,"r":0,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"querubin":{"n":"Toby el Querubín","t":0,"r":0,"c":0,"a":100,"h":250,"d":50,"k":["bloqueo"],"v":0,"tt":1},"raices_del_viejo_mundo":{"n":"Raíces del Viejo Mundo","t":4,"r":0,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"raices_traicioneras":{"n":"Raíces Traicioneras","t":5,"r":0,"c":1,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"roca_pendular":{"n":"Roca Pendular","t":5,"r":2,"c":3,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"runa_de_combustion":{"n":"Runa de Combustión","t":5,"r":1,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"sello_del_destierro":{"n":"Sello del Destierro","t":5,"r":2,"c":3,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"sepulcro_de_hielo":{"n":"Sepulcro de Hielo","t":5,"r":2,"c":3,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"sepultura_de_arena":{"n":"Sepultura de Arena","t":4,"r":1,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"tefi":{"n":"Tefi","t":0,"r":0,"c":2,"a":200,"h":470,"d":40,"k":["guardia_real"],"v":0,"tt":1},"terremoto_colosal":{"n":"Terremoto Colosal","t":4,"r":3,"c":4,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"tierra_maldita":{"n":"Tierra Maldita","t":5,"r":2,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"tormenta_de_arena":{"n":"Tormenta de Arena","t":4,"r":1,"c":3,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"tridente":{"n":"Tridente","t":3,"r":1,"c":1,"a":75,"h":50,"d":5,"k":["quemadura"],"v":0,"tt":1},"velo_de_escarcha":{"n":"Velo de Escarcha","t":4,"r":0,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"vespera_noctis":{"n":"Vespera Noctis","t":0,"r":1,"c":2,"a":210,"h":470,"d":35,"k":["bloqueo"],"v":0,"tt":1},"veyra_voss":{"n":"Veyra Voss","t":0,"r":1,"c":2,"a":210,"h":440,"d":50,"k":["escudo"],"v":0,"tt":1},"vidar":{"n":"Vidar","t":0,"r":1,"c":2,"a":215,"h":470,"d":35,"k":["formacion"],"v":0,"tt":1},"vidar_lycan":{"n":"Vidar Lycan","t":0,"r":2,"c":4,"a":310,"h":670,"d":60,"k":["guardia_real","inmunidad"],"v":0,"tt":1},"vientos_del_desierto":{"n":"Vientos del Desierto","t":4,"r":1,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"vortice_de_arena":{"n":"Vórtice de Arena","t":5,"r":1,"c":2,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"vyke":{"n":"Vyke","t":0,"r":0,"c":2,"a":190,"h":430,"d":40,"k":["veneno"],"v":0,"tt":1},"yukiro":{"n":"Yukiro","t":0,"r":1,"c":2,"a":215,"h":470,"d":35,"k":["ejecucion"],"v":0,"tt":1},"zhaerys":{"n":"Zhaerys","t":0,"r":1,"c":2,"a":200,"h":470,"d":40,"k":["saciedad"],"v":0,"tt":1}},"kw_valor":{"embestida":0,"vinculo":0,"regeneracion":50,"veneno":40,"sangrado":40,"maldicion":0,"proteccion":30,"escudo":100,"resistencia":0,"inmunidad":0,"aturdimiento":0,"congelacion":0,"quemadura":50,"sacrificio":0,"resurreccion":0,"invocacion":0,"destierro":0,"robo":1,"descarte":0,"exploracion":0,"perforacion":0,"drenaje":0,"represalia":50,"contraataque":0,"furia":80,"sigilo":0,"acecho":0,"dominacion":0,"transformacion":0,"evolucion":0,"absorcion":20,"eco":0,"replica":0,"division":0,"descomposicion":0,"purificacion":0,"corrupcion":0,"posesion":0,"saciedad":60,"invulnerabilidad":0,"despertar":0,"ultimo_aliento":80,"herencia":0,"venganza":40,"acumulacion":0,"canalizacion":0,"ritual":0,"desgarramiento":20,"anulacion":0,"apocalipsis":0,"absorcion_de_mana":1,"generacion_de_mana":1,"perdida_de_mana":1,"conversion":0,"sobrecarga":0,"ahorro":0,"tributo":0,"reserva_arcana":0,"drenaje_arcano":1,"interes":1,"despliegue_adyacente":0,"invocacion_celestial":0,"portal":0,"reubicacion":0,"intercambio":0,"atraccion":0,"repulsion":0,"teletransporte":0,"formacion":30,"flanqueo":0,"guardia_real":30,"intercepcion":0,"enlace_espacial":0,"territorio":0,"ocultamiento":0,"emboscada":0,"vigilancia":0,"preparacion":0,"aceleracion":0,"reaccion":0,"persistencia":0,"adaptacion":0,"replicacion":0,"resonancia":0,"afinidad":0,"devocion":0,"fanatismo":60,"profanacion":0,"bendicion":0,"revelacion":0,"premonicion":0,"presagio":0,"contagio":0,"desvio":0,"bloqueo":0,"desarme":0,"silenciamiento":0,"ejecucion":25,"recompensa":1,"ascension":0},"kw_nombre":{"embestida":"Embestida","vinculo":"Vínculo","regeneracion":"Regeneración","veneno":"Veneno","sangrado":"Sangrado","maldicion":"Maldición","proteccion":"Protección","escudo":"Escudo","resistencia":"Resistencia","inmunidad":"Inmunidad","aturdimiento":"Aturdimiento","congelacion":"Congelación","quemadura":"Quemadura","sacrificio":"Sacrificio","resurreccion":"Resurrección","invocacion":"Invocación","destierro":"Destierro","robo":"Robo","descarte":"Descarte","exploracion":"Exploración","perforacion":"Perforación","drenaje":"Drenaje","represalia":"Represalia","contraataque":"Contraataque","furia":"Furia","sigilo":"Sigilo","acecho":"Acecho","dominacion":"Dominación","transformacion":"Transformación","evolucion":"Evolución","absorcion":"Absorción","eco":"Eco","replica":"Réplica","division":"División","descomposicion":"Descomposición","purificacion":"Purificación","corrupcion":"Corrupción","posesion":"Posesión","saciedad":"Saciedad","invulnerabilidad":"Invulnerabilidad","despertar":"Despertar","ultimo_aliento":"Último Aliento","herencia":"Herencia","venganza":"Venganza","acumulacion":"Acumulación","canalizacion":"Canalización","ritual":"Ritual","desgarramiento":"Desgarramiento","anulacion":"Anulación","apocalipsis":"Apocalipsis","absorcion_de_mana":"Absorción de Maná","generacion_de_mana":"Generación de Maná","perdida_de_mana":"Pérdida de Maná","conversion":"Conversión","sobrecarga":"Sobrecarga","ahorro":"Ahorro","tributo":"Tributo","reserva_arcana":"Reserva Arcana","drenaje_arcano":"Drenaje Arcano","interes":"Interés","despliegue_adyacente":"Despliegue Adyacente","invocacion_celestial":"Invocación Celestial","portal":"Portal","reubicacion":"Reubicación","intercambio":"Intercambio","atraccion":"Atracción","repulsion":"Repulsión","teletransporte":"Teletransporte","formacion":"Formación","flanqueo":"Flanqueo","guardia_real":"Guardia Real","intercepcion":"Intercepción","enlace_espacial":"Enlace Espacial","territorio":"Territorio","ocultamiento":"Ocultamiento","emboscada":"Emboscada","vigilancia":"Vigilancia","preparacion":"Preparación","aceleracion":"Aceleración","reaccion":"Reacción","persistencia":"Persistencia","adaptacion":"Adaptación","replicacion":"Replicación","resonancia":"Resonancia","afinidad":"Afinidad","devocion":"Devoción","fanatismo":"Fanatismo","profanacion":"Profanación","bendicion":"Bendición","revelacion":"Revelación","premonicion":"Premonición","presagio":"Presagio","contagio":"Contagio","desvio":"Desvío","bloqueo":"Bloqueo","desarme":"Desarme","silenciamiento":"Silenciamiento","ejecucion":"Ejecución","recompensa":"Recompensa","ascension":"Ascensión"},"grimorio":{"erupcion_del_abismo":{"logica":"erupcion","terrenos":["tierra","arena","nieve"],"alcance":"casilla","duracion":0,"valores":{"dano":100}},"prision_de_escarcha":{"logica":"prision_escarcha","terrenos":["tierra","fango"],"alcance":"casilla","duracion":0,"valores":{"turnos":1}},"pantano_de_los_condenados":{"logica":"pantano","terrenos":["tierra"],"alcance":"casilla","duracion":3,"valores":{"turnos":1}},"dominio_de_las_dunas":{"logica":"dunas","terrenos":["tierra","nieve"],"alcance":"casilla","duracion":0,"valores":{}},"raices_del_viejo_mundo":{"logica":"raices","terrenos":["tierra"],"alcance":"casilla","duracion":3,"valores":{"turnos":2}},"deshielo_primordial":{"logica":"deshielo","terrenos":["hielo","nieve"],"alcance":"casilla","duracion":2,"valores":{"turnos":1}},"terremoto_colosal":{"logica":"terremoto","terrenos":["tierra","arena","hielo"],"alcance":"cruz","duracion":0,"valores":{"dano":100,"turnos":1}},"avalancha_del_norte":{"logica":"avalancha","terrenos":["nieve"],"alcance":"columna","duracion":0,"valores":{"dano":80,"dano_choque":60}},"tormenta_de_arena":{"logica":"tormenta","terrenos":["tierra","arena","nieve"],"alcance":"3x3","duracion":2,"valores":{"porcentaje":30}},"lluvia_torrencial":{"logica":"lluvia","terrenos":["tierra","arena"],"alcance":"cruz","duracion":0,"valores":{}},"maldicion_del_permafrost":{"logica":"permafrost","terrenos":["tierra","fango"],"alcance":"cruz","duracion":3,"valores":{"turnos":3}},"llamado_del_geiser":{"logica":"geiser","terrenos":["tierra","nieve"],"alcance":"casilla","duracion":0,"valores":{"dano":120,"dano_cercano":60}},"manto_de_nieve":{"logica":"manto_nieve","terrenos":["tierra","arena"],"alcance":"3x3","duracion":3,"valores":{"turnos":1}},"furia_de_las_profundidades":{"logica":"pozo","terrenos":["fango"],"alcance":"casilla","duracion":0,"valores":{"turnos":2}},"cristalizacion_terrenal":{"logica":"cristal","terrenos":["tierra"],"alcance":"casilla","duracion":3,"valores":{"defensa":60}},"vientos_del_desierto":{"logica":"vientos","terrenos":["arena"],"alcance":"cruz","duracion":0,"valores":{}},"llama_subterranea":{"logica":"llama","terrenos":["tierra","volcanico"],"alcance":"casilla","duracion":2,"valores":{"dano":60}},"marea_congelante":{"logica":"marea","terrenos":["fango"],"alcance":"cruz","duracion":0,"valores":{"turnos":1}},"espinas_del_exilio":{"logica":"espinas","terrenos":["tierra","fango"],"alcance":"casilla","duracion":3,"valores":{"dano":60}},"sepultura_de_arena":{"logica":"sepultura","terrenos":["tierra","arena","nieve","fango"],"alcance":"casilla","duracion":0,"valores":{"turnos":2}},"boveda_de_granito":{"logica":"muralla","terrenos":["tierra"],"alcance":"casilla","duracion":3,"valores":{}},"velo_de_escarcha":{"logica":"velo","terrenos":["tierra","fango","nieve","arena","hielo"],"alcance":"fila3","duracion":3,"valores":{}},"descomposicion_del_suelo":{"logica":"descomposicion","terrenos":["tierra"],"alcance":"casilla","duracion":3,"valores":{"dano":50}},"cenizas_del_cataclismo":{"logica":"cenizas","terrenos":["tierra","volcanico","arena","nieve","fango","hielo"],"alcance":"3x3","duracion":2,"valores":{"porcentaje":30}},"dominio_elemental":{"logica":"dominio","terrenos":["tierra","fango","nieve","arena","hielo","volcanico"],"alcance":"fila3","duracion":0,"valores":{}},"mandibulas_del_cazador":{"logica":"mandibulas","terrenos":["tierra","nieve","arena"],"alcance":"casilla","duracion":0,"valores":{"dano":80,"turnos":2}},"hielo_quebradizo":{"logica":"hielo_quebradizo","terrenos":["hielo","nieve"],"alcance":"casilla","duracion":0,"valores":{"dano":60,"turnos":2}},"fosa_pantanosa":{"logica":"fosa","terrenos":["fango"],"alcance":"casilla","duracion":0,"valores":{"turnos":2}},"runa_de_combustion":{"logica":"runa","terrenos":["tierra","arena"],"alcance":"casilla","duracion":0,"valores":{"dano":100,"dano_cercano":50}},"emboscada_del_norte":{"logica":"emboscada","terrenos":["nieve"],"alcance":"casilla","duracion":0,"valores":{"dano":60}},"arenas_devoradoras":{"logica":"arenas","terrenos":["arena"],"alcance":"casilla","duracion":0,"valores":{"dano":60,"turnos":1}},"raices_traicioneras":{"logica":"raices_trampa","terrenos":["tierra"],"alcance":"casilla","duracion":0,"valores":{"turnos":2}},"losa_desprendida":{"logica":"losa","terrenos":["tierra"],"alcance":"casilla","duracion":2,"valores":{"dano":80}},"espinas_del_pantano":{"logica":"espinas_pantano","terrenos":["fango"],"alcance":"casilla","duracion":0,"valores":{"dano":80}},"cristales_explosivos":{"logica":"cristales","terrenos":["tierra","nieve"],"alcance":"casilla","duracion":0,"valores":{"dano":90}},"placa_de_congelacion":{"logica":"placa","terrenos":["tierra","fango"],"alcance":"casilla","duracion":0,"valores":{"dano":40,"turnos":1}},"grieta_ardiente":{"logica":"grieta","terrenos":["tierra"],"alcance":"casilla","duracion":0,"valores":{"dano":120}},"pozo_de_estacas":{"logica":"estacas","terrenos":["tierra","arena"],"alcance":"casilla","duracion":0,"valores":{"dano":150}},"niebla_venenosa":{"logica":"niebla","terrenos":["fango","tierra"],"alcance":"casilla","duracion":0,"valores":{"turnos":3}},"sello_del_destierro":{"logica":"destierro","terrenos":["tierra","fango","hielo","nieve","arena","volcanico"],"alcance":"casilla","duracion":0,"valores":{}},"ladera_traicionera":{"logica":"ladera","terrenos":["nieve","arena"],"alcance":"casilla","duracion":0,"valores":{"dano":40}},"cadenas_subterraneas":{"logica":"cadenas","terrenos":["tierra","fango"],"alcance":"casilla","duracion":0,"valores":{"turnos":2}},"fragmentos_de_hielo":{"logica":"fragmentos","terrenos":["hielo","nieve"],"alcance":"casilla","duracion":0,"valores":{"dano":70}},"fango_corrosivo":{"logica":"corrosivo","terrenos":["fango"],"alcance":"casilla","duracion":3,"valores":{"defensa":25}},"roca_pendular":{"logica":"roca","terrenos":["tierra"],"alcance":"casilla","duracion":0,"valores":{"dano":100}},"vortice_de_arena":{"logica":"vortice","terrenos":["arena"],"alcance":"casilla","duracion":0,"valores":{}},"espejo_de_escarcha":{"logica":"espejo","terrenos":["hielo"],"alcance":"casilla","duracion":0,"valores":{"dano":80}},"tierra_maldita":{"logica":"maldita","terrenos":["tierra"],"alcance":"casilla","duracion":3,"valores":{"ataque":30}},"sepulcro_de_hielo":{"logica":"sepulcro","terrenos":["nieve","hielo"],"alcance":"casilla","duracion":0,"valores":{"turnos":2}},"la_boca_de_la_tierra":{"logica":"boca","terrenos":["tierra","fango","arena"],"alcance":"casilla","duracion":0,"valores":{"turnos":2}}},"grimorio_config":{"max_trampas_por_jugador":4},"terrenos":{"tierra":["Tierra",0],"fango":["Fango",0],"hielo":["Hielo",0],"nieve":["Nieve",0],"arena":["Arena",0],"volcanico":["Volcánico",8]},"config":{"starting_life":1000,"starting_mana":0,"mana_per_turn":2,"mana_per_sold_card":2,"max_sells_per_turn":3,"mana_per_kill":1,"equipment_cost":1,"starting_hand":5,"draw_per_turn":1,"draw_on_first_turn":true,"magic_zone_slots":5,"draw_for_mana_cost":2,"turn_time_seconds":180}} as const;
+export const DATOS = {"cartas":{"aethelon":{"n":"Aethelon","t":0,"r":0,"c":2,"a":190,"h":470,"d":35,"k":["represalia"],"v":0,"tt":1},"dalia_drake":{"n":"Dalia Drake","t":0,"r":1,"c":3,"a":260,"h":550,"d":55,"k":["drenaje"],"v":0,"tt":1},"hoar":{"n":"Hoar","t":0,"r":2,"c":4,"a":315,"h":680,"d":75,"k":["sangrado","guardia_real"],"v":0,"tt":1},"khazareth":{"n":"Khazareth","t":0,"r":0,"c":1,"a":135,"h":350,"d":30,"k":["represalia"],"v":0,"tt":1},"lyra_de_aelthiriel":{"n":"Lyra de Aelthiriel","t":0,"r":3,"c":5,"a":405,"h":840,"d":85,"k":["drenaje","aturdimiento","proteccion"],"v":0,"tt":1},"noire":{"n":"Noire","t":0,"r":3,"c":4,"a":340,"h":740,"d":80,"k":["furia","absorcion","perdida_de_mana"],"v":0,"tt":1},"obita_malverna_grimmbook":{"n":"Óbita Malverna Grimmbook","t":0,"r":0,"c":1,"a":130,"h":330,"d":25,"k":["bloqueo"],"v":0,"tt":1},"seth_darkheart":{"n":"Seth Darkheart","t":0,"r":3,"c":5,"a":380,"h":840,"d":95,"k":["drenaje","sangrado","generacion_de_mana"],"v":0,"tt":1},"yukki":{"n":"Yukki","t":0,"r":0,"c":1,"a":150,"h":370,"d":35,"k":["ejecucion"],"v":0,"tt":1},"arco_curvo":{"n":"Arco Curvo","t":3,"r":1,"c":1,"a":80,"h":30,"d":5,"k":["absorcion"],"v":0,"tt":1},"arenas_devoradoras":{"n":"Arenas Devoradoras","t":5,"r":0,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"avalancha_del_norte":{"n":"Avalancha del Norte","t":4,"r":2,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"boveda_de_granito":{"n":"Bóveda de Granito","t":4,"r":0,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"caden":{"n":"Caden","t":0,"r":0,"c":2,"a":180,"h":460,"d":40,"k":["proteccion"],"v":0,"tt":1},"cadenas_subterraneas":{"n":"Cadenas Subterráneas","t":5,"r":1,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"cenizas_del_cataclismo":{"n":"Cenizas del Cataclismo","t":4,"r":2,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"cristales_explosivos":{"n":"Cristales Explosivos","t":5,"r":2,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"cristalizacion_terrenal":{"n":"Cristalización Terrenal","t":4,"r":0,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"daga_de_guerra":{"n":"Daga de Guerra","t":3,"r":1,"c":1,"a":80,"h":0,"d":15,"k":["represalia"],"v":0,"tt":1},"descomposicion_del_suelo":{"n":"Descomposición del Suelo","t":4,"r":1,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"deshielo_primordial":{"n":"Deshielo Primordial","t":4,"r":0,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"dominio_de_las_dunas":{"n":"Dominio de las Dunas","t":4,"r":0,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"dominio_elemental":{"n":"Dominio Elemental","t":4,"r":3,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"el_samurai_viajero":{"n":"El Samurai Viajero","t":0,"r":2,"c":4,"a":310,"h":670,"d":75,"k":["resistencia","bloqueo"],"v":0,"tt":1},"emboscada_del_norte":{"n":"Emboscada del Norte","t":5,"r":2,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"erupcion_del_abismo":{"n":"Erupción del Abismo","t":4,"r":1,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"espada_dentada":{"n":"Espada Dentada","t":3,"r":0,"c":1,"a":35,"h":10,"d":15,"k":["ejecucion"],"v":0,"tt":1},"espada_serrada":{"n":"Espada Serrada","t":3,"r":3,"c":1,"a":120,"h":120,"d":25,"k":["congelacion","escudo"],"v":0,"tt":1},"espejo_de_escarcha":{"n":"Espejo de Escarcha","t":5,"r":3,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"espinas_del_exilio":{"n":"Espinas del Exilio","t":4,"r":0,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"espinas_del_pantano":{"n":"Espinas del Pantano","t":5,"r":0,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"fango_corrosivo":{"n":"Fango Corrosivo","t":5,"r":0,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"fosa_pantanosa":{"n":"Fosa Pantanosa","t":5,"r":1,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"fragmentos_de_hielo":{"n":"Fragmentos de Hielo","t":5,"r":0,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"furia_de_las_profundidades":{"n":"Furia de las Profundidades","t":4,"r":1,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"garrote_con_clavos":{"n":"Garrote con Clavos","t":3,"r":0,"c":1,"a":50,"h":10,"d":5,"k":["represalia"],"v":0,"tt":1},"grieta_ardiente":{"n":"Grieta Ardiente","t":5,"r":1,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"hacha_de_doble_filo":{"n":"Hacha de Doble Filo","t":3,"r":2,"c":1,"a":100,"h":70,"d":10,"k":["congelacion"],"v":0,"tt":1},"hermana_sofia":{"n":"Hermana Sofía","t":0,"r":3,"c":4,"a":355,"h":810,"d":50,"k":["represalia","bloqueo","ejecucion"],"v":0,"tt":1},"hielo_quebradizo":{"n":"Hielo Quebradizo","t":5,"r":0,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"hoz_de_guerra":{"n":"Hoz de Guerra","t":3,"r":0,"c":1,"a":40,"h":60,"d":0,"k":["quemadura"],"v":0,"tt":1},"hua":{"n":"Hua","t":0,"r":0,"c":2,"a":180,"h":420,"d":30,"k":["invulnerabilidad"],"v":0,"tt":1},"idril":{"n":"Idril","t":0,"r":0,"c":1,"a":135,"h":340,"d":20,"k":["drenaje_arcano"],"v":0,"tt":1},"inubriel":{"n":"Inubriel","t":0,"r":0,"c":1,"a":125,"h":310,"d":25,"k":["invulnerabilidad"],"v":0,"tt":1},"kara_vorn":{"n":"Kara Vorn","t":0,"r":1,"c":3,"a":260,"h":550,"d":60,"k":["perdida_de_mana"],"v":0,"tt":1},"la_boca_de_la_tierra":{"n":"La Boca de la Tierra","t":5,"r":3,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"ladera_traicionera":{"n":"Ladera Traicionera","t":5,"r":0,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"lago_le_garde":{"n":"Lago Le'Garde","t":0,"r":0,"c":1,"a":150,"h":370,"d":25,"k":["venganza"],"v":0,"tt":1},"lanza_de_guerra":{"n":"Lanza de Guerra","t":3,"r":2,"c":1,"a":85,"h":0,"d":35,"k":["represalia"],"v":0,"tt":1},"laurel":{"n":"Laurel","t":0,"r":2,"c":3,"a":265,"h":570,"d":60,"k":["fanatismo","proteccion"],"v":0,"tt":1},"llama_subterranea":{"n":"Llama Subterránea","t":4,"r":0,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"llamado_del_geiser":{"n":"Llamado del Géiser","t":4,"r":1,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"lluvia_torrencial":{"n":"Lluvia Torrencial","t":4,"r":0,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"losa_desprendida":{"n":"Losa Desprendida","t":5,"r":1,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"lucce":{"n":"Lucce","t":0,"r":2,"c":3,"a":255,"h":580,"d":55,"k":["formacion","guardia_real"],"v":0,"tt":1},"lucce_prime":{"n":"Lucce Prime","t":0,"r":3,"c":4,"a":340,"h":710,"d":65,"k":["inmunidad","perdida_de_mana","formacion"],"v":0,"tt":1},"lucien_valtor":{"n":"Lucien Valtor","t":0,"r":3,"c":4,"a":335,"h":720,"d":75,"k":["interes","ultimo_aliento","formacion"],"v":0,"tt":1},"maldicion_del_permafrost":{"n":"Maldición del Permafrost","t":4,"r":2,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"mandibulas_del_cazador":{"n":"Mandíbulas del Cazador","t":5,"r":0,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"mangual":{"n":"Mangual","t":3,"r":0,"c":1,"a":30,"h":20,"d":15,"k":["quemadura"],"v":0,"tt":1},"manto_de_nieve":{"n":"Manto de Nieve","t":4,"r":0,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"marea_congelante":{"n":"Marea Congelante","t":4,"r":2,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"martillo_de_guerra":{"n":"Martillo de Guerra","t":3,"r":1,"c":1,"a":65,"h":50,"d":10,"k":["resistencia"],"v":0,"tt":1},"mayne_asceor":{"n":"Mayne Asceor","t":0,"r":0,"c":1,"a":145,"h":320,"d":30,"k":["inmunidad"],"v":0,"tt":1},"maza_de_puas":{"n":"Maza de Púas","t":3,"r":0,"c":1,"a":35,"h":0,"d":15,"k":["drenaje_arcano"],"v":0,"tt":1},"morgana_lacroix":{"n":"Morgana LaCroix","t":0,"r":1,"c":2,"a":210,"h":480,"d":40,"k":["ejecucion"],"v":0,"tt":1},"niebla_venenosa":{"n":"Niebla Venenosa","t":5,"r":1,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"nina":{"n":"Nina","t":0,"r":0,"c":2,"a":185,"h":460,"d":30,"k":["furia"],"v":0,"tt":1},"pantano_de_los_condenados":{"n":"Pantano de los Condenados","t":4,"r":0,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"placa_de_congelacion":{"n":"Placa de Congelación","t":5,"r":0,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"pozo_de_estacas":{"n":"Pozo de Estacas","t":5,"r":1,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"prision_de_escarcha":{"n":"Prisión de Escarcha","t":4,"r":0,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"querubin":{"n":"Toby el Querubín","t":0,"r":0,"c":0,"a":100,"h":250,"d":50,"k":["bloqueo"],"v":0,"tt":1},"raices_del_viejo_mundo":{"n":"Raíces del Viejo Mundo","t":4,"r":0,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"raices_traicioneras":{"n":"Raíces Traicioneras","t":5,"r":0,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"roca_pendular":{"n":"Roca Pendular","t":5,"r":2,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"runa_de_combustion":{"n":"Runa de Combustión","t":5,"r":1,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"sello_del_destierro":{"n":"Sello del Destierro","t":5,"r":2,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"sepulcro_de_hielo":{"n":"Sepulcro de Hielo","t":5,"r":2,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"sepultura_de_arena":{"n":"Sepultura de Arena","t":4,"r":1,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"tefi":{"n":"Tefi","t":0,"r":0,"c":2,"a":200,"h":470,"d":40,"k":["guardia_real"],"v":0,"tt":1},"terremoto_colosal":{"n":"Terremoto Colosal","t":4,"r":3,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"tierra_maldita":{"n":"Tierra Maldita","t":5,"r":2,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"tormenta_de_arena":{"n":"Tormenta de Arena","t":4,"r":1,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"tridente":{"n":"Tridente","t":3,"r":1,"c":1,"a":75,"h":50,"d":5,"k":["quemadura"],"v":0,"tt":1},"velo_de_escarcha":{"n":"Velo de Escarcha","t":4,"r":0,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"vespera_noctis":{"n":"Vespera Noctis","t":0,"r":1,"c":2,"a":210,"h":470,"d":35,"k":["bloqueo"],"v":0,"tt":1},"veyra_voss":{"n":"Veyra Voss","t":0,"r":1,"c":2,"a":210,"h":440,"d":50,"k":["escudo"],"v":0,"tt":1},"vidar":{"n":"Vidar","t":0,"r":1,"c":2,"a":215,"h":470,"d":35,"k":["formacion"],"v":0,"tt":1},"vidar_lycan":{"n":"Vidar Lycan","t":0,"r":2,"c":4,"a":310,"h":670,"d":60,"k":["guardia_real","inmunidad"],"v":0,"tt":1},"vientos_del_desierto":{"n":"Vientos del Desierto","t":4,"r":1,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"vortice_de_arena":{"n":"Vórtice de Arena","t":5,"r":1,"c":0,"a":0,"h":0,"d":0,"k":[],"v":0,"tt":1},"vyke":{"n":"Vyke","t":0,"r":0,"c":2,"a":190,"h":430,"d":40,"k":["veneno"],"v":0,"tt":1},"yukiro":{"n":"Yukiro","t":0,"r":1,"c":2,"a":215,"h":470,"d":35,"k":["ejecucion"],"v":0,"tt":1},"zhaerys":{"n":"Zhaerys","t":0,"r":1,"c":2,"a":200,"h":470,"d":40,"k":["saciedad"],"v":0,"tt":1}},"kw_valor":{"embestida":0,"vinculo":0,"regeneracion":50,"veneno":40,"sangrado":40,"maldicion":0,"proteccion":30,"escudo":100,"resistencia":0,"inmunidad":0,"aturdimiento":0,"congelacion":0,"quemadura":50,"sacrificio":0,"resurreccion":0,"invocacion":0,"destierro":0,"robo":1,"descarte":0,"exploracion":0,"perforacion":0,"drenaje":0,"represalia":50,"contraataque":0,"furia":80,"sigilo":0,"acecho":0,"dominacion":0,"transformacion":0,"evolucion":0,"absorcion":20,"eco":0,"replica":0,"division":0,"descomposicion":0,"purificacion":0,"corrupcion":0,"posesion":0,"saciedad":60,"invulnerabilidad":0,"despertar":0,"ultimo_aliento":80,"herencia":0,"venganza":40,"acumulacion":0,"canalizacion":0,"ritual":0,"desgarramiento":20,"anulacion":0,"apocalipsis":0,"absorcion_de_mana":1,"generacion_de_mana":1,"perdida_de_mana":1,"conversion":0,"sobrecarga":0,"ahorro":0,"tributo":0,"reserva_arcana":0,"drenaje_arcano":1,"interes":1,"despliegue_adyacente":0,"invocacion_celestial":0,"portal":0,"reubicacion":0,"intercambio":0,"atraccion":0,"repulsion":0,"teletransporte":0,"formacion":30,"flanqueo":0,"guardia_real":30,"intercepcion":0,"enlace_espacial":0,"territorio":0,"ocultamiento":0,"emboscada":0,"vigilancia":0,"preparacion":0,"aceleracion":0,"reaccion":0,"persistencia":0,"adaptacion":0,"replicacion":0,"resonancia":0,"afinidad":0,"devocion":0,"fanatismo":60,"profanacion":0,"bendicion":0,"revelacion":0,"premonicion":0,"presagio":0,"contagio":0,"desvio":0,"bloqueo":0,"desarme":0,"silenciamiento":0,"ejecucion":25,"recompensa":1,"ascension":0},"kw_nombre":{"embestida":"Embestida","vinculo":"Vínculo","regeneracion":"Regeneración","veneno":"Veneno","sangrado":"Sangrado","maldicion":"Maldición","proteccion":"Protección","escudo":"Escudo","resistencia":"Resistencia","inmunidad":"Inmunidad","aturdimiento":"Aturdimiento","congelacion":"Congelación","quemadura":"Quemadura","sacrificio":"Sacrificio","resurreccion":"Resurrección","invocacion":"Invocación","destierro":"Destierro","robo":"Robo","descarte":"Descarte","exploracion":"Exploración","perforacion":"Perforación","drenaje":"Drenaje","represalia":"Represalia","contraataque":"Contraataque","furia":"Furia","sigilo":"Sigilo","acecho":"Acecho","dominacion":"Dominación","transformacion":"Transformación","evolucion":"Evolución","absorcion":"Absorción","eco":"Eco","replica":"Réplica","division":"División","descomposicion":"Descomposición","purificacion":"Purificación","corrupcion":"Corrupción","posesion":"Posesión","saciedad":"Saciedad","invulnerabilidad":"Invulnerabilidad","despertar":"Despertar","ultimo_aliento":"Último Aliento","herencia":"Herencia","venganza":"Venganza","acumulacion":"Acumulación","canalizacion":"Canalización","ritual":"Ritual","desgarramiento":"Desgarramiento","anulacion":"Anulación","apocalipsis":"Apocalipsis","absorcion_de_mana":"Absorción de Maná","generacion_de_mana":"Generación de Maná","perdida_de_mana":"Pérdida de Maná","conversion":"Conversión","sobrecarga":"Sobrecarga","ahorro":"Ahorro","tributo":"Tributo","reserva_arcana":"Reserva Arcana","drenaje_arcano":"Drenaje Arcano","interes":"Interés","despliegue_adyacente":"Despliegue Adyacente","invocacion_celestial":"Invocación Celestial","portal":"Portal","reubicacion":"Reubicación","intercambio":"Intercambio","atraccion":"Atracción","repulsion":"Repulsión","teletransporte":"Teletransporte","formacion":"Formación","flanqueo":"Flanqueo","guardia_real":"Guardia Real","intercepcion":"Intercepción","enlace_espacial":"Enlace Espacial","territorio":"Territorio","ocultamiento":"Ocultamiento","emboscada":"Emboscada","vigilancia":"Vigilancia","preparacion":"Preparación","aceleracion":"Aceleración","reaccion":"Reacción","persistencia":"Persistencia","adaptacion":"Adaptación","replicacion":"Replicación","resonancia":"Resonancia","afinidad":"Afinidad","devocion":"Devoción","fanatismo":"Fanatismo","profanacion":"Profanación","bendicion":"Bendición","revelacion":"Revelación","premonicion":"Premonición","presagio":"Presagio","contagio":"Contagio","desvio":"Desvío","bloqueo":"Bloqueo","desarme":"Desarme","silenciamiento":"Silenciamiento","ejecucion":"Ejecución","recompensa":"Recompensa","ascension":"Ascensión"},"grimorio":{"erupcion_del_abismo":{"logica":"erupcion","terrenos":["tierra","arena","nieve"],"alcance":"casilla","duracion":0,"valores":{"dano":100,"escudo":120,"reflejo":40}},"prision_de_escarcha":{"logica":"prision_escarcha","terrenos":["tierra","fango","hielo"],"alcance":"casilla","duracion":0,"valores":{"turnos":1}},"pantano_de_los_condenados":{"logica":"pantano","terrenos":["tierra","fango"],"alcance":"casilla","duracion":0,"valores":{"porcentaje":25,"defensa":30}},"dominio_de_las_dunas":{"logica":"dunas","terrenos":["tierra","nieve","arena"],"alcance":"casilla","duracion":0,"valores":{}},"raices_del_viejo_mundo":{"logica":"raices","terrenos":["tierra"],"alcance":"casilla","duracion":2,"valores":{"defensa":40}},"deshielo_primordial":{"logica":"deshielo","terrenos":["tierra","fango","hielo","nieve","arena","volcanico"],"alcance":"casilla","duracion":0,"valores":{}},"terremoto_colosal":{"logica":"terremoto","terrenos":["tierra","arena","hielo"],"alcance":"cruz","duracion":0,"valores":{"dano":80,"turnos":1,"defensa":30}},"avalancha_del_norte":{"logica":"avalancha","terrenos":["nieve"],"alcance":"columna","duracion":0,"valores":{"dano":60,"dano_choque":40}},"tormenta_de_arena":{"logica":"tormenta","terrenos":["tierra","arena","nieve"],"alcance":"3x3","duracion":2,"valores":{"porcentaje":30}},"lluvia_torrencial":{"logica":"lluvia","terrenos":["tierra","arena"],"alcance":"cruz","duracion":0,"valores":{"defensa":20}},"maldicion_del_permafrost":{"logica":"permafrost","terrenos":["tierra","fango"],"alcance":"cruz","duracion":2,"valores":{"turnos":2}},"llamado_del_geiser":{"logica":"geiser","terrenos":["tierra","nieve"],"alcance":"casilla","duracion":0,"valores":{"dano":80}},"manto_de_nieve":{"logica":"manto_nieve","terrenos":["tierra","arena"],"alcance":"3x3","duracion":2,"valores":{}},"furia_de_las_profundidades":{"logica":"pozo","terrenos":["fango"],"alcance":"casilla","duracion":0,"valores":{"turnos":1,"dano":30}},"cristalizacion_terrenal":{"logica":"cristal","terrenos":["tierra"],"alcance":"casilla","duracion":2,"valores":{"escudo":150,"reflejo":50}},"vientos_del_desierto":{"logica":"vientos","terrenos":["arena"],"alcance":"cruz","duracion":0,"valores":{}},"llama_subterranea":{"logica":"llama","terrenos":["tierra","volcanico"],"alcance":"casilla","duracion":2,"valores":{"dano":50}},"marea_congelante":{"logica":"marea","terrenos":["fango"],"alcance":"cruz","duracion":0,"valores":{"turnos":1}},"espinas_del_exilio":{"logica":"espinas","terrenos":["tierra","fango"],"alcance":"casilla","duracion":2,"valores":{"dano":60}},"sepultura_de_arena":{"logica":"sepultura","terrenos":["tierra","arena","nieve","fango"],"alcance":"casilla","duracion":2,"valores":{"turnos":1}},"boveda_de_granito":{"logica":"muralla","terrenos":["tierra"],"alcance":"casilla","duracion":3,"valores":{"reduccion":25}},"velo_de_escarcha":{"logica":"velo","terrenos":["tierra","fango","nieve","arena","hielo"],"alcance":"fila3","duracion":2,"valores":{}},"descomposicion_del_suelo":{"logica":"descomposicion","terrenos":["tierra"],"alcance":"casilla","duracion":0,"valores":{"dano":50,"turnos":3}},"cenizas_del_cataclismo":{"logica":"cenizas","terrenos":["tierra","volcanico","arena","nieve","fango","hielo"],"alcance":"3x3","duracion":2,"valores":{"porcentaje":30}},"dominio_elemental":{"logica":"dominio","terrenos":["tierra","fango","nieve","arena","hielo","volcanico"],"alcance":"fila3","duracion":0,"valores":{}},"mandibulas_del_cazador":{"logica":"mandibulas","terrenos":["tierra","nieve","arena"],"alcance":"casilla","duracion":0,"valores":{"dano":80,"turnos":2}},"hielo_quebradizo":{"logica":"hielo_quebradizo","terrenos":["hielo","nieve"],"alcance":"casilla","duracion":0,"valores":{"dano":60,"turnos":2}},"fosa_pantanosa":{"logica":"fosa","terrenos":["fango"],"alcance":"casilla","duracion":0,"valores":{"turnos":1,"ataque":40}},"runa_de_combustion":{"logica":"runa","terrenos":["tierra","arena"],"alcance":"casilla","duracion":0,"valores":{"dano":100}},"emboscada_del_norte":{"logica":"emboscada","terrenos":["nieve"],"alcance":"casilla","duracion":0,"valores":{"dano":60}},"arenas_devoradoras":{"logica":"arenas","terrenos":["arena"],"alcance":"casilla","duracion":0,"valores":{"dano":60,"turnos":1}},"raices_traicioneras":{"logica":"raices_trampa","terrenos":["tierra"],"alcance":"casilla","duracion":0,"valores":{"turnos":2}},"losa_desprendida":{"logica":"losa","terrenos":["tierra"],"alcance":"casilla","duracion":2,"valores":{"dano":80}},"espinas_del_pantano":{"logica":"espinas_pantano","terrenos":["fango"],"alcance":"casilla","duracion":0,"valores":{"dano":80,"defensa":20}},"cristales_explosivos":{"logica":"cristales","terrenos":["tierra","nieve"],"alcance":"casilla","duracion":0,"valores":{"dano":90}},"placa_de_congelacion":{"logica":"placa","terrenos":["tierra","fango"],"alcance":"casilla","duracion":0,"valores":{"dano":40,"turnos":1}},"grieta_ardiente":{"logica":"grieta","terrenos":["tierra"],"alcance":"casilla","duracion":0,"valores":{"dano":120}},"pozo_de_estacas":{"logica":"estacas","terrenos":["tierra","arena"],"alcance":"casilla","duracion":2,"valores":{"dano":150}},"niebla_venenosa":{"logica":"niebla","terrenos":["fango","tierra"],"alcance":"casilla","duracion":0,"valores":{"turnos":3,"porcentaje":20}},"sello_del_destierro":{"logica":"destierro","terrenos":["tierra","fango","hielo","nieve","arena","volcanico"],"alcance":"casilla","duracion":0,"valores":{}},"ladera_traicionera":{"logica":"ladera","terrenos":["nieve","arena"],"alcance":"casilla","duracion":0,"valores":{"dano":40}},"cadenas_subterraneas":{"logica":"cadenas","terrenos":["tierra","fango"],"alcance":"casilla","duracion":0,"valores":{"turnos":2}},"fragmentos_de_hielo":{"logica":"fragmentos","terrenos":["hielo","nieve"],"alcance":"casilla","duracion":0,"valores":{"dano":70,"porcentaje":30}},"fango_corrosivo":{"logica":"corrosivo","terrenos":["fango"],"alcance":"casilla","duracion":0,"valores":{"defensa":25}},"roca_pendular":{"logica":"roca","terrenos":["tierra"],"alcance":"casilla","duracion":0,"valores":{"dano":100}},"vortice_de_arena":{"logica":"vortice","terrenos":["arena"],"alcance":"casilla","duracion":0,"valores":{}},"espejo_de_escarcha":{"logica":"espejo","terrenos":["hielo"],"alcance":"casilla","duracion":0,"valores":{"dano":80}},"tierra_maldita":{"logica":"maldita","terrenos":["tierra"],"alcance":"casilla","duracion":0,"valores":{"ataque":30}},"sepulcro_de_hielo":{"logica":"sepulcro","terrenos":["nieve","hielo"],"alcance":"casilla","duracion":0,"valores":{"turnos":2}},"la_boca_de_la_tierra":{"logica":"boca","terrenos":["tierra","fango","arena"],"alcance":"casilla","duracion":0,"valores":{"turnos":2}}},"grimorio_config":{"max_trampas_por_jugador":4},"terrenos":{"tierra":["Tierra",0],"fango":["Fango",0],"hielo":["Hielo",0],"nieve":["Nieve",0],"arena":["Arena",0],"volcanico":["Volcánico",8]},"config":{"starting_life":1000,"starting_mana":0,"mana_per_turn":2,"mana_per_sold_card":2,"max_sells_per_turn":3,"mana_per_kill":1,"equipment_cost":1,"starting_hand":5,"draw_per_turn":1,"draw_on_first_turn":true,"magic_zone_slots":5,"draw_for_mana_cost":2,"turn_time_seconds":180}} as const;
 
 // =============================================================================
 // Maledicta TCG · Motor de combate del SERVIDOR (PvP online)
@@ -21,13 +21,33 @@ const FIELD_ROWS = 3;
 const MAX_EQUIPMENT_PER_UNIT = 1;
 const MAX_CHAIN = 3;
 const BLOCKING = ["muralla", "agujero"];
+/** Condición de activación de cada trampa (reforma 13/12/2026). */
+const TRAMPA_CONDICION: Record<string, string> = {
+  losa: "pisar", fosa: "pisar", hielo_quebradizo: "pisar", sepulcro: "pisar", fragmentos: "pisar",
+  mandibulas: "pisar", arenas: "pisar", vortice: "pisar", estacas: "pisar",
+  corrosivo: "cerca", placa: "cerca", cristales: "cerca", runa: "cerca",
+  espinas_pantano: "salir", ladera: "avance", cadenas: "avance", roca: "fila",
+  raices_trampa: "defensa", maldita: "defensa", destierro: "defensa", boca: "directo",
+  grieta: "invasion", emboscada: "invasion", espejo: "magia", niebla: "baja",
+};
+/** Objetivo de cada magia: aliada, enemiga, criatura (cualquiera), casilla o zona. */
+const MAGIA_OBJETIVO: Record<string, string> = {
+  erupcion: "criatura", raices: "aliada", terremoto: "zona", cristal: "aliada", muralla: "muro",
+  pantano: "enemiga", lluvia: "zona", pozo: "enemiga", espinas: "aliada", descomposicion: "enemiga", llama: "zona",
+  prision_escarcha: "enemiga", deshielo: "criatura", permafrost: "zona", marea: "zona",
+  avalancha: "zona", manto_nieve: "zona", velo: "aliada", geiser: "aliada", cenizas: "zona",
+  dunas: "criatura", tormenta: "zona", vientos: "zona", sepultura: "enemiga", dominio: "zona",
+};
+const DIRECCIONES = ["adelante", "atras", "izquierda", "derecha"];
+const FX_NEGATIVOS = ["atkmenos", "defmenos", "maldicion", "corrosion", "corrupcion", "hundido", "sepultado"];
+const FX_POSITIVOS = ["escudo", "esquirlas", "magma", "def", "anclada", "raiz", "espinas", "esquiva", "oculta"];
 const CHOOSABLE_TERRAINS = ["tierra", "fango", "hielo", "nieve", "arena"];
 const FEATURE_NAMES: Record<string, string> = {
   raices: "Raíces", pozo: "Pozo", arena_movediza: "Arena movediza", lodazal: "Lodazal",
   nieve_profunda: "Nieve profunda", lento: "Barro lento", espinas: "Espinas", fuego: "Fuego",
   fango_corrupto: "Fango corrupto", corrosivo: "Fango corrosivo", maldita: "Tierra maldita",
   cristal: "Cristal", tormenta: "Tormenta de arena", cenizas: "Cenizas", resbaladizo: "Hielo resbaladizo",
-  muralla: "Muralla", agujero: "Agujero",
+  muralla: "Muralla", agujero: "Agujero", sellado: "Hielo sellado", camuflaje: "Camuflaje",
 };
 const CARD = { CHARACTER: 0, QUICK_SPELL: 1, TIMED_SPELL: 2, EQUIPMENT: 3, MAGIC: 4, TRAP: 5 };
 
@@ -38,14 +58,21 @@ export type Unit = {
   bonus_attack: number; bonus_defense: number; shield: number; defense_penalty: number; stunned_turn: number;
   frozen_turn: number; poison_turns: number; burn_turns: number; bleed_turns: number; has_attacked: boolean;
   rooted_until: number; trapped_until: number; attack_penalty: number; last_move_dir: [number, number];
+  /** Estados temporales de magias y trampas (reforma 13/12/2026): k = tipo, v = valor, until = último turno activo. */
+  fx?: Fx[];
 };
+export type Fx = { k: string; v: number; until: number };
 export type Player = {
   side: number; life: number; mana: number; deck: string[]; hand: string[]; graveyard: string[];
   magic_zone: (string | null)[]; timed: { card: string; trigger: number }[]; sells_this_turn: number;
   turns_taken: number; played_card_this_turn: boolean; mulligan_this_turn: boolean;
+  /** Límites por turno de la reforma: 1 magia y 1 trampa (independientes). */
+  magia_turno?: boolean; trampa_turno?: boolean;
 };
 export type Feature = { kind: string; side: number; until: number; value: number };
-export type Trap = { card: string; side: number; revealed: boolean; stepped?: boolean };
+export type Trap = { card: string; side: number; revealed: boolean; stepped?: boolean;
+  /** Turno en que se colocó: se habilita desde el turno siguiente. */
+  puesta?: number; activada?: boolean };
 export type Estado = {
   players: Player[]; current_side: number; turn_number: number; winner: number;
   terrains: string[][]; units: (Unit | null)[][]; features: Feature[][][]; traps: (Trap | null)[][];
@@ -158,7 +185,7 @@ export class Motor {
       state.players.push({
         side, life: cfg.starting_life, mana: cfg.starting_mana, deck, hand: [], graveyard: [],
         magic_zone: Array(cfg.magic_zone_slots).fill(null), timed: [], sells_this_turn: 0, turns_taken: 0,
-        played_card_this_turn: false, mulligan_this_turn: false,
+        played_card_this_turn: false, mulligan_this_turn: false, magia_turno: false, trampa_turno: false,
       });
     }
     for (const p of state.players) m.draw(p.side, cfg.starting_hand, false);
@@ -213,14 +240,47 @@ export class Motor {
   }
 
   effectiveAttack(u: Unit) {
-    const percent = this.featureAttackPercent(u);
-    const base = this.card(u).a + u.bonus_attack + this.keywordAttackBonus(u) - u.attack_penalty;
+    const percent = this.featureAttackPercent(u) + this.fxVal(u, "atkpct");
+    const base = this.card(u).a + u.bonus_attack + this.keywordAttackBonus(u) - u.attack_penalty
+      - this.fxVal(u, "atkmenos") - this.fxVal(u, "maldicion");
     return Math.max(0, Math.trunc(gdRound((base * (100 + percent)) / 100)));
   }
   effectiveDefense(u: Unit) {
     let base = Math.max(0, this.card(u).d + u.bonus_defense - u.defense_penalty);
-    base += this.featureDefenseBonus(u);
+    base += this.featureDefenseBonus(u) + this.fxVal(u, "def") - this.fxVal(u, "defmenos") - this.fxVal(u, "corrosion");
     return Math.max(0, Math.trunc(gdRound(base)));
+  }
+
+  // ----- Estados temporales (reforma 13/12/2026) -----
+  fx(u: Unit, k: string): Fx | null {
+    const f = (u.fx ?? []).find((x) => x.k === k);
+    return f && f.until >= this.s.turn_number ? f : null;
+  }
+  fxVal(u: Unit, k: string) {
+    return this.fx(u, k)?.v ?? 0;
+  }
+  addFx(u: Unit, k: string, v: number, until: number) {
+    if (!u.fx) u.fx = [];
+    u.fx = u.fx.filter((x) => x.k !== k);
+    u.fx.push({ k, v, until });
+  }
+  removeFx(u: Unit, k: string) {
+    if (u.fx) u.fx = u.fx.filter((x) => x.k !== k);
+  }
+  expireFx(u: Unit) {
+    if (u.fx && u.fx.length) u.fx = u.fx.filter((x) => x.until >= this.s.turn_number);
+  }
+  /** Hasta el final del próximo turno del rival de `side`. */
+  untilRivalTurn(side: number) {
+    return this.s.turn_number + (this.s.current_side === side ? 1 : 2);
+  }
+  /** Protecciones de `side` que cubren los próximos `n` turnos del rival (terminan al empezar el turno propio siguiente). */
+  rivalTurns(side: number, n: number) {
+    return this.s.turn_number + (this.s.current_side === side ? 2 * n - 1 : 2 * n);
+  }
+  /** No puede curarse (Descomposición del Suelo). */
+  canHeal(u: Unit) {
+    return !this.fx(u, "corrupcion");
   }
 
   ownerTurnLimit(side: number, n: number) {
@@ -325,8 +385,8 @@ export class Motor {
     const id = pl.hand[hi];
     const c = cardOf(id);
     if (!isFieldMagic(c)) return "Esa carta no es una Magia del Grimorio.";
-    if (pl.mana < c.c) return `Te falta maná (${pl.mana} de ${c.c}).`;
-    return this.magicTargetProblem(id, row, col, choice);
+    if (pl.magia_turno) return "Ya usaste una magia este turno (máximo 1 por turno).";
+    return this.magicTargetProblem(id, row, col, choice, side);
   }
   castFieldMagic(side: number, hi: number, row: number, col: number, choice = ""): string {
     const p = this.getMagicProblem(side, hi, row, col, choice);
@@ -334,7 +394,7 @@ export class Motor {
     const pl = this.player(side);
     const id = pl.hand.splice(hi, 1)[0];
     const c = cardOf(id);
-    pl.mana -= c.c;
+    pl.magia_turno = true;
     pl.played_card_this_turn = true;
     this.log(`${this.name(side)} lanza ${c.n}.`);
     this.emit("spell", { side, name: c.n, row, col });
@@ -351,7 +411,7 @@ export class Motor {
     const id = pl.hand[hi];
     const c = cardOf(id);
     if (!isTrap(c)) return "Esa carta no es una Trampa.";
-    if (pl.mana < c.c) return `Te falta maná (${pl.mana} de ${c.c}).`;
+    if (pl.trampa_turno) return "Ya colocaste una trampa este turno (máximo 1 por turno).";
     const limit = Number((DATOS.grimorio_config as Record<string, number>).max_trampas_por_jugador ?? 4);
     if (this.countTraps(side) >= limit) return `Ya tenés ${limit} trampas escondidas (máximo ${limit}).`;
     return this.trapTargetProblem(side, id, row, col);
@@ -361,9 +421,9 @@ export class Motor {
     if (p) return p;
     const pl = this.player(side);
     const id = pl.hand.splice(hi, 1)[0];
-    pl.mana -= cardOf(id).c;
+    pl.trampa_turno = true;
     pl.played_card_this_turn = true;
-    this.s.traps[row][col] = { card: id, side, revealed: false };
+    this.s.traps[row][col] = { card: id, side, revealed: false, puesta: this.s.turn_number, activada: false };
     this.log(`${this.name(side)} esconde una trampa en su campo.`);
     this.emit("set_trap", { side, row, col });
     return "";
@@ -396,7 +456,7 @@ export class Motor {
     return this.hasKw(u, "invulnerabilidad") && this.s.turn_number <= u.placed_turn + 1;
   }
   isHidden(u: Unit) {
-    return this.hasKw(u, "sigilo") && !u.has_attacked;
+    return (this.hasKw(u, "sigilo") && !u.has_attacked) || !!this.fx(u, "oculta");
   }
   isReady(u: Unit) {
     return u.placed_turn < this.s.turn_number || this.hasKw(u, "embestida");
@@ -431,6 +491,8 @@ export class Motor {
     if (c.h <= 0) return `${c.n} no tiene vida definida.`;
     if (!inBounds(row, col) || this.getUnit(row, col) !== null || this.isBlocked(row, col)) return "Esa casilla no está libre.";
     if (pl.mana < c.c) return `Te falta maná (${pl.mana} de ${c.c}).`;
+    const sello = this.cellSealedFor(side, row, col);
+    if (sello) return sello;
     if (isOwnField(side, row)) return "";
     // Regla del 12/12/2026: invocar no adelanta casilleros. En el campo enemigo solo
     // al costado o detrás de una carta propia que ya avanzó (nunca delante).
@@ -567,6 +629,7 @@ export class Motor {
     this.emit("place", { side, row, col });
     this.onEnterKeywords(u);
     this.onEnter(u);
+    if (this.alive(u) && !isOwnField(side, row)) this.invasionTraps(u);
     this.checkWinner();
     return "";
   }
@@ -719,7 +782,22 @@ export class Motor {
     }
     u.attacked_this_turn = true;
     u.has_attacked = true;
-    const damage = this.effectiveAttack(u);
+    // Reforma 13/12/2026: trampas que responden a un ataque.
+    const respuesta = this.attackTraps(u, target);
+    if (respuesta.cancel || !this.alive(u)) {
+      this.bleed(u);
+      this.checkWinner();
+      return "";
+    }
+    if (target && this.fx(target, "esquiva")) {
+      this.removeFx(target, "esquiva");
+      this.log(`${this.card(target).n} esquiva el ataque de ${this.card(u).n} (Velo de Escarcha).`);
+      this.emit("attack_unit", { side, row: target.row, col: target.col, damage: 0, attacker_row: u.row, attacker_col: u.col, counter: 0, healed: 0, esquiva: true });
+      this.bleed(u);
+      return "";
+    }
+    let damage = this.effectiveAttack(u);
+    if (respuesta.halve) damage = Math.ceil(damage / 2);
     const rival = this.player(opponentOf(side));
     this.arcaneDrain(u);
     if (!target) {
@@ -731,10 +809,12 @@ export class Motor {
       return "";
     }
     const defense = this.hasKw(u, "perforacion") ? 0 : this.effectiveDefense(target);
+    const teniaEscudo = !!this.fx(target, "escudo");
     const dealt = this.damage(target, Math.max(0, damage - defense), true);
+    this.attackReactions(u, target, teniaEscudo);
     let text = `${this.card(u).n} ataca a ${this.card(target).n}: ${dealt} de daño`;
     let healed = 0;
-    if (this.hasKw(u, "drenaje") && dealt > 0) {
+    if (this.hasKw(u, "drenaje") && dealt > 0 && this.canHeal(u)) {
       healed = Math.min(u.max_health - u.health, dealt);
       u.health += healed;
       text += `, recupera ${healed}`;
@@ -769,7 +849,19 @@ export class Motor {
         }
       }
     } else if (this.hasKw(u, "resistencia")) amount = Math.ceil(amount / 2);
+    if (fromAttack && amount > 0) {
+      const red = this.attackReduction(u);
+      if (red > 0) amount = Math.ceil((amount * (100 - red)) / 100);
+    }
     amount = Math.max(0, amount);
+    const temp = this.fx(u, "escudo");
+    if (temp && temp.v > 0 && amount > 0) {
+      const absorbed = Math.min(temp.v, amount);
+      temp.v -= absorbed;
+      amount -= absorbed;
+      this.log(`El escudo de ${this.card(u).n} absorbe ${absorbed}${temp.v <= 0 ? " y se rompe" : ""}.`);
+      if (temp.v <= 0) this.removeFx(u, "escudo");
+    }
     if (u.shield > 0 && amount > 0) {
       const absorbed = Math.min(u.shield, amount);
       u.shield -= absorbed;
@@ -847,10 +939,13 @@ export class Motor {
     pl.sells_this_turn = 0;
     pl.played_card_this_turn = false;
     pl.mulligan_this_turn = false;
+    pl.magia_turno = false;
+    pl.trampa_turno = false;
     const manaBefore = pl.mana;
     pl.mana += cfg.mana_per_turn;
     if (!first || cfg.draw_on_first_turn) this.draw(this.s.current_side, cfg.draw_per_turn, true);
     this.expireGrimoire();
+    for (const u of this.getUnits()) this.expireFx(u);
     this.returnBanished(this.s.current_side);
     for (const u of this.getUnits(this.s.current_side)) {
       u.attacked_this_turn = false;
@@ -887,7 +982,8 @@ export class Motor {
   }
   turnStartKeywords(u: Unit, manaBefore: number) {
     if (this.getUnit(u.row, u.col) !== u) return;
-    if (this.hasKw(u, "regeneracion") && u.health < u.max_health) {
+    if (this.fx(u, "sepultado")) return;   // Sepulcro de Hielo: sus habilidades al empezar el turno no actúan
+    if (this.hasKw(u, "regeneracion") && u.health < u.max_health && this.canHeal(u)) {
       const heal = Math.min(kwValue("regeneracion"), u.max_health - u.health);
       u.health += heal;
       this.log(`${this.card(u).n} regenera ${heal} de vida.`);
@@ -932,6 +1028,7 @@ export class Motor {
     this.s.units[u.row][u.col] = null;
     this.emit("destroy", { side: u.side, row: u.row, col: u.col });
     this.sendToGraveyard(u.card, u.side, killerSide);
+    this.deathTraps(u);
     for (const item of u.equipment) this.sendToGraveyard(item, u.side, killerSide);
     u.equipment = [];
     for (const ally of this.getUnits(u.side)) {
@@ -942,7 +1039,7 @@ export class Motor {
     }
     if (killer && this.getUnit(killer.row, killer.col) === killer && killer.side !== u.side) {
       if (this.hasKw(killer, "recompensa")) this.gainMana(killer.side, kwValue("recompensa"), `${this.card(killer).n}: Recompensa`);
-      if (this.hasKw(killer, "saciedad") && killer.health < killer.max_health) {
+      if (this.hasKw(killer, "saciedad") && killer.health < killer.max_health && this.canHeal(killer)) {
         const heal = Math.min(kwValue("saciedad"), killer.max_health - killer.health);
         killer.health += heal;
         this.log(`${this.card(killer).n}: Saciedad, recupera ${heal}.`);
@@ -1045,9 +1142,33 @@ export class Motor {
     let percent = 0;
     for (const f of this.features(u.row, u.col)) {
       if (f.kind === "tormenta" && f.side !== u.side) percent -= f.value;
-      else if (f.kind === "cenizas" && f.side !== u.side) percent -= f.value;
     }
     return percent;
+  }
+  /** % menos de daño de ataques: Cenizas del Cataclismo (zona) y Bóveda de Granito (muralla al lado). */
+  attackReduction(u: Unit) {
+    let red = 0;
+    const ash = this.findFeature(u.row, u.col, "cenizas");
+    if (ash && ash.side === u.side) red = Math.max(red, ash.value);
+    for (const [c, r] of this.neighbors8(u.row, u.col)) {
+      const wall = this.findFeature(r, c, "muralla");
+      if (wall && wall.side === u.side && wall.value > 0) { red = Math.max(red, wall.value); break; }
+    }
+    return Math.min(red, 60);
+  }
+  /** Protegida de las magias del rival (Cenizas del Cataclismo). */
+  magicShielded(u: Unit, caster: number) {
+    const ash = this.findFeature(u.row, u.col, "cenizas");
+    return !!ash && ash.side === u.side && u.side !== caster;
+  }
+  /** Llama Subterránea y Maldición del Permafrost: el rival no invoca ni esconde trampas ahí. */
+  cellSealedFor(side: number, row: number, col: number): string {
+    for (const f of this.features(row, col)) {
+      if (f.side === side) continue;
+      if (f.kind === "fuego") return "Esa casilla está en llamas: no podés usarla.";
+      if (f.kind === "sellado") return "Esa casilla está sellada por el hielo: no podés usarla.";
+    }
+    return "";
   }
   featureDefenseBonus(u: Unit) {
     let bonus = 0;
@@ -1098,25 +1219,126 @@ export class Motor {
       }
     }
     if (!this.alive(u) || u.row !== row || u.col !== col) return;
-    const trap = this.getTrap(row, col);
-    if (trap && trap.side !== u.side) {
-      const logic = gLogic(trap.card);
-      if (logic === "espinas_pantano") trap.stepped = true;
-      else if (logic !== "espejo") this.triggerTrap(row, col, u, chain);
-    }
-    for (const [c, r] of this.neighbors8(row, col)) {
-      if (!this.alive(u)) return;
-      const near = this.getTrap(r, c);
-      if (near && near.side !== u.side && gLogic(near.card) === "cristales") this.triggerTrap(r, c, u, chain);
-    }
+    this.stepTraps(u, chain);
   }
   onLeave(u: Unit) {
     const trap = this.getTrap(u.row, u.col);
-    if (!trap || trap.side === u.side) return;
-    if (gLogic(trap.card) === "espinas_pantano") this.triggerTrap(u.row, u.col, u, 0);
+    if (!trap || trap.side === u.side || !this.trapArmed(trap)) return;
+    if (gLogic(trap.card) === "espinas_pantano" && trap.stepped) {
+      this.removeFx(u, "defmenos");
+      this.triggerTrap(u.row, u.col, u, 0);
+    }
+  }
+
+  // ----- Disparadores de trampas (reforma 13/12/2026) -----
+  trapArmed(t: Trap) {
+    return !t.activada && (t.puesta === undefined || t.puesta < this.s.turn_number);
+  }
+  /** Trampas enemigas de `side` habilitadas que cumplen `cond`, en orden fijo. */
+  armedTraps(enemyOf: number, cond: string): [number, number, Trap][] {
+    const out: [number, number, Trap][] = [];
+    const rows = [...Array(ROWS).keys()];
+    if (enemyOf === 1) rows.reverse();   // de la fila más cercana al rival a la más lejana
+    for (const r of rows) for (let c = 0; c < COLS; c++) {
+      const t = this.s.traps[r][c];
+      if (t && t.side !== enemyOf && this.trapArmed(t) && (TRAMPA_CONDICION[gLogic(t.card)] ?? "pisar") === cond) out.push([r, c, t]);
+    }
+    return out;
+  }
+  stepTraps(u: Unit, chain: number) {
+    const row = u.row, col = u.col;
+    const near = (r: number, c: number) => Math.abs(r - row) <= 1 && Math.abs(c - col) <= 1;
+    const forwardMove = u.last_move_dir[1] === forward(u.side) && u.last_move_dir[0] === 0;
+    // Salir: Espinas del Pantano queda marcada al pisarla.
+    const own = this.getTrap(row, col);
+    if (own && own.side !== u.side && this.trapArmed(own) && gLogic(own.card) === "espinas_pantano" && !own.stepped) {
+      own.stepped = true;
+      this.addFx(u, "defmenos", gValue(own.card, "defensa", 20), this.s.turn_number + 40);
+      this.log(`${this.card(u).n} pisa un suelo pantanoso: −${gValue(own.card, "defensa", 20)} de defensa.`);
+    }
+    const lista: [number, number, Trap][] = [
+      ...this.armedTraps(u.side, "pisar").filter(([r, c]) => r === row && c === col),
+      ...this.armedTraps(u.side, "cerca").filter(([r, c]) => near(r, c)),
+      ...(forwardMove ? this.armedTraps(u.side, "avance").filter(([r, c]) => near(r, c)) : []),
+      ...this.armedTraps(u.side, "fila").filter(([r]) => r === row),
+    ];
+    for (const [r, c, t] of lista) {
+      if (!this.alive(u) || u.row !== row || u.col !== col) return;
+      if (this.getTrap(r, c) !== t || !this.trapArmed(t)) continue;
+      this.triggerTrap(r, c, u, chain);
+    }
+  }
+  /** Defensa y ataque directo. Devuelve si el ataque se anula o hace la mitad de daño. */
+  attackTraps(attacker: Unit, target: Unit | null): { cancel: boolean; halve: boolean } {
+    const res = { cancel: false, halve: false };
+    if (!target) {
+      for (const [r, c, t] of this.armedTraps(attacker.side, "directo")) {
+        if (!this.alive(attacker) || this.getTrap(r, c) !== t) continue;
+        this.triggerTrap(r, c, attacker, 0);
+        res.cancel = true;
+        return res;
+      }
+      return res;
+    }
+    const near = (r: number, c: number) => Math.abs(r - target.row) <= 1 && Math.abs(c - target.col) <= 1;
+    for (const [r, c, t] of this.armedTraps(attacker.side, "defensa").filter(([r, c]) => near(r, c))) {
+      if (!this.alive(attacker) || !this.alive(target) || this.getTrap(r, c) !== t) continue;
+      const logic = gLogic(t.card);
+      this.triggerTrap(r, c, attacker, 0, target);
+      if (logic === "destierro") { res.cancel = true; return res; }
+      if (logic === "raices_trampa") res.halve = true;
+    }
+    return res;
+  }
+  /** Lo que hacen las magias defensivas de la criatura atacada. */
+  attackReactions(attacker: Unit, target: Unit, teniaEscudo: boolean) {
+    if (!this.alive(attacker)) return;
+    const nm = this.card(target).n;
+    const magma = this.fx(target, "magma");
+    if (magma) this.statusDamage(attacker, magma.v, `la lava de ${nm}`, target.side);
+    if (!this.alive(attacker)) return;
+    const esp = this.fx(target, "espinas");
+    if (esp) {
+      this.statusDamage(attacker, esp.v, `las espinas de ${nm}`, target.side);
+      if (this.alive(attacker) && !this.hasKw(attacker, "inmunidad")) attacker.bleed_turns = Math.max(attacker.bleed_turns, 1);
+    }
+    if (!this.alive(attacker)) return;
+    const esq = this.fx(target, "esquirlas");
+    if (esq && teniaEscudo && !this.fx(target, "escudo")) {
+      this.removeFx(target, "esquirlas");
+      this.statusDamage(attacker, esq.v, `las esquirlas del cristal de ${nm}`, target.side);
+    }
+    if (!this.alive(attacker)) return;
+    if (this.fx(target, "raiz")) {
+      this.removeFx(target, "raiz");
+      this.root(attacker, 1, "Raíces del Viejo Mundo");
+    }
+  }
+  /** Invasión: el rival invoca en tu campo. */
+  invasionTraps(u: Unit) {
+    const row = u.row, col = u.col;
+    for (const [r, c, t] of this.armedTraps(u.side, "invasion")) {
+      if (!this.alive(u)) return;
+      if (this.getTrap(r, c) !== t) continue;
+      const logic = gLogic(t.card);
+      const ok = logic === "emboscada" ? c === col : Math.abs(r - row) <= 1 && Math.abs(c - col) <= 1;
+      if (ok) this.triggerTrap(r, c, u, 0);
+    }
+  }
+  /** Baja: muere una criatura del dueño de la trampa en su zona 3x3. */
+  deathTraps(u: Unit) {
+    for (const [r, c, t] of this.armedTraps(opponentOf(u.side), "baja")) {
+      if (t.side !== u.side || this.getTrap(r, c) !== t) continue;
+      if (Math.abs(r - u.row) > 1 || Math.abs(c - u.col) > 1) continue;
+      this.triggerTrap(r, c, u, 0);
+    }
   }
   relocate(u: Unit, row: number, col: number, chain = 0): boolean {
     if (!this.alive(u) || !this.isFree(row, col)) return false;
+    if (this.fx(u, "anclada") && this._dueno >= 0 && this._dueno !== u.side) {
+      this.log(`${this.card(u).n} está anclada: no se mueve.`);
+      return false;
+    }
     this.onLeave(u);
     if (!this.alive(u)) return false;
     u.last_move_dir = [sign(col - u.col), sign(row - u.row)];
@@ -1175,11 +1397,18 @@ export class Motor {
         case "corrosivo":
           if (enemy) { u.defense_penalty += f.value; this.log(`${this.card(u).n} pierde ${f.value} de defensa (Fango corrosivo).`); }
           break;
-        case "maldita":
-          if (enemy) { u.attack_penalty += f.value; this.log(`${this.card(u).n} pierde ${f.value} de ataque (Tierra maldita).`); }
-          break;
       }
     }
+    if (!this.alive(u)) return;
+    const mal = this.fx(u, "maldicion");
+    if (mal && mal.v < 90) { mal.v = Math.min(90, mal.v + 30); this.log(`${this.card(u).n} sufre la maldición: −${mal.v} de ataque.`); }
+    const cor = this.fx(u, "corrosion");
+    if (cor && cor.v < 75) { cor.v = Math.min(75, cor.v + 25); this.log(`${this.card(u).n} se corroe: −${cor.v} de defensa.`); }
+    const corr = this.fx(u, "corrupcion");
+    if (corr) this.effectDamage(u, corr.v, "Descomposición del Suelo");
+    if (!this.alive(u)) return;
+    const hund = this.fx(u, "hundido");
+    if (hund && this.terrain(u.row, u.col) === "fango") this.effectDamage(u, hund.v, "Furia de las Profundidades");
   }
   onTurnEnd(u: Unit) {
     const fire = this.findFeature(u.row, u.col, "fuego");
@@ -1200,16 +1429,59 @@ export class Motor {
     this.player(trap.side).graveyard.push(trap.card);
     this.log(`Una trampa de ${this.name(trap.side)} queda inutilizada por el cambio de suelo.`);
   }
-  magicTargetProblem(id: string, row: number, col: number, choice = ""): string {
+  magicTargetProblem(id: string, row: number, col: number, choice = "", side = -1): string {
     if (!inBounds(row, col)) return "Elegí una casilla del campo.";
     const c = cardOf(id);
     const logic = gLogic(id);
     if (!logic) return `${c.n} no tiene efecto cargado en el Grimorio.`;
     if (!gTerrains(id).includes(this.terrain(row, col))) return `${c.n} se lanza sobre ${terrainListText(id)}.`;
-    if (logic === "muralla" && (this.getUnit(row, col) !== null || this.getTrap(row, col) !== null))
-      return "La muralla se levanta en una casilla vacía.";
-    if (logic === "dominio" && choice && !CHOOSABLE_TERRAINS.includes(choice)) return "Elegí un suelo válido.";
+    const u = this.getUnit(row, col);
+    const caster = side >= 0 ? side : this.s.current_side;
+    const objetivo = MAGIA_OBJETIVO[logic] ?? "zona";
+    if (objetivo === "aliada" && (!u || u.side !== caster)) return `${c.n} se lanza sobre una criatura tuya.`;
+    if (objetivo === "enemiga" && (!u || u.side === caster)) return `${c.n} se lanza sobre una criatura enemiga.`;
+    if (objetivo === "criatura" && !u) return `${c.n} se lanza sobre una criatura.`;
+    if (u && u.side !== caster && objetivo !== "zona" && this.magicShielded(u, caster))
+      return `${this.card(u).n} está protegida por las Cenizas: tus magias no la alcanzan.`;
+    switch (logic) {
+      case "muralla": {
+        if (u || this.getTrap(row, col) !== null || this.isBlocked(row, col)) return "La muralla se levanta en una casilla vacía.";
+        if (!isOwnField(caster, row)) return "La muralla se levanta en tu campo.";
+        if (!this.neighbors8(row, col).some(([cc, rr]) => this.getUnit(rr, cc)?.side === caster))
+          return "La muralla tiene que quedar al lado de una criatura tuya.";
+        break;
+      }
+      case "terremoto":
+        if (this.getUnits(caster).length < 2) return "Terremoto Colosal requiere 2 o más criaturas tuyas en el campo.";
+        break;
+      case "pozo":
+        if (this.terrain(row, col) !== "fango") return "Furia de las Profundidades se lanza sobre un enemigo que esté en Fango.";
+        break;
+      case "dunas": {
+        if (!DIRECCIONES.includes(choice)) return "Elegí hacia dónde mover la criatura.";
+        const [nr, nc] = this.dunesTarget(caster, row, col, choice);
+        if (!this.isFree(nr, nc)) return "No hay lugar en esa dirección.";
+        if (u && u.side !== caster && this.fx(u, "anclada")) return `${this.card(u).n} está anclada: no se puede mover.`;
+        break;
+      }
+      case "geiser":
+        if (!this.isFree(row - forward(caster), col)) return "Detrás de esa criatura no hay una casilla libre para el géiser.";
+        break;
+      case "dominio":
+        if (choice && !CHOOSABLE_TERRAINS.includes(choice)) return "Elegí un suelo válido.";
+        break;
+    }
     return "";
+  }
+  /** Destino de Dominio de las Dunas según la dirección vista por quien la lanza. */
+  dunesTarget(side: number, row: number, col: number, dir: string): [number, number] {
+    const f = forward(side);
+    switch (dir) {
+      case "adelante": return [row + f, col];
+      case "atras": return [row - f, col];
+      case "izquierda": return [row, col - f];
+      default: return [row, col + f];
+    }
   }
   resolveMagic(side: number, id: string, row: number, col: number, choice = "") {
     const prev = this._dueno;
@@ -1225,147 +1497,243 @@ export class Motor {
     const terrains = gTerrains(id);
     const enCasilla = this.getUnit(row, col);
     const target = enCasilla && enCasilla.side !== side ? enCasilla : null;
+    const ally = enCasilla && enCasilla.side === side ? enCasilla : null;
     const name = cardOf(id).n;
     const tid = (r: number, c: number) => this.terrain(r, c);
-    for (const [c, r] of cells) {
-      const trap = this.getTrap(r, c);
-      if (trap && trap.side !== side && gLogic(trap.card) === "espejo") {
-        this.reflect(side, id, [c, r], trap);
-        return;
+    const enemyIn = (r: number, c: number) => {
+      const u = this.getUnit(r, c);
+      return u && u.side !== side && !this.magicShielded(u, side) ? u : null;
+    };
+    const allyIn = (r: number, c: number) => {
+      const u = this.getUnit(r, c);
+      return u && u.side === side ? u : null;
+    };
+    const rr = (n: number) => this.roundLimit(n);
+    // Espejo de Escarcha: anula la magia que alcance su casilla o a una criatura suya de al lado.
+    const alcance: [number, number][] = [...cells];
+    if (!alcance.some(([c, r]) => c === col && r === row)) alcance.push([col, row]);
+    for (const [c, r] of alcance) {
+      const candidatos: [number, number][] = [[c, r], ...this.neighbors8(r, c)];
+      for (const [tc, tr] of candidatos) {
+        const trap = this.getTrap(tr, tc);
+        if (!trap || trap.side === side || !this.trapArmed(trap) || gLogic(trap.card) !== "espejo") continue;
+        const propia = this.getUnit(r, c);
+        if ((tc === c && tr === r) || (propia && propia.side === trap.side)) {
+          this.reflect(side, id, [tc, tr], trap);
+          return;
+        }
       }
     }
     switch (logic) {
+      // ---------------- TIERRA ----------------
       case "erupcion":
         this.setTerrain(row, col, "volcanico");
         if (target) this.spellDamage(side, target, dmg, name);
-        break;
-      case "prision_escarcha":
-        this.setTerrain(row, col, "hielo");
-        if (target) this.freeze(target, turns, name);
-        break;
-      case "pantano":
-        this.setTerrain(row, col, "fango");
-        this.addFeature(row, col, "lodazal", side, rounds, turns);
-        break;
-      case "dunas":
-        this.setTerrain(row, col, "arena");
-        if (target) {
-          let moved = this.relocate(target, row + forward(side), col);
-          for (const sc of [col - 1, col + 1]) if (!moved) moved = this.relocate(target, row, sc);
-          if (moved) this.log(`${this.card(target).n} es arrastrada por la arena.`);
+        else if (ally) {
+          this.addFx(ally, "escudo", gValue(id, "escudo", 120), this.rivalTurns(side, 2));
+          this.addFx(ally, "magma", gValue(id, "reflejo", 40), this.rivalTurns(side, 2));
+          this.log(`${this.card(ally).n} se cubre de lava endurecida: escudo de ${gValue(id, "escudo", 120)}.`);
         }
         break;
-      case "raices": this.addFeature(row, col, "raices", side, rounds, turns); break;
-      case "deshielo":
-        this.setTerrain(row, col, "fango");
-        this.addFeature(row, col, "lento", side, rounds, 1);
+      case "raices":
+        if (ally) {
+          this.addFx(ally, "def", gValue(id, "defensa", 40), this.rivalTurns(side, 2));
+          this.addFx(ally, "anclada", 1, this.rivalTurns(side, 2));
+          this.addFx(ally, "raiz", 1, this.rivalTurns(side, 2));
+          this.log(`${this.card(ally).n} echa raíces: +${gValue(id, "defensa", 40)} de defensa y no puede ser desplazada.`);
+        }
         break;
       case "terremoto":
         for (const [c, r] of cells) {
-          if (!terrains.includes(tid(r, c))) continue;
-          const u = this.getUnit(r, c);
-          if (u && u.side !== side) { this.spellDamage(side, u, dmg, name); this.stun(u, turns, name); }
+          const e = enemyIn(r, c);
+          if (e) { this.spellDamage(side, e, dmg, name); if (this.alive(e)) this.stun(e, turns, name); }
+          const a = allyIn(r, c);
+          if (a) this.addFx(a, "def", gValue(id, "defensa", 30), this.untilRivalTurn(side));
           this.emit("terrain", { row: r, col: c, terrain: tid(r, c) });
         }
         break;
-      case "avalancha": this.avalanche(side, col, dmg, gValue(id, "dano_choque"), name, true); break;
-      case "tormenta":
-        for (const [c, r] of cells) {
-          if (["tierra", "nieve"].includes(tid(r, c))) this.setTerrain(r, c, "arena");
-          this.addFeature(r, c, "tormenta", side, rounds, gValue(id, "porcentaje"));
+      case "cristal":
+        if (ally) {
+          this.addFx(ally, "escudo", gValue(id, "escudo", 150), this.rivalTurns(side, 2));
+          this.addFx(ally, "esquirlas", gValue(id, "reflejo", 50), this.rivalTurns(side, 2));
+          this.log(`${this.card(ally).n} queda envuelta en cristal: escudo de ${gValue(id, "escudo", 150)}.`);
+        }
+        break;
+      case "muralla": this.addFeature(row, col, "muralla", side, rounds, gValue(id, "reduccion", 25)); break;
+      // ---------------- FANGO ----------------
+      case "pantano":
+        if (target) {
+          const yaFango = tid(row, col) === "fango";
+          this.setTerrain(row, col, "fango");
+          this.addFx(target, "atkmenos", Math.round(this.effectiveAttack(target) * gValue(id, "porcentaje", 25) / 100), this.ownerTurnLimit(target.side, 1));
+          this.root(target, 1, name);
+          if (yaFango) this.addFx(target, "defmenos", gValue(id, "defensa", 30), this.ownerTurnLimit(target.side, 2));
         }
         break;
       case "lluvia":
-        for (const [c, r] of cells) if (terrains.includes(tid(r, c))) this.setTerrain(r, c, "fango");
+        for (const [c, r] of cells) {
+          if (terrains.includes(tid(r, c))) this.setTerrain(r, c, "fango");
+          const e = enemyIn(r, c);
+          if (e) this.addFx(e, "defmenos", gValue(id, "defensa", 20), this.ownerTurnLimit(e.side, 2));
+          this.addFeature(r, c, "camuflaje", side, 2);
+        }
+        break;
+      case "pozo":
+        if (target) {
+          this.trapUnit(target, 1, name);
+          this.addFx(target, "hundido", dmg || 30, this.ownerTurnLimit(target.side, 2));
+        }
+        break;
+      case "espinas":
+        if (ally) {
+          this.addFx(ally, "espinas", dmg, this.rivalTurns(side, 2));
+          this.log(`${this.card(ally).n} se cubre de espinas.`);
+        }
+        break;
+      case "descomposicion":
+        if (target) {
+          this.addFx(target, "corrupcion", dmg, this.ownerTurnLimit(target.side, gValue(id, "turnos", 3)));
+          this.log(`${this.card(target).n} empieza a descomponerse: no puede curarse.`);
+        }
+        break;
+      case "llama":
+        for (const [c, r] of cells) this.addFeature(r, c, "fuego", side, rounds, dmg);
+        this.log("El suelo arde: el rival no puede invocar ni esconder trampas ahí.");
+        break;
+      // ---------------- HIELO ----------------
+      case "prision_escarcha":
+        if (target) this.freeze(target, tid(row, col) === "hielo" ? turns + 1 : turns, name);
+        break;
+      case "deshielo":
+        if (enCasilla && enCasilla.side === side) {
+          const u = enCasilla;
+          u.frozen_turn = -1; u.rooted_until = -1; u.trapped_until = -1; u.stunned_turn = -1;
+          u.poison_turns = 0; u.burn_turns = 0; u.bleed_turns = 0; u.attack_penalty = 0; u.defense_penalty = 0;
+          for (const k of FX_NEGATIVOS) this.removeFx(u, k);
+          this.log(`${this.card(u).n} queda libre de todo efecto negativo.`);
+        } else if (target) {
+          target.shield = 0;
+          for (const k of FX_POSITIVOS) this.removeFx(target, k);
+          this.log(`${this.card(target).n} pierde sus escudos y bonificaciones.`);
+        }
+        this.setTerrain(row, col, "fango");
         break;
       case "permafrost":
         for (const [c, r] of cells) {
-          if (!terrains.includes(tid(r, c))) continue;
+          if (!terrains.includes(tid(r, c)) && tid(r, c) !== "hielo") continue;
           this.setTerrain(r, c, "hielo", rounds);
-          const u = this.getUnit(r, c);
-          if (u && u.side !== side) {
-            u.rooted_until = Math.max(u.rooted_until, this.roundLimit(rounds));
-            this.log(`${this.card(u).n} queda atrapada en el permafrost.`);
+          this.addFeature(r, c, "sellado", side, rounds);
+          const e = enemyIn(r, c);
+          if (e) {
+            e.rooted_until = Math.max(e.rooted_until, rr(rounds));
+            this.log(`${this.card(e).n} queda atrapada en el permafrost.`);
           }
         }
         break;
-      case "geiser":
-        if (target) this.spellDamage(side, target, dmg, name);
-        for (const [c, r] of this.neighbors8(row, col)) {
-          const u = this.getUnit(r, c);
-          if (u && u.side !== side) this.spellDamage(side, u, gValue(id, "dano_cercano"), name);
+      case "marea":
+        for (const [c, r] of cells) {
+          const e = enemyIn(r, c);
+          const suelo = tid(r, c);
+          if (suelo === "fango") this.setTerrain(r, c, "hielo");
+          if (!e) continue;
+          if (suelo === "fango" || suelo === "hielo") this.freeze(e, turns, name);
+          else this.root(e, turns, name);
+        }
+        break;
+      // ---------------- NIEVE ----------------
+      case "avalancha":
+        this.avalanche(side, col, dmg, gValue(id, "dano_choque"), name, true);
+        for (let r = 0; r < ROWS; r++) {
+          const a = allyIn(r, col);
+          if (a) this.addFx(a, "oculta", 1, this.untilRivalTurn(side));
         }
         break;
       case "manto_nieve":
         for (const [c, r] of cells) {
           if (terrains.includes(tid(r, c))) this.setTerrain(r, c, "nieve");
-          if (tid(r, c) === "nieve") this.addFeature(r, c, "nieve_profunda", side, rounds, turns);
+          const a = allyIn(r, c);
+          if (a) this.addFx(a, "oculta", 1, this.untilRivalTurn(side));
+          this.addFeature(r, c, "camuflaje", side, rounds);
+        }
+        this.log("La nieve oculta a tus criaturas y tus trampas.");
+        break;
+      case "velo":
+        if (ally) { this.addFx(ally, "esquiva", 1, this.rivalTurns(side, 2)); this.log(`${this.card(ally).n} se envuelve en escarcha: esquivará el próximo ataque.`); }
+        break;
+      case "geiser":
+        if (ally) {
+          const [oc, orow] = [col, row];
+          this.relocate(ally, row - forward(side), col);
+          for (const [c, r] of this.neighbors8(orow, oc)) {
+            const e = enemyIn(r, c);
+            if (e) this.spellDamage(side, e, dmg, name);
+          }
         }
         break;
-      case "pozo": this.addFeature(row, col, "pozo", side, rounds, turns); break;
-      case "cristal": this.addFeature(row, col, "cristal", side, rounds, gValue(id, "defensa")); break;
+      case "cenizas":
+        for (const [c, r] of cells) this.addFeature(r, c, "cenizas", side, rounds, gValue(id, "porcentaje", 30));
+        this.log("Las cenizas cubren a tus criaturas: reciben menos daño y las magias enemigas no las alcanzan.");
+        break;
+      // ---------------- ARENA ----------------
+      case "dunas":
+        if (enCasilla) {
+          const [nr, nc] = this.dunesTarget(side, row, col, choice);
+          if (this.relocate(enCasilla, nr, nc)) {
+            this.log(`${this.card(enCasilla).n} es arrastrada por la arena.`);
+            this.setTerrain(row, col, "arena");
+          }
+        }
+        break;
+      case "tormenta":
+        for (const [c, r] of cells) {
+          if (["tierra", "nieve"].includes(tid(r, c))) this.setTerrain(r, c, "arena");
+          this.addFeature(r, c, "tormenta", side, rounds, gValue(id, "porcentaje"));
+          const trap = this.getTrap(r, c);
+          if (trap && trap.side !== side && !trap.revealed) {
+            trap.revealed = true;
+            this.log(`La tormenta descubre ${cardOf(trap.card).n}.`);
+            this.emit("trap_reveal", { row: r, col: c, name: cardOf(trap.card).n, side: trap.side });
+          }
+        }
+        break;
       case "vientos":
         for (const [c, r] of cells) {
           if (tid(r, c) === "tierra") this.setTerrain(r, c, "arena");
           const trap = this.getTrap(r, c);
           if (!trap || trap.side === side) continue;
-          const hidden = this.findFeature(r, c, "nieve_profunda");
+          const hidden = this.findFeature(r, c, "camuflaje") ?? this.findFeature(r, c, "nieve_profunda");
           if (hidden && hidden.side === trap.side) continue;
           this.removeTrap(r, c);
           this.player(trap.side).graveyard.push(trap.card);
           this.log(`El viento descubre y desarma ${cardOf(trap.card).n}.`);
           this.emit("trap", { row: r, col: c, name: cardOf(trap.card).n, side: trap.side, disarmed: true });
         }
-        break;
-      case "llama":
-        this.addFeature(row, col, "fuego", side, rounds, dmg);
-        for (const [c, r] of this.neighbors8(row, col)) {
-          if (tid(r, c) === "volcanico") {
-            this.addFeature(r, c, "fuego", side, rounds, dmg);
-            this.log("El fuego se propaga por el terreno volcánico.");
-          }
+        for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const e = enemyIn(row + dr, col + dc);
+          if (e && this.relocate(e, row + 2 * dr, col + 2 * dc)) this.log(`El viento empuja a ${this.card(e).n}.`);
         }
         break;
-      case "marea":
-        for (const [c, r] of cells) {
-          if (!terrains.includes(tid(r, c))) continue;
-          this.setTerrain(r, c, "hielo");
-          const u = this.getUnit(r, c);
-          if (u && u.side !== side) this.freeze(u, turns, name);
-        }
-        break;
-      case "espinas": this.addFeature(row, col, "espinas", side, rounds, dmg); break;
       case "sepultura":
-        this.setTerrain(row, col, "arena");
-        this.addFeature(row, col, "arena_movediza", side, rounds, turns);
-        break;
-      case "muralla": this.addFeature(row, col, "muralla", side, rounds); break;
-      case "velo":
-        for (const [c, r] of cells) {
-          if (!terrains.includes(tid(r, c))) continue;
-          this.setTerrain(r, c, "hielo");
-          this.addFeature(r, c, "resbaladizo", side, rounds);
+        if (target) {
+          this.setTerrain(row, col, "arena");
+          this.trapUnit(target, 1, name);
+          this.addFeature(row, col, "arena_movediza", side, rounds || 2, 1);
         }
-        break;
-      case "descomposicion":
-        this.setTerrain(row, col, "fango");
-        this.addFeature(row, col, "fango_corrupto", side, rounds, dmg);
-        break;
-      case "cenizas":
-        for (const [c, r] of cells) this.addFeature(r, c, "cenizas", side, rounds, gValue(id, "porcentaje"));
         break;
       case "dominio": {
         const t = CHOOSABLE_TERRAINS.includes(choice) ? choice : "tierra";
-        for (const [c, r] of cells) this.setTerrain(r, c, t);
-        this.log(`Dominio Elemental: ${cells.length} casillas se vuelven ${terrainName(t)}.`);
+        for (const [c, r] of cells) {
+          this.setTerrain(r, c, t);
+          const a = allyIn(r, c);
+          if (a && a.placed_turn !== this.s.turn_number) a.moved_this_turn = false;
+        }
+        this.log(`Dominio Elemental: ${cells.length} casillas se vuelven ${terrainName(t)} y tus criaturas ahí pueden volver a moverse.`);
         break;
       }
     }
   }
   spellDamage(caster: number, u: Unit, amount: number, source: string) {
-    if (!this.alive(u) || amount <= 0 || u.side === caster) return;
-    const ash = this.findFeature(u.row, u.col, "cenizas");
-    if (ash && ash.side !== caster) amount = Math.ceil(amount / 2);
+    if (!this.alive(u) || amount <= 0 || u.side === caster || this.magicShielded(u, caster)) return;
     this.effectDamage(u, amount, source, caster);
   }
   reflect(caster: number, id: string, cell: [number, number], trap: Trap) {
@@ -1399,16 +1767,20 @@ export class Motor {
     if (this.getUnit(row, col) !== null || this.isBlocked(row, col)) return "La trampa va en una casilla vacía.";
     if (this.getTrap(row, col) !== null) return "Ya hay una trampa en esa casilla.";
     if (!gTerrains(id).includes(this.terrain(row, col))) return `${cardOf(id).n} se coloca sobre ${terrainListText(id)}.`;
+    const sello = this.cellSealedFor(side, row, col);
+    if (sello) return sello;
     return "";
   }
-  triggerTrap(row: number, col: number, u: Unit, chain = 0) {
+  triggerTrap(row: number, col: number, u: Unit, chain = 0, defended: Unit | null = null) {
     const prev = this._dueno;
     this._dueno = this.getTrap(row, col)?.side ?? -1;
-    try { this.triggerTrapInner(row, col, u, chain); } finally { this._dueno = prev; }
+    try { this.triggerTrapInner(row, col, u, chain, defended); } finally { this._dueno = prev; }
   }
-  triggerTrapInner(row: number, col: number, u: Unit, chain = 0) {
+  triggerTrapInner(row: number, col: number, u: Unit, chain = 0, defended: Unit | null = null) {
     const trap = this.getTrap(row, col);
-    if (!trap || !this.alive(u)) return;
+    if (!trap || trap.activada) return;
+    if (!this.alive(u) && TRAMPA_CONDICION[gLogic(trap.card)] !== "baja") return;
+    trap.activada = true;   // nunca dos veces
     const id = trap.card;
     const owner = trap.side;
     const logic = gLogic(id);
@@ -1418,62 +1790,27 @@ export class Motor {
     const name = cardOf(id).n;
     this.removeTrap(row, col);
     this.player(owner).graveyard.push(id);
-    this.log(`¡Trampa! ${name} atrapa a ${this.card(u).n}.`);
+    this.log(TRAMPA_CONDICION[logic] === "baja" ? `¡Trampa! ${name} se activa por la caída de ${this.card(u).n}.` : `¡Trampa! ${name} se activa contra ${this.card(u).n}.`);
     this.emit("trap", { row, col, name, side: owner });
+    const pushAway = (o: Unit, fromR: number, fromC: number) => {
+      const dr = sign(o.row - fromR), dc = sign(o.col - fromC);
+      if (dr === 0 && dc === 0) return false;
+      return this.relocate(o, o.row + dr, o.col + dc, chain + 1);
+    };
     switch (logic) {
-      case "mandibulas": this.effectDamage(u, dmg, name, owner); this.root(u, turns, name); break;
-      case "hielo_quebradizo":
-        this.effectDamage(u, dmg, name, owner);
-        if (this.alive(u) && !this.pushBack(u, chain + 1)) this.root(u, turns, name);
+      // ---------------- TIERRA ----------------
+      case "raices_trampa":
+        this.root(u, turns, name);
+        this.log(`Las raíces frenan el golpe: el ataque hace la mitad de daño.`);
         break;
-      case "fosa": case "cadenas": case "sepulcro":
-        if (logic === "sepulcro") this.setTerrain(row, col, "hielo");
-        this.trapUnit(u, turns, name);
-        break;
-      case "runa": {
-        const near = this.enemiesAround(row, col, owner);
-        this.effectDamage(u, dmg, name, owner);
-        for (const o of near) if (o !== u) this.effectDamage(o, gValue(id, "dano_cercano"), name, owner);
-        break;
-      }
-      case "emboscada": this.avalanche(owner, u.col, dmg, 0, name, false); break;
-      case "arenas": this.effectDamage(u, dmg, name, owner); this.root(u, turns, name); break;
-      case "raices_trampa": this.root(u, turns, name); break;
       case "losa":
         this.effectDamage(u, dmg, name, owner);
-        if (this.alive(u)) this.pushBack(u, chain + 1);
+        if (this.alive(u)) { this.pushBack(u, chain + 1); this.stun(u, 1, name); }
         if (this.getUnit(row, col) === null) this.addFeature(row, col, "agujero", owner, Math.max(1, rounds));
         break;
-      case "espinas_pantano": this.effectDamage(u, dmg, name, owner); break;
-      case "cristales": for (const o of this.enemiesAround(row, col, owner)) this.effectDamage(o, dmg, name, owner); break;
-      case "placa":
-        this.setTerrain(row, col, "hielo");
+      case "grieta":
         this.effectDamage(u, dmg, name, owner);
-        this.freeze(u, turns, name);
-        break;
-      case "grieta": this.effectDamage(u, dmg, name, owner); this.setTerrain(row, col, "volcanico"); break;
-      case "estacas": this.effectDamage(u, dmg, name, owner); break;
-      case "niebla":
-        for (const o of this.enemiesAround(row, col, owner)) {
-          if (this.hasKw(o, "inmunidad")) continue;
-          o.poison_turns = Math.max(o.poison_turns, turns);
-          this.log(`${this.card(o).n} queda envenenada por la niebla.`);
-        }
-        break;
-      case "destierro": {
-        const [c, r] = this.randomFreeCell();
-        if (c >= 0) { this.log(`${this.card(u).n} es desterrada a otra casilla.`); this.relocate(u, r, c, MAX_CHAIN); }
-        break;
-      }
-      case "ladera":
-        this.effectDamage(u, dmg, name, owner);
-        if (this.alive(u)) this.pushBack(u, chain + 1);
-        break;
-      case "fragmentos": for (const o of this.enemiesAround(row, col, owner)) this.effectDamage(o, dmg, name, owner); break;
-      case "corrosivo":
-        this.addFeature(row, col, "corrosivo", owner, Math.max(1, rounds), gValue(id, "defensa"));
-        u.defense_penalty += gValue(id, "defensa");
-        this.log(`${this.card(u).n} pierde ${gValue(id, "defensa")} de defensa.`);
+        if (this.getUnit(u.row, u.col) === u) this.setTerrain(u.row, u.col, "volcanico");
         break;
       case "roca":
         for (let ci = 0; ci < COLS; ci++) {
@@ -1481,17 +1818,134 @@ export class Motor {
           if (o && o.side !== owner) this.effectDamage(o, dmg, name, owner);
         }
         break;
-      case "vortice": {
-        const [c, r] = this.randomFreeCell(u.side);
-        if (c >= 0) { this.log(`${this.card(u).n} es tragada por el vórtice y aparece lejos.`); this.relocate(u, r, c, MAX_CHAIN); }
+      case "boca":
+        this.log(`La tierra se traga el ataque de ${this.card(u).n}.`);
+        this.banishUnit(u, turns);
+        break;
+      case "cadenas": this.trapUnit(u, turns, name); break;
+      // ---------------- FANGO ----------------
+      case "fosa":
+        this.trapUnit(u, turns, name);
+        if (this.alive(u)) this.addFx(u, "atkmenos", gValue(id, "ataque", 40), this.ownerTurnLimit(u.side, 2));
+        break;
+      case "espinas_pantano":
+        this.effectDamage(u, dmg, name, owner);
+        if (this.alive(u) && !this.hasKw(u, "inmunidad")) u.bleed_turns = Math.max(u.bleed_turns, 2);
+        break;
+      case "corrosivo":
+        this.addFx(u, "corrosion", gValue(id, "defensa", 25), this.ownerTurnLimit(u.side, 3));
+        this.log(`${this.card(u).n} empieza a corroerse: −${gValue(id, "defensa", 25)} de defensa.`);
+        break;
+      case "niebla":
+        for (const o of this.enemiesAround(row, col, owner)) {
+          if (this.hasKw(o, "inmunidad")) continue;
+          o.poison_turns = Math.max(o.poison_turns, turns);
+          this.addFx(o, "atkpct", -gValue(id, "porcentaje", 20), this.ownerTurnLimit(o.side, 2));
+          this.log(`${this.card(o).n} queda envenenada por la niebla.`);
+        }
+        break;
+      case "maldita":
+        this.addFx(u, "maldicion", gValue(id, "ataque", 30), this.ownerTurnLimit(u.side, 3));
+        this.log(`${this.card(u).n} queda maldita: −${gValue(id, "ataque", 30)} de ataque, y empeora cada turno.`);
+        break;
+      // ---------------- HIELO ----------------
+      case "hielo_quebradizo":
+        this.effectDamage(u, dmg, name, owner);
+        if (this.alive(u)) {
+          u.attacked_this_turn = true;
+          if (!this.pushBack(u, chain + 1)) this.root(u, turns, name);
+        }
+        break;
+      case "placa":
+        this.effectDamage(u, dmg, name, owner);
+        this.freeze(u, turns, name);
+        break;
+      case "sepulcro":
+        this.setTerrain(u.row, u.col, "hielo");
+        this.trapUnit(u, turns, name);
+        if (this.alive(u)) this.addFx(u, "sepultado", 1, this.ownerTurnLimit(u.side, turns));
+        break;
+      case "fragmentos":
+        for (const o of this.enemiesAround(u.row, u.col, owner)) {
+          this.effectDamage(o, dmg, name, owner);
+          if (this.alive(o)) this.addFx(o, "atkpct", -gValue(id, "porcentaje", 30), this.ownerTurnLimit(o.side, 1));
+        }
+        break;
+      // ---------------- NIEVE ----------------
+      case "emboscada": this.avalanche(owner, u.col, dmg, 0, name, false); break;
+      case "cristales": {
+        for (const o of this.enemiesAround(row, col, owner)) this.effectDamage(o, dmg, name, owner);
+        for (const [c, r] of [[col, row] as [number, number], ...this.neighbors8(row, col)]) {
+          const a = this.getUnit(r, c);
+          if (a && a.side === owner) this.addFx(a, "oculta", 1, this.untilRivalTurn(owner));
+        }
         break;
       }
-      case "maldita":
-        this.addFeature(row, col, "maldita", owner, Math.max(1, rounds), gValue(id, "ataque"));
-        u.attack_penalty += gValue(id, "ataque");
-        this.log(`${this.card(u).n} pierde ${gValue(id, "ataque")} de ataque.`);
+      case "mandibulas":
+        this.effectDamage(u, dmg, name, owner);
+        if (this.alive(u)) { this.root(u, turns, name); this.removeFx(u, "oculta"); u.has_attacked = true; }
         break;
-      case "boca": this.banishUnit(u, turns); break;
+      case "destierro":
+        if (defended && this.alive(defended)) {
+          this.log(`¡${name}! El ataque contra ${this.card(defended).n} falla.`);
+          const back = -forward(owner);
+          let moved = false;
+          for (let step = 1; step < FIELD_ROWS && !moved; step++) {
+            const nr = defended.row + back * step;
+            if (!inBounds(nr, defended.col) || !isOwnField(owner, nr)) break;
+            moved = this.relocate(defended, nr, defended.col, MAX_CHAIN);
+          }
+          if (!moved) {
+            for (let r = 0; r < ROWS && !moved; r++) for (let c = 0; c < COLS && !moved; c++) {
+              if (!isOwnField(owner, r) || Math.abs(r - ownRow(owner)) <= Math.abs(defended.row - ownRow(owner))) continue;
+              moved = this.relocate(defended, r, c, MAX_CHAIN);
+            }
+          }
+        }
+        break;
+      // ---------------- ARENA ----------------
+      case "arenas": {
+        const avanzo = u.moved_this_turn && u.last_move_dir[1] === forward(u.side);
+        this.effectDamage(u, dmg, name, owner);
+        if (this.alive(u)) {
+          this.trapUnit(u, turns, name);
+          if (avanzo) this.pushBack(u, chain + 1);
+        }
+        break;
+      }
+      case "vortice": {
+        const fondo = enemyBackRow(opponentOf(u.side));
+        const orden = [...Array(COLS).keys()].sort((a, b) => Math.abs(a - u.col) - Math.abs(b - u.col));
+        for (const c of orden) {
+          if (this.isFree(fondo, c)) {
+            this.log(`${this.card(u).n} es tragada por el vórtice y vuelve al fondo de su campo.`);
+            this.relocate(u, fondo, c, MAX_CHAIN);
+            break;
+          }
+        }
+        break;
+      }
+      case "estacas":
+        this.effectDamage(u, dmg, name, owner);
+        this.addFeature(row, col, "agujero", owner, Math.max(1, rounds || 2));
+        break;
+      case "runa": {
+        const near = this.enemiesAround(row, col, owner);
+        this.effectDamage(u, dmg, name, owner);
+        for (const o of near) if (o !== u && this.alive(o)) pushAway(o, row, col);
+        break;
+      }
+      case "ladera": {
+        let falla = 0;
+        for (let i = 0; i < 2; i++) {
+          if (!this.alive(u)) break;
+          if (!this.pushBack(u, chain + 1)) falla++;
+        }
+        this.log(`${this.card(u).n} resbala por la ladera.`);
+        if (falla > 0 && this.alive(u)) this.effectDamage(u, dmg * falla, name, owner);
+        break;
+      }
+      // Espejo de Escarcha se resuelve en reflect() al lanzar una magia.
     }
     this.checkWinner();
   }
@@ -1555,6 +2009,9 @@ export function vista(s: Estado, viewer: number, desdeVersion: number, versionAc
     magic_zone: p.magic_zone.map((x) => (x === null ? null : mio ? x : "?")),
     timed: p.timed, sells_this_turn: p.sells_this_turn, turns_taken: p.turns_taken,
     played_card_this_turn: p.played_card_this_turn, mulligan_this_turn: p.mulligan_this_turn,
+    // Reforma 13/12/2026: límites por turno y cuántas trampas tiene escondidas (sin decir dónde ni cuáles).
+    magia_turno: !!p.magia_turno, trampa_turno: !!p.trampa_turno,
+    trampas: s.traps.flat().filter((t) => t && t.side === p.side && !t.revealed).length,
   });
   const historial = s.historial.filter((h) => h.v > desdeVersion).map((h) => ({
     v: h.v, logs: h.logs,
