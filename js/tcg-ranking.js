@@ -5,14 +5,15 @@
 const API = 'https://yfbsvhkykqcntlfzpbvn.supabase.co/rest/v1/rpc/ranking_publico';
 const KEY = 'sb_publishable_NRYGsg6B56Wlq0W0G9ja3Q_oF4mvNz6'; // clave "publishable": pública por diseño
 
-// Medallas del juego (scripts/ui/medalla_pve.gd): 0 Bronce · 1 Plata · 2 Oro · 3 Platino · 4 Diamante · 5 Maestro
+// Medallas del juego (scripts/ui/medalla_pve.gd): -1 Unranked · 0 Bronce · 1 Plata · 2 Oro · 3 Platino · 4 Diamante · 5 Maestro
 const TIERS = [
   { lvl: 5, name: 'Maestro', c: '#d175ff', g: ['#f1d9ff', '#b35cf0', '#3d1557'] },
   { lvl: 4, name: 'Diamante', c: '#7ab8ff', g: ['#e3f1ff', '#5c9ef0', '#173761'] },
   { lvl: 3, name: 'Platino', c: '#6be0d1', g: ['#e0fffa', '#4fc7b8', '#134a44'] },
   { lvl: 2, name: 'Oro', c: '#ffcc4d', g: ['#fff3cc', '#f2b632', '#6a4610'] },
   { lvl: 1, name: 'Plata', c: '#ccd1e0', g: ['#ffffff', '#b5bacb', '#4a4e5c'] },
-  { lvl: 0, name: 'Bronce', c: '#d18042', g: ['#ffd9b8', '#c06a2e', '#4f2610'] }
+  { lvl: 0, name: 'Bronce', c: '#d18042', g: ['#ffd9b8', '#c06a2e', '#4f2610'] },
+  { lvl: -1, name: 'Unranked', c: '#8f8a99', g: ['#e4e1ea', '#7d7888', '#2c2933'] }
 ];
 const ORO_LVL = 2;   // desde Oro solo cuenta Ranked
 const TOP = 10;   // cada medalla muestra solo sus 10 primeros
@@ -21,7 +22,7 @@ const POLL_MS = 15000;
 // victoria VS IA +0,5 · derrota −0,3. Desde Oro la IA común queda oculta (no suma ni resta).
 const PTS_ONLINE = 15, PTS_BOT = 10, PTS_IA = 5, PTS_LOSS = 3;
 
-const tierOf = (l) => TIERS.find((t) => t.lvl === Math.max(0, Math.min(5, l | 0)));
+const tierOf = (l) => TIERS.find((t) => t.lvl === Math.max(-1, Math.min(5, l | 0)));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = (v) => Math.max(0, +v || 0);
 
@@ -78,7 +79,7 @@ export const renderRankingSection = () => `
       <div>
         <p class="eyebrow">Clasificación · online, Ranked y VS la Maledict-IA</p>
         <h3 id="rk-title">Salón de las Medallas</h3>
-        <p>Los jugadores se agrupan por la medalla que les da el juego. Dentro de cada medalla se ordenan por <b>puntos</b>: cada victoria <b>online o Ranked suma 1,5</b>, contra el <b>bot Ranked suma 1</b>, <b>VS la Maledict-IA suma 0,5</b> y cada <b>derrota resta 0,3</b>. <b>Desde Oro</b> solo cuenta Ranked: la Maledict-IA queda oculta.</p>
+        <p>Los jugadores se agrupan por la medalla que les da el juego. Dentro de cada medalla se ordenan por <b>puntos</b>: cada victoria <b>online o Ranked suma 1,5</b>, contra el <b>bot Ranked suma 1</b>, <b>VS la Maledict-IA suma 0,5</b> y cada <b>derrota resta 0,3</b>. <b>Desde Oro</b> solo cuenta Ranked: la Maledict-IA queda oculta. Para <b>ascender desde Oro</b> hay que estar en el <b>top 10</b>, y quien queda <b>por debajo del top 15</b> de su medalla desciende.</p>
       </div>
       <span class="live" id="rk-live"><i></i><span id="rk-live-txt">Conectando…</span><button type="button" id="rk-pause">${paused ? 'Reanudar' : 'Pausar'}</button></span>
     </div>
@@ -98,10 +99,13 @@ export const renderRankingSection = () => `
     <details>
       <summary>¿Cómo se arma la clasificación?</summary>
       <div>
-        <p><b>Medalla</b>: la que tiene cada jugador en el juego (Bronce, Plata, Oro, Platino, Diamante y Maestro). El servidor del juego la evalúa cada 3 días.</p>
+        <p><b>Medalla</b>: la que tiene cada jugador en el juego (Unranked, Bronce, Plata, Oro, Platino, Diamante y Maestro). El servidor del juego la evalúa cada 3 días.</p>
+        <p><b>Unranked</b>: todos los jugadores nuevos empiezan sin medalla y tienen que ganarse el ascenso a Bronce.</p>
+        <p><b>Top 10 para ascender</b>: desde Oro en adelante, para subir de medalla no alcanza con el avance: hay que estar sí o sí dentro del top 10 de tu medalla. Fuera del top 10 no se asciende.</p>
+        <p><b>Top 15 para mantenerse</b>: quien está por debajo del puesto 15 de su medalla desciende un rango en su próxima evaluación. Un Bronce por debajo del top 15 vuelve a Unranked.</p>
         <p><b>Puntos</b>: cada victoria online o Ranked contra un jugador suma 1,5 puntos, cada victoria contra el bot Ranked (Maledict-IA · Maestro) suma 1, cada victoria VS la Maledict-IA común suma 0,5 y cada derrota resta 0,3.</p>
         <p><b>Regla de Oro</b>: desde Oro, las batallas contra la Maledict-IA común ya no surten efecto. Sus resultados se ocultan (también los anteriores) y no generan puntos: la medalla y los puntos solo cambian con partidas Ranked. Las partidas online casuales jugadas desde Oro tampoco cuentan.</p>
-        <p><b>Orden</b>: dentro de cada medalla, de más a menos puntos. Si dos jugadores empatan, va antes quien perdió menos; si también empatan, quien jugó más. Rendirse o abandonar cuenta como derrota.</p>
+        <p><b>Orden</b>: dentro de cada medalla, de más a menos puntos. Si dos jugadores empatan, va antes quien perdió menos; si también empatan, quien jugó más. Quien todavía no jugó ninguna partida queda detrás de todos. Rendirse o abandonar cuenta como derrota.</p>
         <p><b>Top 10</b>: cada medalla muestra solo sus 10 mejores jugadores. Del puesto 11 para abajo no aparecen en la web hasta entrar al top.</p>
       </div>
     </details>
@@ -112,7 +116,8 @@ const normalize = (list) => (Array.isArray(list) ? list : []).map((p) => ({
   id: String(p.id),
   name: String(p.name ?? 'Jugador'),
   avatar: typeof p.avatar === 'string' && /^https:\/\//.test(p.avatar) ? p.avatar : null,
-  medalla: num(p.medalla),
+  medalla: Math.max(-1, Math.min(5, Math.trunc(+p.medalla) || 0)),
+  pos: Number.isInteger(p.pos) ? p.pos : null,
   online: { wins: num(p.online?.wins), losses: num(p.online?.losses) },
   rb: { wins: num(p.ranked_bot?.wins), losses: num(p.ranked_bot?.losses) },
   iaOculta: p.ia_oculta === true,
@@ -156,7 +161,8 @@ function draw() {
   const global = [...all].sort((a, b) => b.tier.lvl - a.tier.lvl || sorters.rate(a, b));
   const gpos = new Map(global.map((p, i) => [p.id, i + 1]));
   const tpos = new Map();
-  for (const t of TIERS) all.filter((p) => p.tier === t).sort(sorters.rate).forEach((p, i) => tpos.set(p.id, i + 1));
+  // El puesto lo calcula el servidor (es el mismo que decide ascensos y descensos); si no viene, se calcula acá.
+  for (const t of TIERS) all.filter((p) => p.tier === t).sort(sorters.rate).forEach((p, i) => tpos.set(p.id, p.pos ?? i + 1));
   const visibles = all.filter((p) => tpos.get(p.id) <= TOP);
 
   champsEl.innerHTML = TIERS.map((t, i) => {
@@ -173,7 +179,7 @@ function draw() {
     const list = visibles
       .filter((p) => p.tier === t && (!q || p.name.toLowerCase().includes(q)))
       .sort(sorters[sortBy]);
-    if (!list.length && filter === null && !q) { empties.push(t.name); return ''; }
+    if (!list.length && filter === null && !q) { if (t.lvl >= 0) empties.push(t.name); return ''; }
     const conIa = t.lvl < ORO_LVL;   // desde Oro solo cuenta Ranked: no se muestran las columnas Online / Ranked ni VS Maledict-IA
     const rows = list.map((p, k) => `<tr data-id="${esc(p.id)}" style="--tc:${t.c}">
         <td class="pos" data-l="Pos.">#${tpos.get(p.id)}<small>global #${gpos.get(p.id)}</small></td>

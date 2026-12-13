@@ -45,7 +45,7 @@ import {
   updateGrimoireProgress
 } from './grimorio.js';
 import { initializeMascot, setMascotSection } from './mascota.js?v=20261213c';
-import { renderRankingSection, syncRanking } from './tcg-ranking.js?v=20261212d';
+import { renderRankingSection, syncRanking } from './tcg-ranking.js?v=20261213d';
 import { renderAlimentarSection, syncAlimentar } from './alimentar.js?v=20261213c';
 import { initializeOni, setOniVisibility } from './oni.js';
 import { initializeSeth, setSethVisibility } from './seth.js';
