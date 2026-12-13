@@ -16,20 +16,21 @@ const TIERS = [
 ];
 const MIN_GAMES = 10;
 const POLL_MS = 15000;
-// Puntos en décimas (evita errores de redondeo): victoria online +1,5 · victoria VS IA +0,5 · derrota −0,3
-const PTS_ONLINE = 15, PTS_IA = 5, PTS_LOSS = 3;
+// Puntos en décimas (evita errores de redondeo): victoria online/Ranked +1,5 · victoria VS bot Ranked +1 ·
+// victoria VS IA +0,5 · derrota −0,3. Desde Oro la IA común queda oculta (no suma ni resta).
+const PTS_ONLINE = 15, PTS_BOT = 10, PTS_IA = 5, PTS_LOSS = 3;
 
 const tierOf = (l) => TIERS.find((t) => t.lvl === Math.max(0, Math.min(5, l | 0)));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = (v) => Math.max(0, +v || 0);
 
 function stats(p) {
-  const wins = p.online.wins + p.ia.wins;
-  const games = p.online.wins + p.online.losses + p.ia.wins + p.ia.losses;
+  const wins = p.online.wins + p.rb.wins + p.ia.wins;
+  const games = p.online.wins + p.online.losses + p.rb.wins + p.rb.losses + p.ia.wins + p.ia.losses;
   return {
     ...p, wins, games, losses: games - wins,
-    pts: (p.online.wins * PTS_ONLINE + p.ia.wins * PTS_IA - (games - wins) * PTS_LOSS) / 10,
-    on: p.online.wins + p.online.losses,
+    pts: (p.online.wins * PTS_ONLINE + p.rb.wins * PTS_BOT + p.ia.wins * PTS_IA - (games - wins) * PTS_LOSS) / 10,
+    on: p.online.wins + p.online.losses + p.rb.wins + p.rb.losses,
     vs: p.ia.wins + p.ia.losses,
     tier: tierOf(p.medalla),
     cal: games < MIN_GAMES
@@ -75,9 +76,9 @@ export const renderRankingSection = () => `
   <section class="rank" id="clasificacion" aria-labelledby="rk-title">
     <div class="rank-head">
       <div>
-        <p class="eyebrow">Clasificación · online y VS la Maledict-IA</p>
+        <p class="eyebrow">Clasificación · online, Ranked y VS la Maledict-IA</p>
         <h3 id="rk-title">Salón de las Medallas</h3>
-        <p>Los jugadores se agrupan por la medalla que les da el juego. Dentro de cada medalla se ordenan por <b>puntos</b>: cada victoria <b>online suma 1,5</b>, cada victoria <b>VS la Maledict-IA suma 0,5</b> y cada <b>derrota resta 0,3</b>.</p>
+        <p>Los jugadores se agrupan por la medalla que les da el juego. Dentro de cada medalla se ordenan por <b>puntos</b>: cada victoria <b>online o Ranked suma 1,5</b>, contra el <b>bot Ranked suma 1</b>, <b>VS la Maledict-IA suma 0,5</b> y cada <b>derrota resta 0,3</b>. <b>Desde Oro</b> solo cuenta Ranked: la Maledict-IA queda oculta.</p>
       </div>
       <span class="live" id="rk-live"><i></i><span id="rk-live-txt">Conectando…</span><button type="button" id="rk-pause">${paused ? 'Reanudar' : 'Pausar'}</button></span>
     </div>
@@ -98,7 +99,8 @@ export const renderRankingSection = () => `
       <summary>¿Cómo se arma la clasificación?</summary>
       <div>
         <p><b>Medalla</b>: la que tiene cada jugador en el juego (Bronce, Plata, Oro, Platino, Diamante y Maestro). El servidor del juego la evalúa cada 3 días.</p>
-        <p><b>Puntos</b>: cada victoria online suma 1,5 puntos, cada victoria VS la Maledict-IA suma 0,5 y cada derrota (de cualquiera de los dos modos) resta 0,3.</p>
+        <p><b>Puntos</b>: cada victoria online o Ranked contra un jugador suma 1,5 puntos, cada victoria contra el bot Ranked (Maledict-IA · Maestro) suma 1, cada victoria VS la Maledict-IA común suma 0,5 y cada derrota resta 0,3.</p>
+        <p><b>Regla de Oro</b>: desde Oro, las batallas contra la Maledict-IA común ya no surten efecto. Sus resultados se ocultan (también los anteriores) y no generan puntos: la medalla y los puntos solo cambian con partidas Ranked. Las partidas online casuales jugadas desde Oro tampoco cuentan.</p>
         <p><b>Orden</b>: dentro de cada medalla, de más a menos puntos. Si dos jugadores empatan, va antes quien perdió menos; si también empatan, quien jugó más. Rendirse o abandonar cuenta como derrota.</p>
         <p><b>En calibración</b>: con menos de 10 partidas el jugador aparece al final de su medalla hasta completarlas.</p>
         <p><b>Puntaje negativo</b>: quien tiene menos de 0 puntos no aparece en la tabla hasta volver a 0 o más.</p>
@@ -113,7 +115,9 @@ const normalize = (list) => (Array.isArray(list) ? list : []).map((p) => ({
   avatar: typeof p.avatar === 'string' && /^https:\/\//.test(p.avatar) ? p.avatar : null,
   medalla: num(p.medalla),
   online: { wins: num(p.online?.wins), losses: num(p.online?.losses) },
-  ia: { wins: num(p.ia?.wins), losses: num(p.ia?.losses) }
+  rb: { wins: num(p.ranked_bot?.wins), losses: num(p.ranked_bot?.losses) },
+  iaOculta: p.ia_oculta === true,
+  ia: p.ia_oculta === true ? { wins: 0, losses: 0 } : { wins: num(p.ia?.wins), losses: num(p.ia?.losses) }
 }));
 
 async function poll() {
@@ -172,12 +176,12 @@ function draw() {
         <td class="pos" data-l="Pos.">${p.cal ? '—' : `#${k + 1}`}<small>${p.cal ? '' : `global #${gpos.get(p.id)}`}</small></td>
         <td data-l="Jugador"><div class="pl"><span class="av" style="background:hsl(${hue(p.id)} 45% 72%)">${esc(initials(p.name))}${p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span><span><span class="nm">${esc(p.name)}</span>${p.cal ? `<span class="cal">En calibración ${p.games}/${MIN_GAMES}</span>` : ''}</span></div></td>
         <td class="num mode" data-l="Online">${p.on.toLocaleString('es-AR')}</td>
-        <td class="num mode" data-l="VS Maledict-IA">${p.vs.toLocaleString('es-AR')}</td>
+        <td class="num mode" data-l="VS Maledict-IA"${p.iaOculta ? ' title="Desde Oro la Maledict-IA no cuenta: oculto"' : ''}>${p.iaOculta ? '—' : p.vs.toLocaleString('es-AR')}</td>
         <td class="num" data-l="Total">${p.games.toLocaleString('es-AR')}</td>
         <td class="num wins" data-l="Puntos">${fmtPts(p.pts)}</td></tr>`).join('');
     return `<div class="tier-block" style="--tc:${t.c}"><div class="tier-top">${medal(t, `h${i}`)}<b>${t.name}</b><span class="n">${plural(list.length, 'jugador', 'jugadores')}</span></div>
       ${list.length
-        ? `<div class="scroll"><table class="stack"><thead><tr><th>Pos.</th><th>Jugador</th><th class="num">Online</th><th class="num">VS Maledict-IA</th><th class="num">Total</th><th class="num" title="Victoria online +1,5 · victoria VS Maledict-IA +0,5 · derrota −0,3">Puntos</th></tr></thead><tbody>${rows}</tbody></table></div>`
+        ? `<div class="scroll"><table class="stack"><thead><tr><th>Pos.</th><th>Jugador</th><th class="num" title="Online y Ranked (jugadores y bot Ranked)">Online / Ranked</th><th class="num" title="Oculto (—) desde Oro">VS Maledict-IA</th><th class="num">Total</th><th class="num" title="Victoria online/Ranked +1,5 · bot Ranked +1 · VS Maledict-IA +0,5 · derrota −0,3">Puntos</th></tr></thead><tbody>${rows}</tbody></table></div>`
         : `<p class="empty">${q ? 'Nadie con ese nombre en esta medalla.' : 'Todavía no hay jugadores en esta medalla.'}</p>`}</div>`;
   }).join('');
   if (empties.length) {
