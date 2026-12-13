@@ -82,3 +82,50 @@
 .alim-fila input{flex:1 1 200px;text-transform:uppercase;letter-spacing:.12em}
 .alim-mal{color:var(--danger);margin:12px 0 0}
 @media(prefers-reduced-motion:reduce){.alim *{animation:none!important}}
+
+/* ---------------- La Hoguera ---------------- */
+.alh{position:relative;border:1px solid rgba(255,138,61,.35);border-radius:var(--radius-md);overflow:hidden;background:#0b070b;box-shadow:0 22px 50px rgba(0,0,0,.45),0 0 60px rgba(255,110,40,.08)}
+.alh-escena{position:relative;height:clamp(300px,38vw,400px);cursor:pointer;touch-action:manipulation}
+.alh-escena canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.alh-ancla{position:absolute;bottom:22px;left:max(4px,calc(50% - 178px));width:108px;height:2px;pointer-events:none}
+.alh-titulo{position:absolute;top:16px;left:20px;right:20px;pointer-events:none}
+.alh-titulo .eyebrow{margin:0 0 4px;color:var(--al-oro);letter-spacing:.24em;font-size:12px}
+.alh-titulo h3{margin:0;font-size:clamp(20px,2.4vw,30px);text-shadow:0 2px 12px #000;max-width:24ch}
+.alh-sello{position:absolute;top:18px;right:18px;padding:6px 14px;border-radius:999px;font-family:Cinzel,serif;font-size:13px;letter-spacing:.08em;border:1px solid rgba(255,138,61,.5);background:rgba(20,8,8,.65);color:#ffd89a;pointer-events:none}
+.alh-sello[data-estado="debil"]{color:#ffbf7a}
+.alh-sello[data-estado="brasas"],.alh-sello[data-estado="apagada"]{color:#ff9d9d;border-color:rgba(255,120,120,.6);animation:alh-alarma 1s ease-in-out infinite}
+@keyframes alh-alarma{50%{box-shadow:0 0 0 6px rgba(255,80,80,.18);transform:scale(1.04)}}
+.alh-tip{position:absolute;bottom:8px;right:14px;margin:0;font-size:12px;color:rgba(255,230,200,.45);pointer-events:none}
+@media(max-width:640px){.alh-sello{top:auto;bottom:34px;right:12px}.alh-tip{display:none}}
+.alh-panel{padding:18px 20px 20px;background:linear-gradient(180deg,#160c10,var(--bg-panel));border-top:1px solid rgba(255,138,61,.25)}
+.alh-medidor{height:14px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);overflow:hidden}
+.alh-barra{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#7e2316,#ff6a2b 55%,#ffd27a);box-shadow:0 0 16px rgba(255,120,40,.6);transition:width 1s linear}
+.alh-barra[data-estado="debil"]{background:linear-gradient(90deg,#5a1c14,#c4532a)}
+.alh-barra[data-estado="brasas"]{background:linear-gradient(90deg,#3a1010,#a32a1e);animation:alh-late 1.2s ease-in-out infinite}
+@keyframes alh-late{50%{opacity:.5}}
+.alh-datos{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin:14px 0 10px}
+.alh-datos div{display:flex;flex-direction:column}
+.alh-datos small{color:var(--soft);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.alh-datos strong{font-family:Cinzel,serif;font-size:24px;color:#ffd89a;font-variant-numeric:tabular-nums}
+.alh-datos strong[data-estado="brasas"],.alh-datos strong[data-estado="apagada"]{color:#ff9d9d}
+.alh-leno{margin-left:auto;min-width:180px}
+.alh-regla{margin:0 0 10px;color:var(--muted);font-size:13px}
+.alh-ultimos{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.alh-ultimos li{display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:rgba(255,138,61,.08);border:1px solid rgba(255,138,61,.22);font-size:13px}
+.alh-ultimos li small{color:var(--soft)}
+.alh-ultimos .alh-ult-t{background:none;border:none;padding-left:0;color:var(--soft);letter-spacing:.06em}
+.alh-mini{width:16px;height:6px;border-radius:3px;background:#7a4628;box-shadow:inset -3px 0 0 #c99a62}
+.alim-donar.alim-resalta{animation:alim-resalta 1.6s ease}
+@keyframes alim-resalta{25%{box-shadow:0 0 0 4px rgba(255,138,61,.55),0 0 40px rgba(255,138,61,.35)}}
+
+/* Lunita junto a la hoguera */
+.maledicta-mascot.is-hoguera.is-junto-fuego .mascot-companion img{filter:drop-shadow(10px -2px 16px rgba(255,140,60,.55)) brightness(1.05)}
+.maledicta-mascot.hog-feliz .mascot-companion{animation:hog-baila 1.4s ease-in-out infinite}
+.maledicta-mascot.hog-frio .mascot-companion{animation:hog-tirita .18s linear infinite}
+.maledicta-mascot.hog-panico .mascot-companion{animation:hog-panico .5s ease-in-out infinite}
+.maledicta-mascot.hog-aterrada .mascot-companion{animation:hog-tirita .12s linear infinite}
+.maledicta-mascot.hog-aterrada .mascot-companion img{filter:saturate(.4) hue-rotate(190deg) brightness(.85)!important}
+@keyframes hog-baila{50%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes hog-tirita{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
+@keyframes hog-panico{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-4px) rotate(-4deg)}40%{transform:translateX(4px) rotate(4deg)}60%{transform:translateX(-3px) rotate(-2deg)}80%{transform:translateX(3px) rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){.maledicta-mascot[class*="hog-"] .mascot-companion{animation:none}}

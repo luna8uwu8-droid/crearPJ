@@ -10,6 +10,7 @@ const normalizeMascotSection = (section) => {
   if (typeof section !== 'string') return 'general';
   if (section.startsWith('razas/')) return 'razas';
   if (section.startsWith('noticias/')) return 'noticias';
+  if (section === 'alimentar') return 'alimentar';   // ahí habla la hoguera (hoguera.js)
   return Object.prototype.hasOwnProperty.call(mascotContextDialogues, section) ? section : 'general';
 };
 
@@ -116,6 +117,11 @@ const dialogueBanks = {
     line('¡Bienvenido! ¿Te cuento cómo ayudar a Maledicta en esta nueva etapa?', 'curious'),
     line('¡Qué alegría verte! El Oni dice que todo marcha según su plan. Yo digo que lo vigilemos.', 'grateful')
   ],
+  hoguera_vuelve: [
+    line('¡No me saques del calor! Vuelvo corriendo a la hoguera.', 'surprised'),
+    line('Muy lindo el paseo, pero si me alejo del fuego me congelo. ¡Me vuelvo!', 'blushing'),
+    line('¡Alguien tiene que cuidar la hoguera! Y ese alguien soy yo.', 'proud')
+  ],
   wake: [
     line('¡Cinco minutitos más...! ¿Eh? ¿Hay comida? ¡YA DESPERTÉ!', 'surprised'),
     line('¡Buenos días! ¿Me perdí alguna novedad sobre la mudanza mientras dormía?', 'curious'),
@@ -133,6 +139,7 @@ const dialogueBanks = {
 };
 
 const chooseDialogue = (bankName, recentPhrases) => {
+  if (bankName === 'alimentar') return null;
   const bank = bankName === 'bienvenida'
     ? [...mascotContextDialogues.bienvenida, ...dialogueBanks.welcome]
     : bankName === 'guide'
@@ -223,13 +230,14 @@ export const initializeMascot = () => {
   let characterOverlap = false;
   let lastCharacterDialogueAt = 0;
   const recentPhrases = [];
+  let hoguera = null;        // { left, top, ancla, timer } mientras está en "Alimentar Servidor"
   const moodClasses = ['dizzy', 'cheerful', 'hungry', 'blushing', 'curious', 'surprised', 'dreamy', 'grateful', 'proud', 'playful'];
 
   const save = () => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        left: parseFloat(root.style.left) || null,
-        top: parseFloat(root.style.top) || null,
+        left: hoguera ? hoguera.left : parseFloat(root.style.left) || null,
+        top: hoguera ? hoguera.top : parseFloat(root.style.top) || null,
         sleeping,
         step,
         completed,
@@ -715,7 +723,7 @@ export const initializeMascot = () => {
       save();
       window.setTimeout(() => { delete companion.dataset.dragged; }, 0);
       pendingDialogueTimer = window.setTimeout(() => {
-        sayRandom(discordEncounterThisDrag ? 'discord' : 'release');
+        sayRandom(hoguera ? 'hoguera_vuelve' : discordEncounterThisDrag ? 'discord' : 'release');
       }, 750);
     }
     dragStart = null;
@@ -805,6 +813,75 @@ export const initializeMascot = () => {
         renderGuide();
         sayRandom('finish');
       }
+    }
+  });
+
+  // ------------------------------------------------ La Hoguera ("Alimentar Servidor")
+  const HOGUERA_CLASES = ['hog-feliz', 'hog-calma', 'hog-frio', 'hog-panico', 'hog-aterrada'];
+  const HOGUERA_MOOD = { furiosa: 'hog-feliz', viva: 'hog-calma', debil: 'hog-frio', brasas: 'hog-panico', apagada: 'hog-aterrada' };
+  const pegarAlFuego = () => {
+    if (!hoguera || dragStart || sleeping) return;
+    const ancla = hoguera.ancla;
+    let left;
+    let top;
+    const r = ancla?.isConnected ? ancla.getBoundingClientRect() : null;
+    const visible = r && r.bottom > 60 && r.top < window.innerHeight - 40;
+    root.classList.toggle('is-junto-fuego', Boolean(visible));
+    if (visible) {
+      left = r.left + r.width / 2 - root.offsetWidth / 2;
+      top = r.bottom - root.offsetHeight;
+    } else {
+      left = window.innerWidth - root.offsetWidth - 14;
+      top = window.innerHeight - root.offsetHeight - 32;
+    }
+    const dx = left - root.offsetLeft;
+    const dy = top - root.offsetTop;
+    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+    const lejos = Math.hypot(dx, dy) > 140;
+    const k = lejos ? 0.22 : 1;      // si la alejaron, vuelve caminando; si scrolleás, va pegada
+    setPosition(root.offsetLeft + dx * k, root.offsetTop + dy * k, false);
+  };
+  document.addEventListener('maledicta:hoguera', (event) => {
+    const d = event.detail || {};
+    if (d.activo) {
+      if (!hoguera) {
+        hoguera = { left: root.offsetLeft, top: root.offsetTop, ancla: d.ancla, dormia: sleeping, timer: window.setInterval(pegarAlFuego, 60) };
+        if (sleeping) {
+          sleeping = false;
+          window.clearTimeout(sleepYawnTimer);
+          root.classList.remove('is-sleeping', 'is-yawning');
+          companion.setAttribute('aria-label', 'Hablar con Lunita');
+          startAutonomousTimer();
+        }
+        root.classList.add('is-hoguera', 'is-excited');
+        window.setTimeout(() => root.classList.remove('is-excited'), 900);
+      }
+      if (d.ancla) hoguera.ancla = d.ancla;
+      root.classList.remove(...HOGUERA_CLASES);
+      if (HOGUERA_MOOD[d.estado]) root.classList.add(HOGUERA_MOOD[d.estado]);
+      pegarAlFuego();
+      return;
+    }
+    if (!hoguera) return;
+    window.clearInterval(hoguera.timer);
+    const previa = hoguera;
+    hoguera = null;
+    root.classList.remove('is-hoguera', 'is-junto-fuego', ...HOGUERA_CLASES);
+    if (previa.dormia) sleep();
+    else if (Number.isFinite(previa.left) && Number.isFinite(previa.top)) setPosition(previa.left, previa.top);
+  });
+  document.addEventListener('maledicta:lunita-decir', (event) => {
+    const d = event.detail || {};
+    if (!d.text) return;
+    if (!d.prioridad && (sleeping || !speech.hidden || !panel.hidden || document.hidden)) return;
+    if (d.prioridad && sleeping) {
+      sleeping = false;
+      root.classList.remove('is-sleeping');
+      companion.setAttribute('aria-label', 'Hablar con Lunita');
+    }
+    if (say({ text: d.text, mood: d.mood || 'curious' }, Boolean(d.prioridad), !d.prioridad) && d.prioridad) {
+      root.classList.add('is-excited');
+      window.setTimeout(() => root.classList.remove('is-excited'), 900);
     }
   });
 

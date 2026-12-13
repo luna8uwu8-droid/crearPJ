@@ -3,6 +3,8 @@
 // la donación se acredita SOLO cuando PayPal confirma el cobro (luna-capturar-orden),
 // y las herramientas son funciones de la base que exigen haber donado.
 
+import { renderHoguera, syncHoguera, celebrarPropia } from './hoguera.js?v=20261213b';
+
 const SITIO = 'https://maledicta.com.ar/';
 const MONTOS = [2, 5, 10, 20, 50];
 const TERMINOS_DONACION = 'donacion-1';
@@ -50,6 +52,7 @@ export const renderAlimentarSection = () => `
     <p class="section-subtitle">El servidor vive gracias a su comunidad. Cada donación paga horas de máquina, copias de seguridad y nuevas herramientas para el rol.</p>
   </div>
   <section class="alim" aria-label="Alimentar Servidor">
+    ${renderHoguera()}
     <div class="alim-aviso" id="al-aviso" role="status"></div>
     <div class="alim-grid">
       <div class="alim-col">
@@ -120,7 +123,8 @@ async function procesarRetorno() {
     if (r?.estado === 'pendiente') {
       aviso = { texto: 'PayPal está revisando el pago. Cuando lo libere, tu nombre aparece en el Muro de Mecenas.', ok: true };
     } else {
-      aviso = { texto: '¡Gracias por alimentar el servidor! Tu nombre ya brilla en el Muro de Mecenas y se desbloquearon las herramientas.', ok: true, fiesta: true };
+      aviso = { texto: '¡Gracias por alimentar el servidor! Tu leño ya arde en la hoguera, tu nombre brilla en el Muro de Mecenas y se desbloquearon las herramientas.', ok: true, fiesta: true };
+      celebrarPropia();
     }
   } catch (err) {
     aviso = { texto: err.message || 'No se pudo confirmar la donación.', ok: false };
@@ -330,8 +334,15 @@ function delegar() {
   if (delegado) return;
   delegado = true;
   document.addEventListener('click', async (ev) => {
-    const t = ev.target.closest('[data-al],[data-al-monto],[data-al-tab],[data-al-copiar]');
+    const t = ev.target.closest('[data-al],[data-al-monto],[data-al-tab],[data-al-copiar],[data-alh]');
     if (!t || !abierto) return;
+    if (t.dataset.alh === 'leno') {
+      const d = $('al-donar');
+      d?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      d?.classList.add('alim-resalta');
+      setTimeout(() => d?.classList.remove('alim-resalta'), 1600);
+      return;
+    }
     if (t.dataset.alMonto) { monto = Number(t.dataset.alMonto); acepta = !!$('al-acepta')?.checked; dibujarDonar(); return; }
     if (t.dataset.alTab) { herramienta = t.dataset.alTab; resultado = null; dibujarTools(); return; }
     if (t.dataset.alCopiar) {
@@ -372,12 +383,14 @@ export function syncAlimentar(isOpen) {
   if (!isOpen) {
     abierto = false;
     if (poll) { clearInterval(poll); poll = null; }
+    syncHoguera(false);
     return;
   }
   const primeraVez = !abierto;
   abierto = true;
   delegar();
   dibujar();
+  cargarLib().then((l) => { if (abierto) syncHoguera(true, l); }).catch(() => {});
   if (primeraVez) {
     procesarRetorno().finally(refrescar);
     poll = setInterval(() => { if (!document.hidden) refrescar(); }, 60000);
