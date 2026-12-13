@@ -70,6 +70,33 @@ const FRASES = {
   ]
 };
 
+const DORMILONES = [
+  { id: 'jojo', nombre: 'Jojo, el guardián del Discord', corto: 'Jojo', img: './assets/discord-barbarian.webp' },
+  { id: 'oni', nombre: 'El Oni', corto: 'el Oni', img: './assets/maledicta/mascota/oni-dormido.svg' },
+  { id: 'seth', nombre: 'Seth', corto: 'Seth', img: './assets/maledicta/mascota/seth-dormido.svg' }
+];
+const SUENIOS = {
+  oni: {
+    calor: ['Zzz… un leño más… y el tesoro… es todo mío… zzz', 'Mmm… cuatro colas… calentitas… zzz', 'Zzz… gracias… mecenas… el castillo… se queda… zzz'],
+    frio: ['Brrr… ¿quién dejó… que se achique… el fuego?… zzz', 'Zzz… tengo frío… en las cuatro colas… brrr…']
+  },
+  seth: {
+    calor: ['Zzz… tirada de sueño… ¡crítico!… jajaja… zzz', 'Zzz… cerveza… junto al fuego… mejor servidor… del mundo… zzz', 'Mmm… otro leño… y armo… una fiesta enana… zzz'],
+    frio: ['¡Brrr! Se me… congela… la barba… zzz', 'Zzz… pifia… de calor… alguien… eche leña… brrr…']
+  },
+  jojo: {
+    calor: ['Zzz… @everyone… la hoguera… sigue viva… zzz', 'Zzz… nuevo mensaje… de un mecenas… qué lindo… zzz'],
+    frio: ['Brrr… cierren el canal… entra frío… zzz', 'Zzz… servidor… desconectado… no… noooo… brrr…']
+  }
+};
+const SHHH = [
+  ['¡Shhh! No los despiertes. Duermen tranquilos mientras el fuego arda.', 'playful'],
+  ['Mirá qué tiernos… mientras haya leña, nadie pasa frío esta noche.', 'grateful'],
+  ['Yo hago guardia, ellos duermen. Ese es el trato… siempre que no se apague el fuego.', 'proud']
+];
+// Constelación de la Llama: cada leño enciende una estrella.
+const CONSTEL = [[0, 0.95], [0.1, 0.62], [0.04, 0.3], [0.2, 0.48], [0.3, 0.12], [0.4, 0.42], [0.5, 0], [0.6, 0.42], [0.7, 0.12], [0.8, 0.48], [0.96, 0.3], [0.9, 0.62], [1, 0.95]];
+
 let lib = null;
 let estado = null;          // respuesta de hoguera_estado
 let recibido = 0;           // Date.now() del último estado
@@ -94,9 +121,14 @@ export const renderHoguera = () => `
     <div class="alh-escena" id="al-h-escena">
       <canvas id="al-fuego" aria-hidden="true"></canvas>
       <span class="alh-ancla" id="al-ancla" aria-hidden="true"></span>
+      <div class="alh-durmientes">
+        ${DORMILONES.map((d) => `<button type="button" class="alh-dormido alh-${d.id}" data-dormilon="${d.id}" aria-label="${d.nombre} duerme junto al fuego">
+          <img src="${d.img}" alt="" draggable="false"><span class="alh-zzz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span></button>`).join('')}
+        <div class="alh-suenio" id="al-suenio" role="status" hidden></div>
+      </div>
       <div class="alh-titulo"><p class="eyebrow">LA HOGUERA DE MALEDICTA</p><h3 id="al-h-t">Si se apaga, se apaga el servidor</h3></div>
       <div class="alh-sello" id="al-h-sello" role="status"></div>
-      <p class="alh-tip">Tocá el fuego para atizarlo</p>
+      <p class="alh-tip">Tocá el fuego para atizarlo · tocá a los dormilones para escuchar qué sueñan</p>
     </div>
     <div class="alh-panel">
       <div class="alh-medidor" role="meter" aria-label="Combustible de la hoguera" aria-valuemin="0" aria-valuemax="100" id="al-h-medidor">
@@ -107,6 +139,8 @@ export const renderHoguera = () => `
         <div><small>Leños echados</small><strong id="al-h-lenos">—</strong></div>
         <button class="action-btn alh-leno" type="button" data-alh="leno">Echar un leño</button>
       </div>
+      <p class="alh-noche" id="al-h-noche"></p>
+      <p class="alh-constel" id="al-h-constel"></p>
       <p class="alh-regla">Cada donación, del monto que sea, echa un leño de 48 horas. La hoguera aguanta como mucho 14 días. Atizar el fuego es solo para divertirse: lo único que la alimenta son los leños.</p>
       <ul class="alh-ultimos" id="al-h-ultimos"></ul>
     </div>
@@ -172,7 +206,55 @@ function dibujarPanel() {
   const sello = $('al-h-sello');
   if (sello && estado) { sello.textContent = ETIQUETAS[est]; sello.dataset.estado = est; }
   const escena = $('al-h-escena');
-  if (escena) escena.dataset.estado = est;
+  if (escena && escena.dataset.estado !== est) { escena.dataset.estado = est; dibujarNoche(); }
+}
+
+function dibujarNoche() {
+  if (!estado) return;
+  const est = estadoDe(horasAhora());
+  const noche = $('al-h-noche');
+  if (noche) {
+    const n = Number(estado.lenos || 0);
+    noche.dataset.estado = est;
+    noche.textContent = {
+      furiosa: `Esta noche Jojo, el Oni y Seth duermen calentitos gracias a ${n === 1 ? 'un leño' : `${n} leños`} de la comunidad.`,
+      viva: 'Jojo, el Oni y Seth duermen tranquilos junto al fuego. Que siga así.',
+      debil: 'El fuego baja y los dormilones empiezan a acurrucarse del frío…',
+      brasas: 'Jojo, el Oni y Seth tiritan dormidos. Un leño los salvaría.',
+      apagada: 'El fuego se apagó y los dormilones se están congelando.'
+    }[est];
+  }
+  const c = $('al-h-constel');
+  if (c) {
+    const n = Number(estado.lenos || 0);
+    const total = CONSTEL.length;
+    const comp = Math.floor(n / total);
+    const encendidas = n % total;
+    const faltan = total - encendidas;
+    c.innerHTML = `<span aria-hidden="true">✦</span> Cada leño enciende una estrella de la <b>Constelación de la Llama</b>: ${encendidas}/${total}${comp ? ` · ya se completó ${comp === 1 ? 'una vez' : `${comp} veces`}` : ''}. Faltan ${faltan} para completarla.`;
+  }
+}
+
+function suenio(btn) {
+  const id = btn.dataset.dormilon;
+  const est = estadoDe(horasAhora());
+  const banco = SUENIOS[id]?.[est === 'furiosa' || est === 'viva' ? 'calor' : 'frio'];
+  const el = $('al-suenio');
+  if (!banco || !el) return;
+  el.textContent = azar(banco);
+  el.hidden = false;
+  const escena = $('al-h-escena').getBoundingClientRect();
+  const b = btn.getBoundingClientRect();
+  el.style.left = `${Math.max(8, Math.min(escena.width - 230, b.left - escena.left + b.width / 2 - 110))}px`;
+  el.style.top = `${Math.max(56, b.top - escena.top - 64)}px`;
+  btn.classList.add('se-mueve');
+  setTimeout(() => btn.classList.remove('se-mueve'), 700);
+  clearTimeout(suenio.t);
+  suenio.t = setTimeout(() => { el.hidden = true; }, 4200);
+  if (Math.random() < 0.45) {
+    const f = azar(SHHH);
+    document.dispatchEvent(new CustomEvent('maledicta:lunita-decir', { detail: { text: f[0], mood: f[1], prioridad: false } }));
+  }
 }
 
 function dibujarUltimos() {
@@ -209,6 +291,7 @@ async function traer() {
     }
     dibujarUltimos();
     dibujarPanel();
+    dibujarNoche();
     const ahora = estadoDe(horasAhora());
     if (antes && antes !== ahora) avisarLunita();
   } catch { /* sin conexión: se reintenta en el próximo ciclo */ }
@@ -228,8 +311,23 @@ export function celebrarPropia() {
 const F = {
   cv: null, cx: null, w: 0, h: 0, dpr: 1,
   llamas: [], chispas: [], humo: [], lenos: [], textos: [], estrellas: [],
-  sprites: null, impulso: 0, intensidad: 0, t0: 0, ultimo: 0
+  sprites: null, impulso: 0, intensidad: 0, t0: 0, ultimo: 0,
+  fugaces: [], proximaFugaz: 0, luciernagas: [], brillos: [], lenosVistos: null
 };
+
+function lanzarFugaz() {
+  const desdeIzq = Math.random() < 0.5;
+  F.fugaces.push({
+    x: desdeIzq ? Math.random() * F.w * 0.4 : F.w * (0.6 + Math.random() * 0.4), y: 20 + Math.random() * F.h * 0.25,
+    vx: (desdeIzq ? 1 : -1) * (420 + Math.random() * 260), vy: 140 + Math.random() * 120, vida: 0, max: 0.9 + Math.random() * 0.5
+  });
+}
+
+function cajaConstel() {
+  const ancho = F.w < 620 ? F.w * 0.42 : Math.min(330, F.w * 0.27);
+  const x0 = F.w < 620 ? F.w * 0.53 : F.w * 0.6;
+  return { x0, y0: F.w < 620 ? 96 : 74, ancho, alto: Math.min(F.h * 0.24, ancho * 0.45) };
+}
 
 function sprite(color, r = 32) {
   const c = document.createElement('canvas');
@@ -326,6 +424,72 @@ function cuadro(t) {
     cx.fillStyle = '#e8dcff';
     cx.fillRect(s.x, s.y, s.r, s.r);
   }
+  cx.globalAlpha = 1;
+
+  // Constelación de la Llama: una estrella por leño
+  const nLenos = Number(estado?.lenos || 0);
+  if (F.lenosVistos === null) F.lenosVistos = nLenos;
+  if (nLenos > F.lenosVistos) {
+    for (let i = F.lenosVistos; i < nLenos; i += 1) F.brillos.push({ i: i % CONSTEL.length, vida: 0 });
+    F.lenosVistos = nLenos;
+    for (let i = 0; i < 3; i += 1) setTimeout(lanzarFugaz, i * 350);
+  }
+  const caja = cajaConstel();
+  const total = CONSTEL.length;
+  const completa = nLenos > 0 && nLenos % total === 0;
+  const encendidas = completa ? total : nLenos % total;
+  const pts = CONSTEL.map(([px, py]) => [caja.x0 + px * caja.ancho, caja.y0 + py * caja.alto]);
+  cx.lineWidth = 1;
+  for (let i = 0; i < total - 1; i += 1) {
+    const on = i + 1 < encendidas;
+    cx.strokeStyle = on ? 'rgba(255,214,150,.55)' : 'rgba(200,190,230,.12)';
+    cx.setLineDash(on ? [] : [3, 5]);
+    cx.beginPath(); cx.moveTo(pts[i][0], pts[i][1]); cx.lineTo(pts[i + 1][0], pts[i + 1][1]); cx.stroke();
+  }
+  cx.setLineDash([]);
+  cx.globalCompositeOperation = 'lighter';
+  pts.forEach(([px, py], i) => {
+    const on = i < encendidas;
+    const tw = 0.75 + 0.25 * Math.sin(t / 500 + i * 1.7);
+    const r = on ? 11 * tw : 4;
+    cx.globalAlpha = on ? 0.9 : 0.45;
+    cx.drawImage(on ? F.sprites.amarillo : F.sprites.humo, px - r, py - r, r * 2, r * 2);
+    cx.fillStyle = on ? '#fff6d8' : 'rgba(210,200,240,.5)';
+    cx.fillRect(px - (on ? 1.5 : 1), py - (on ? 1.5 : 1), on ? 3 : 2, on ? 3 : 2);
+  });
+  F.brillos = F.brillos.filter((b) => {
+    b.vida += dt;
+    if (b.vida > 1.6) return false;
+    const [px, py] = pts[b.i];
+    const r = 14 + b.vida * 50;
+    cx.globalAlpha = 1 - b.vida / 1.6;
+    cx.drawImage(F.sprites.blanco, px - r, py - r, r * 2, r * 2);
+    return true;
+  });
+  cx.globalAlpha = 0.7;
+  cx.font = '600 11px Cinzel, serif';
+  cx.textAlign = 'center';
+  cx.fillStyle = '#e9d6a8';
+  cx.fillText(`${F.w < 620 ? 'LA LLAMA' : 'CONSTELACIÓN DE LA LLAMA'} · ${encendidas}/${total}`, caja.x0 + caja.ancho / 2, caja.y0 + caja.alto + 22);
+
+  // estrellas fugaces
+  if (!F.proximaFugaz) F.proximaFugaz = t + 3000 + Math.random() * 6000;
+  if (t > F.proximaFugaz && !reducido()) { lanzarFugaz(); F.proximaFugaz = t + 7000 + Math.random() * 9000; }
+  F.fugaces = F.fugaces.filter((f) => {
+    f.vida += dt;
+    if (f.vida > f.max) return false;
+    f.x += f.vx * dt; f.y += f.vy * dt;
+    const a = Math.sin(Math.PI * (f.vida / f.max));
+    const g = cx.createLinearGradient(f.x, f.y, f.x - f.vx * 0.16, f.y - f.vy * 0.16);
+    g.addColorStop(0, `rgba(255,250,230,${a})`);
+    g.addColorStop(1, 'rgba(255,250,230,0)');
+    cx.globalAlpha = 1;
+    cx.strokeStyle = g;
+    cx.lineWidth = 2;
+    cx.beginPath(); cx.moveTo(f.x, f.y); cx.lineTo(f.x - f.vx * 0.16, f.y - f.vy * 0.16); cx.stroke();
+    return true;
+  });
+  cx.globalCompositeOperation = 'source-over';
   cx.globalAlpha = 1;
 
   // resplandor y suelo
@@ -426,6 +590,22 @@ function cuadro(t) {
     return true;
   });
 
+  // luciérnagas: aparecen cuando el fuego está bien alimentado
+  const quiero = Math.round(Math.max(0, I - 0.3) * 22);
+  while (F.luciernagas.length < quiero) F.luciernagas.push({ x: Math.random() * w, y: h * (0.45 + Math.random() * 0.4), f: Math.random() * 10, v: 12 + Math.random() * 18 });
+  if (F.luciernagas.length > quiero) F.luciernagas.length = quiero;
+  cx.globalCompositeOperation = 'lighter';
+  for (const l of F.luciernagas) {
+    l.x += Math.cos(t / 1500 + l.f) * l.v * dt; l.y += Math.sin(t / 1100 + l.f * 2) * l.v * 0.6 * dt;
+    if (l.x < -10) l.x = w + 10; if (l.x > w + 10) l.x = -10;
+    const a = 0.35 + 0.65 * Math.max(0, Math.sin(t / 420 + l.f * 3));
+    cx.globalAlpha = a;
+    cx.drawImage(F.sprites.amarillo, l.x - 6, l.y - 6, 12, 12);
+    cx.fillStyle = '#fffbd0';
+    cx.fillRect(l.x - 1, l.y - 1, 2, 2);
+  }
+  cx.globalAlpha = 1;
+
   // leños que caen (donaciones nuevas)
   cx.globalCompositeOperation = 'source-over';
   cx.globalAlpha = 1;
@@ -507,5 +687,14 @@ export function syncHoguera(abierto, libreria) {
   }
   dibujarPanel();
   dibujarUltimos();
+  dibujarNoche();
+  const escenaEl = $('al-h-escena');
+  if (escenaEl && !escenaEl.dataset.oyente) {
+    escenaEl.dataset.oyente = '1';
+    escenaEl.addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-dormilon]');
+      if (b) suenio(b);
+    });
+  }
   if (!raf) raf = requestAnimationFrame(cuadro);
 }

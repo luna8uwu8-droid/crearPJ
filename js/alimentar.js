@@ -3,7 +3,7 @@
 // la donación se acredita SOLO cuando PayPal confirma el cobro (luna-capturar-orden),
 // y las herramientas son funciones de la base que exigen haber donado.
 
-import { renderHoguera, syncHoguera, celebrarPropia } from './hoguera.js?v=20261213b';
+import { renderHoguera, syncHoguera, celebrarPropia } from './hoguera.js?v=20261213c';
 
 const SITIO = 'https://maledicta.com.ar/';
 const MONTOS = [2, 5, 10, 20, 50];

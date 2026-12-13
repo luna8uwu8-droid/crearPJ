@@ -85,9 +85,9 @@
 
 /* ---------------- La Hoguera ---------------- */
 .alh{position:relative;border:1px solid rgba(255,138,61,.35);border-radius:var(--radius-md);overflow:hidden;background:#0b070b;box-shadow:0 22px 50px rgba(0,0,0,.45),0 0 60px rgba(255,110,40,.08)}
-.alh-escena{position:relative;height:clamp(300px,38vw,400px);cursor:pointer;touch-action:manipulation}
+.alh-escena{position:relative;height:clamp(320px,38vw,420px);cursor:pointer;touch-action:manipulation;container-type:inline-size;overflow:hidden}
 .alh-escena canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.alh-ancla{position:absolute;bottom:22px;left:max(4px,calc(50% - 178px));width:108px;height:2px;pointer-events:none}
+.alh-ancla{position:absolute;bottom:22px;left:calc(50% - min(150px,25cqw) - 54px);width:108px;height:2px;pointer-events:none}
 .alh-titulo{position:absolute;top:16px;left:20px;right:20px;pointer-events:none}
 .alh-titulo .eyebrow{margin:0 0 4px;color:var(--al-oro);letter-spacing:.24em;font-size:12px}
 .alh-titulo h3{margin:0;font-size:clamp(20px,2.4vw,30px);text-shadow:0 2px 12px #000;max-width:24ch}
@@ -96,7 +96,7 @@
 .alh-sello[data-estado="brasas"],.alh-sello[data-estado="apagada"]{color:#ff9d9d;border-color:rgba(255,120,120,.6);animation:alh-alarma 1s ease-in-out infinite}
 @keyframes alh-alarma{50%{box-shadow:0 0 0 6px rgba(255,80,80,.18);transform:scale(1.04)}}
 .alh-tip{position:absolute;bottom:8px;right:14px;margin:0;font-size:12px;color:rgba(255,230,200,.45);pointer-events:none}
-@media(max-width:640px){.alh-sello{top:auto;bottom:34px;right:12px}.alh-tip{display:none}}
+@media(max-width:640px){.alh-tip{display:none}}
 .alh-panel{padding:18px 20px 20px;background:linear-gradient(180deg,#160c10,var(--bg-panel));border-top:1px solid rgba(255,138,61,.25)}
 .alh-medidor{height:14px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);overflow:hidden}
 .alh-barra{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#7e2316,#ff6a2b 55%,#ffd27a);box-shadow:0 0 16px rgba(255,120,40,.6);transition:width 1s linear}
@@ -129,3 +129,46 @@
 @keyframes hog-tirita{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
 @keyframes hog-panico{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-4px) rotate(-4deg)}40%{transform:translateX(4px) rotate(4deg)}60%{transform:translateX(-3px) rotate(-2deg)}80%{transform:translateX(3px) rotate(2deg)}}
 @media(prefers-reduced-motion:reduce){.maledicta-mascot[class*="hog-"] .mascot-companion{animation:none}}
+
+/* Los dormilones junto a la hoguera */
+.alh-durmientes{position:absolute;inset:0;pointer-events:none}
+.alh-dormido{position:absolute;bottom:16px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;transform-origin:50% 100%;-webkit-tap-highlight-color:transparent}
+.alh-dormido img{display:block;width:100%;height:auto;transform-origin:50% 90%;animation:alh-respira 3.6s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55)) brightness(.92) sepia(.12)}
+.alh-dormido:focus-visible{outline:2px solid var(--al-oro);outline-offset:4px;border-radius:12px}
+.alh-oni{left:calc(50% + min(84px,14cqw));width:min(118px,21cqw);bottom:4px;transform-origin:50% 50%;transform:rotate(80deg)}
+.alh-oni img{animation-duration:4.1s}
+.alh-seth{left:calc(50% + min(232px,33cqw));width:min(120px,22cqw);bottom:14px;transform:rotate(9deg)}
+.alh-jojo{left:calc(50% - min(300px,46cqw) - min(60px,9cqw));width:min(118px,20cqw);bottom:10px;transform:rotate(-16deg)}
+.alh-dormido.se-mueve img{animation:alh-se-mueve .7s ease}
+@keyframes alh-respira{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.965)}}
+@keyframes alh-se-mueve{30%{transform:rotate(-5deg) scale(1.03)}65%{transform:rotate(4deg)}}
+.alh-zzz{position:absolute;top:-6px;right:-4px;width:40px;height:50px;pointer-events:none;font-family:Cinzel,serif;font-weight:700;color:#e9dcff;text-shadow:0 0 8px rgba(190,170,255,.7)}
+.alh-oni .alh-zzz{transform:rotate(-80deg);top:-30px;right:auto;left:10px}
+.alh-seth .alh-zzz{transform:rotate(-9deg)}
+.alh-jojo .alh-zzz{transform:rotate(16deg)}
+.alh-zzz i{position:absolute;left:0;bottom:0;font-style:normal;opacity:0;animation:alh-zzz 3.6s linear infinite}
+.alh-zzz i:nth-child(2){animation-delay:1.2s;font-size:1.2em}
+.alh-zzz i:nth-child(3){animation-delay:2.4s;font-size:1.45em}
+@keyframes alh-zzz{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}80%{opacity:.8}100%{opacity:0;transform:translate(22px,-42px) scale(1.1)}}
+.alh-suenio{position:absolute;width:220px;padding:9px 12px;border-radius:14px;background:rgba(30,22,48,.92);border:1px solid rgba(200,180,255,.35);color:#efe6ff;font-size:13px;font-style:italic;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 18px rgba(160,140,255,.2);pointer-events:none;animation:al-aparece .3s ease}
+.alh-suenio::after{content:"";position:absolute;left:50%;bottom:-14px;width:10px;height:10px;border-radius:50%;background:rgba(30,22,48,.92);border:1px solid rgba(200,180,255,.35);transform:translateX(-50%)}
+/* el frío les llega a los dormilones */
+.alh-escena[data-estado="debil"] .alh-dormido img{filter:drop-shadow(0 6px 8px rgba(0,0,0,.55)) brightness(.8) saturate(.8) hue-rotate(-8deg)}
+.alh-escena[data-estado="brasas"] .alh-dormido img,.alh-escena[data-estado="apagada"] .alh-dormido img{filter:drop-shadow(0 6px 8px rgba(0,0,0,.55)) brightness(.7) saturate(.45) hue-rotate(170deg);animation:hog-tirita .16s linear infinite}
+.alh-escena[data-estado="brasas"] .alh-zzz,.alh-escena[data-estado="apagada"] .alh-zzz{color:#bfe6ff;text-shadow:0 0 8px rgba(140,200,255,.8)}
+.alh-escena[data-estado="furiosa"] .alh-dormido img{filter:drop-shadow(0 6px 8px rgba(0,0,0,.5)) drop-shadow(0 0 10px rgba(255,150,60,.35)) brightness(1)}
+@container (max-width:620px){
+  .alh-ancla{left:calc(50% - 18cqw - 54px)}
+  .alh-jojo{left:0;width:58px;bottom:8px;transform:rotate(-12deg)}
+  .alh-seth{left:auto;right:2px;width:62px;bottom:10px}
+  .alh-oni{width:66px;left:calc(50% + 34px);bottom:0}
+  .alh-zzz{font-size:12px}
+  .alh-sello{top:96px;left:20px;right:auto;bottom:auto}
+}
+@media(max-width:640px){.alh-escena{height:380px}}
+.alh-noche{margin:0 0 6px;font-family:"Cormorant Garamond",serif;font-size:19px;color:#f1dcc0;font-style:italic}
+.alh-noche[data-estado="brasas"],.alh-noche[data-estado="apagada"]{color:#cfe6ff}
+.alh-constel{margin:0 0 10px;font-size:14px;color:var(--muted)}
+.alh-constel span{color:var(--al-oro);text-shadow:0 0 8px rgba(255,200,120,.8)}
+.alh-constel b{color:#ffd89a;font-weight:600}
+@media(prefers-reduced-motion:reduce){.alh-dormido img,.alh-zzz i{animation:none!important}.alh-zzz i{opacity:.8}}
