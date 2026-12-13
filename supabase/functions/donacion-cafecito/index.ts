@@ -87,7 +87,9 @@ async function perfilCafecito(forzar = false): Promise<Perfil> {
 	const id = html.match(/"user":\{"_id":"([a-f0-9]{24})"/)?.[1];
 	const tramo = i >= 0 ? html.slice(Math.max(0, i - 4000), i + 4000) : html;
 	const precio = Number(tramo.match(/"priceCoffee":(\d+(?:\.\d+)?)/)?.[1]);
-	const oculto = /"hideCafecitos":true/.test(tramo);
+	// La verificación usa el historial público de cafecitos ("Mostrar historial cafecitos recibidos" = showCoffeeHistory).
+	// "Ocultar totales" (hideCafecitos) solo esconde las cantidades y no afecta.
+	const oculto = /"showCoffeeHistory":false/.test(tramo);
 	if (!id || !Number.isFinite(precio) || precio <= 0) throw new Error("cafecito_formato");
 	const p = { id, precio, oculto, usuario };
 	cachePerfil = { p, t: Date.now() };
@@ -140,7 +142,7 @@ async function crear(req: Request, uid: string, cuerpo: Record<string, unknown>)
 		return error(req, "No se pudo obtener la cotización del dólar. Probá en un momento.", 503);
 	}
 	if (p.oculto) {
-		console.error("Cafecito tiene el historial oculto: no se pueden verificar donaciones.");
+		console.error("Cafecito no muestra el historial de cafecitos: no se pueden verificar donaciones.");
 		return error(req, "Las donaciones con Mercado Pago están en pausa por el momento. Podés donar con PayPal.", 503);
 	}
 	const { count } = await db.from("ordenes_cafecito").select("id", { count: "exact", head: true })
