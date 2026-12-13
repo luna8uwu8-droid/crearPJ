@@ -14,7 +14,7 @@ const TIERS = [
   { lvl: 1, name: 'Plata', c: '#ccd1e0', g: ['#ffffff', '#b5bacb', '#4a4e5c'] },
   { lvl: 0, name: 'Bronce', c: '#d18042', g: ['#ffd9b8', '#c06a2e', '#4f2610'] }
 ];
-const MIN_GAMES = 10;
+const TOP = 10;   // cada medalla muestra solo sus 10 primeros
 const POLL_MS = 15000;
 // Puntos en décimas (evita errores de redondeo): victoria online/Ranked +1,5 · victoria VS bot Ranked +1 ·
 // victoria VS IA +0,5 · derrota −0,3. Desde Oro la IA común queda oculta (no suma ni resta).
@@ -33,7 +33,6 @@ function stats(p) {
     on: p.online.wins + p.online.losses + p.rb.wins + p.rb.losses,
     vs: p.ia.wins + p.ia.losses,
     tier: tierOf(p.medalla),
-    cal: games < MIN_GAMES
   };
 }
 
@@ -102,8 +101,7 @@ export const renderRankingSection = () => `
         <p><b>Puntos</b>: cada victoria online o Ranked contra un jugador suma 1,5 puntos, cada victoria contra el bot Ranked (Maledict-IA · Maestro) suma 1, cada victoria VS la Maledict-IA común suma 0,5 y cada derrota resta 0,3.</p>
         <p><b>Regla de Oro</b>: desde Oro, las batallas contra la Maledict-IA común ya no surten efecto. Sus resultados se ocultan (también los anteriores) y no generan puntos: la medalla y los puntos solo cambian con partidas Ranked. Las partidas online casuales jugadas desde Oro tampoco cuentan.</p>
         <p><b>Orden</b>: dentro de cada medalla, de más a menos puntos. Si dos jugadores empatan, va antes quien perdió menos; si también empatan, quien jugó más. Rendirse o abandonar cuenta como derrota.</p>
-        <p><b>En calibración</b>: con menos de 10 partidas el jugador aparece al final de su medalla hasta completarlas.</p>
-        <p><b>Puntaje negativo</b>: quien tiene menos de 0 puntos no aparece en la tabla hasta volver a 0 o más.</p>
+        <p><b>Top 10</b>: cada medalla muestra solo sus 10 mejores jugadores. Del puesto 11 para abajo no aparecen en la web hasta entrar al top.</p>
       </div>
     </details>
   </section>
@@ -152,14 +150,17 @@ function draw() {
     updLive();
     return;
   }
-  // Quien tiene puntaje negativo no aparece en la tabla.
-  const all = players.map(stats).filter((p) => p.pts >= 0);
-  const global = [...all].sort((a, b) => (a.cal - b.cal) || b.tier.lvl - a.tier.lvl || sorters.rate(a, b));
+  // Todos tienen puesto (por puntos). Cada medalla muestra solo su top 10.
+  const all = players.map(stats);
+  const global = [...all].sort((a, b) => b.tier.lvl - a.tier.lvl || sorters.rate(a, b));
   const gpos = new Map(global.map((p, i) => [p.id, i + 1]));
+  const tpos = new Map();
+  for (const t of TIERS) all.filter((p) => p.tier === t).sort(sorters.rate).forEach((p, i) => tpos.set(p.id, i + 1));
+  const visibles = all.filter((p) => tpos.get(p.id) <= TOP);
 
   champsEl.innerHTML = TIERS.map((t, i) => {
-    const top = all.filter((p) => p.tier === t && !p.cal).sort(sorters.rate)[0];
-    const count = all.filter((p) => p.tier === t).length;
+    const top = visibles.filter((p) => p.tier === t).sort(sorters.rate)[0];
+    const count = visibles.filter((p) => p.tier === t).length;
     return `<button type="button" class="champ${filter === t.lvl ? ' on' : ''}" data-rk-tier="${t.lvl}" style="--tc:${t.c}" aria-pressed="${filter === t.lvl}">${medal(t, `c${i}`)}
       <span class="tn">${t.name}</span><span class="who">${top ? `<small>Campeón</small>${esc(top.name)}` : 'Sin campeón aún'}</span><span class="cnt">${plural(count, 'jugador', 'jugadores')}</span></button>`;
   }).join('');
@@ -168,13 +169,13 @@ function draw() {
   const q = query.trim().toLowerCase();
   const empties = [];
   tiersEl.innerHTML = TIERS.filter((t) => filter === null || filter === t.lvl).map((t, i) => {
-    const list = all
+    const list = visibles
       .filter((p) => p.tier === t && (!q || p.name.toLowerCase().includes(q)))
-      .sort((a, b) => (a.cal - b.cal) || sorters[sortBy](a, b));
+      .sort(sorters[sortBy]);
     if (!list.length && filter === null && !q) { empties.push(t.name); return ''; }
     const rows = list.map((p, k) => `<tr data-id="${esc(p.id)}" style="--tc:${t.c}">
-        <td class="pos" data-l="Pos.">${p.cal ? '—' : `#${k + 1}`}<small>${p.cal ? '' : `global #${gpos.get(p.id)}`}</small></td>
-        <td data-l="Jugador"><div class="pl"><span class="av" style="background:hsl(${hue(p.id)} 45% 72%)">${esc(initials(p.name))}${p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span><span><span class="nm">${esc(p.name)}</span>${p.cal ? `<span class="cal">En calibración ${p.games}/${MIN_GAMES}</span>` : ''}</span></div></td>
+        <td class="pos" data-l="Pos.">#${tpos.get(p.id)}<small>global #${gpos.get(p.id)}</small></td>
+        <td data-l="Jugador"><div class="pl"><span class="av" style="background:hsl(${hue(p.id)} 45% 72%)">${esc(initials(p.name))}${p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span><span><span class="nm">${esc(p.name)}</span></span></div></td>
         <td class="num mode" data-l="Online">${p.on.toLocaleString('es-AR')}</td>
         <td class="num mode" data-l="VS Maledict-IA"${p.iaOculta ? ' title="Desde Oro la Maledict-IA no cuenta: oculto"' : ''}>${p.iaOculta ? '—' : p.vs.toLocaleString('es-AR')}</td>
         <td class="num" data-l="Total">${p.games.toLocaleString('es-AR')}</td>
