@@ -2,6 +2,8 @@
 // Datos: función pública ranking_publico() del Supabase del juego. Solo entrega nombre de perfil,
 // avatar, medalla y victorias/derrotas; el id es un hash, nunca el id real de la cuenta.
 
+import { abrirSala, enlazarSala, restaurarSala, fondoLegendarias } from './tcg-sala.js?v=20261214b';
+
 const API = 'https://yfbsvhkykqcntlfzpbvn.supabase.co/rest/v1/rpc/ranking_publico';
 const KEY = 'sb_publishable_NRYGsg6B56Wlq0W0G9ja3Q_oF4mvNz6'; // clave "publishable": pública por diseño
 
@@ -74,6 +76,20 @@ try { const s = localStorage.getItem('tcg-ranking-orden'); if (s && sorters[s]) 
 const $ = (id) => document.getElementById(id);
 
 export const renderRankingSection = () => `
+  <div class="vit-col">
+    <button type="button" class="vit-tile vit-medallas" id="rk-abrir" aria-haspopup="dialog">
+      <span class="vit-fondo" aria-hidden="true">${fondoLegendarias(6)}</span>
+      <span class="vit-medallas-fila" aria-hidden="true">${TIERS.slice(0, 6).map((t, i) => medal(t, `v${i}`)).join('')}</span>
+      <span class="vit-eyebrow">Clasificación en vivo</span>
+      <span class="vit-tit">Salón de las Medallas</span>
+      <span class="vit-sub" id="rk-tile-sub">Los mejores de cada medalla: Bronce, Plata, Oro, Platino, Diamante y Maestro.</span>
+      <span class="vit-cta">Entrar al salón</span>
+    </button>
+  </div>
+  <div class="sala sala-medallas" id="sala-medallas" hidden role="dialog" aria-modal="true" aria-labelledby="rk-title">
+    <div class="sala-fondo" aria-hidden="true">${fondoLegendarias(10)}</div>
+    <div class="sala-caja">
+      <button type="button" class="sala-x" data-cerrar-sala aria-label="Cerrar el salón">×</button>
   <section class="rank" id="clasificacion" aria-labelledby="rk-title">
     <div class="rank-head">
       <div>
@@ -110,6 +126,8 @@ export const renderRankingSection = () => `
       </div>
     </details>
   </section>
+    </div>
+  </div>
 `;
 
 const normalize = (list) => (Array.isArray(list) ? list : []).map((p) => ({
@@ -164,6 +182,15 @@ function draw() {
   // El puesto lo calcula el servidor (es el mismo que decide ascensos y descensos); si no viene, se calcula acá.
   for (const t of TIERS) all.filter((p) => p.tier === t).sort(sorters.rate).forEach((p, i) => tpos.set(p.id, p.pos ?? i + 1));
   const visibles = all.filter((p) => tpos.get(p.id) <= TOP);
+  if (filter === null || !TIERS.some((t) => t.lvl === filter)) {
+    filter = (TIERS.find((t) => visibles.some((p) => p.tier === t)) || TIERS[TIERS.length - 1]).lvl;
+  }
+  const sub = $('rk-tile-sub');
+  if (sub) {
+    const mejor = TIERS.find((t) => visibles.some((p) => p.tier === t));
+    const campeon = mejor && visibles.filter((p) => p.tier === mejor).sort(sorters.rate)[0];
+    sub.textContent = campeon ? `Campeón actual: ${campeon.name} (${mejor.name}) · ${plural(all.length, 'jugador', 'jugadores')} en el salón.` : sub.textContent;
+  }
 
   champsEl.innerHTML = TIERS.map((t, i) => {
     const top = visibles.filter((p) => p.tier === t).sort(sorters.rate)[0];
@@ -237,7 +264,7 @@ function bind() {
     if (champ) {
       e.stopPropagation();
       const l = +champ.dataset.rkTier;
-      filter = filter === l ? null : l;
+      filter = l;
       draw();
       return;
     }
@@ -272,6 +299,13 @@ export function syncRanking(isOpen) {
     return;
   }
   bind();
+  enlazarSala('sala-medallas');
+  restaurarSala('sala-medallas');
+  const tile = $('rk-abrir');
+  if (tile && !tile.dataset.rkBound) {
+    tile.dataset.rkBound = '1';
+    tile.addEventListener('click', () => { abrirSala('sala-medallas'); draw(); });
+  }
   draw();
   if (!active) {
     active = true;

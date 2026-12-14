@@ -45,8 +45,10 @@ import {
   updateGrimoireProgress
 } from './grimorio.js';
 import { initializeMascot, setMascotSection } from './mascota.js?v=20261213c';
-import { renderRankingSection, syncRanking } from './tcg-ranking.js?v=20261213d';
+import { renderRankingSection, syncRanking } from './tcg-ranking.js?v=20261214a';
 import { renderEventoSection, syncEvento } from './tcg-evento.js?v=20261213a';
+import { renderAlbumSection, renderLogrosSection, syncAlbum } from './tcg-album.js?v=20261214b';
+import { renderLicheSection, syncLiche } from './tcg-liche.js?v=20261214a';
 import { renderAlimentarSection, syncAlimentar } from './alimentar.js?v=20261213e';
 import { initializeOni, setOniVisibility } from './oni.js';
 import { initializeSeth, setSethVisibility } from './seth.js';
@@ -1287,10 +1289,15 @@ const renderTcg = () => `
     <p class="section-subtitle">El juego de cartas coleccionables del universo Maledicta. Se juega acá mismo, en el navegador.</p>
   </div>
   ${renderEventoSection()}
+  ${renderLicheSection()}
   <div class="game-card-list">
     ${renderGameCard(MALEDICTA_TCG)}
   </div>
-  ${renderRankingSection()}
+  <div class="vitrina">
+    ${renderRankingSection()}
+    ${renderAlbumSection()}
+  </div>
+  ${renderLogrosSection()}
 `;
 
 const renderOtherGames = () => `
@@ -1502,6 +1509,8 @@ const render = () => {
   syncNewsVisitTracking();
   syncRanking(state.phase === 'hub' && state.hubSection === 'tcg');
   syncEvento(state.phase === 'hub' && state.hubSection === 'tcg');
+  syncAlbum(state.phase === 'hub' && state.hubSection === 'tcg');
+  syncLiche(state.phase === 'hub' && state.hubSection === 'tcg');
   syncAlimentar(state.phase === 'hub' && state.hubSection === 'alimentar');
 };
 
