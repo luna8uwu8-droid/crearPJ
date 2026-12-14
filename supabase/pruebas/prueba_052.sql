@@ -58,7 +58,7 @@ begin
 	select count(*) filter (where peso_sorteo = 0.5), count(*) filter (where peso_sorteo = 1) into c_nueva, c_vieja
 		from catalogo_cartas c, catalogo_sobres s where s.id = 'booster_inauguracion' and c.id = any(s.cartas) and c.rareza = 3 and c.activa and c.edicion is null;
 	with t as (select (select id from catalogo_cartas c where c.activa and c.edicion is null and c.rareza = 3
-			and c.id = any((select cartas from catalogo_sobres where id = 'booster_inauguracion'))
+			and c.id = any((select cartas from catalogo_sobres where id = 'booster_inauguracion')::text[])
 			and g > 0 order by -ln(greatest(random(), 1e-12)) / peso_sorteo limit 1) x from generate_series(1, 40000) g)
 	select count(*) filter (where k.peso_sorteo = 0.5)::numeric / c_nueva, count(*) filter (where k.peso_sorteo = 1)::numeric / c_vieja
 		into n_nueva, n_vieja from t join catalogo_cartas k on k.id = t.x;
