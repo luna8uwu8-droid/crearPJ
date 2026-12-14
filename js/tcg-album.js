@@ -3,7 +3,7 @@
 // Las cartas salen del catálogo del servidor, así que cuando se suben cartas nuevas el álbum se
 // actualiza solo (si una carta nueva todavía no tiene miniatura, se muestra su reverso con el nombre).
 
-import { abrirSala, cerrarSala, enlazarSala, restaurarSala, salaAbierta, portal } from './tcg-sala.js?v=20261214b';
+import { abrirSala, cerrarSala, enlazarSala, restaurarSala, salaAbierta, portal } from './tcg-sala.js?v=20261214c';
 
 const IMG = (id) => `./tcg-cartas/${id}.webp`;
 const POR_PAGINA = 9;
@@ -87,17 +87,40 @@ export const renderAlbumSection = () => `
   <div class="alb-modal" id="alb-modal" hidden></div>
 `;
 
+const SELLOS = `<svg viewBox="0 0 220 120" aria-hidden="true">
+  <defs><linearGradient id="lg-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c0"/><stop offset=".55" stop-color="#d6a258"/><stop offset="1" stop-color="#7a4a14"/></linearGradient>
+  <linearGradient id="lg-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd6ff"/><stop offset=".55" stop-color="#b46be0"/><stop offset="1" stop-color="#4b1a7a"/></linearGradient></defs>
+  ${[[40, 70, 'o', 'II', .82], [110, 56, 'v', 'V', 1], [180, 70, 'o', 'IV', .82]].map(([x, y, c, t, k]) => {
+    const r = 34 * k; const pts = Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 6 + i * Math.PI / 3; return `${(x + Math.cos(a) * r).toFixed(1)},${(y + Math.sin(a) * r).toFixed(1)}`; }).join(' ');
+    return `<polygon points="${pts}" fill="url(#lg-${c})" stroke="#3a1a08" stroke-width="2"/><text x="${x}" y="${y + 9 * k}" text-anchor="middle" font-family="Cinzel,serif" font-size="${26 * k}" fill="#2a1206">${t}</text>`;
+  }).join('')}
+</svg>`;
+
 export const renderLogrosSection = () => `
-  <section class="lgr" id="logros" aria-labelledby="lgr-titulo">
-    <div class="alb-cab">
-      <div>
-        <p class="eyebrow">Hazañas · se ven también en el juego</p>
-        <h3 id="lgr-titulo">Salón de los Logros</h3>
-        <p>Desafíos difíciles de verdad. Los valida el servidor con tus partidas reales y cada uno da un premio de oro o sobres. Una vez ganados, son tuyos para siempre.</p>
-      </div>
+  <div class="vit-col">
+    <button type="button" class="vit-tile vit-logros" id="lgr-tile" aria-haspopup="dialog">
+      <span class="vit-sellos" aria-hidden="true">${SELLOS}</span>
+      <span class="vit-eyebrow">Hazañas · también en el juego</span>
+      <span class="vit-tit">Salón de los Logros</span>
+      <span class="vit-sub" id="lgr-tile-sub">Desafíos difíciles de verdad, validados por el servidor, con premios de oro y sobres.</span>
+      <span class="vit-cta">Ver mis logros</span>
+    </button>
+  </div>
+  <div class="sala sala-logros" id="sala-logros" hidden role="dialog" aria-modal="true" aria-labelledby="lgr-titulo">
+    <div class="sala-caja">
+      <button type="button" class="sala-x" data-cerrar-sala aria-label="Cerrar el Salón de los Logros">×</button>
+      <section class="lgr" id="logros" aria-labelledby="lgr-titulo">
+        <div class="alb-cab">
+          <div>
+            <p class="eyebrow">Hazañas · se ven también en el juego</p>
+            <h3 id="lgr-titulo">Salón de los Logros</h3>
+            <p>Desafíos difíciles de verdad. Los valida el servidor con tus partidas reales y cada uno da un premio de oro o sobres. Una vez ganados, son tuyos para siempre.</p>
+          </div>
+        </div>
+        <div id="lgr-cuerpo" class="lgr-cuerpo"></div>
+      </section>
     </div>
-    <div id="lgr-cuerpo" class="lgr-cuerpo"></div>
-  </section>
+  </div>
 `;
 
 // Lista ordenada de cartas del álbum con su número de figurita.
@@ -133,10 +156,21 @@ function capitulos() {
 const pasaFiltro = (c) => {
   const tengo = c.normal > 0 || c.shiny > 0;
   if (st.filtro === 'tengo' && !tengo) return false;
-  if (st.filtro === 'faltan' && tengo && (c.shiny > 0 || !c.shiny_posible)) return false;
+  if (st.filtro === 'faltan' && tengo) return false;
+  if (st.filtro === 'shiny' && (!tengo || c.shiny > 0 || !c.shiny_posible)) return false;
   if (st.buscar && !c.nombre.toLowerCase().includes(st.buscar.toLowerCase())) return false;
   return true;
 };
+
+// Cantidad de cartas del álbum (sin ediciones limitadas) que entran en cada filtro.
+function cuantasFiltro(k) {
+  const base = (st.album?.cartas || []).filter((c) => !c.edicion);
+  const tengo = (c) => c.normal > 0 || c.shiny > 0;
+  if (k === 'tengo') return base.filter(tengo).length;
+  if (k === 'faltan') return base.filter((c) => !tengo(c)).length;
+  if (k === 'shiny') return base.filter((c) => tengo(c) && c.shiny_posible && !c.shiny).length;
+  return base.length;
+}
 
 // Páginas: [ {tipo:'indice'} , {cap, cartas:[...], primera} ... ]
 function paginas() {
@@ -245,7 +279,7 @@ function dibujar() {
   cuerpo.innerHTML = `
     <div class="alb-barra-sup">
       <div class="alb-filtros" role="group" aria-label="Filtrar">
-        ${[['todas', 'Todas'], ['tengo', 'Las tengo'], ['faltan', 'Me faltan']].map(([k, t]) => `<button type="button" data-filtro="${k}" class="${st.filtro === k ? 'on' : ''}">${t}</button>`).join('')}
+        ${[['todas', 'Todas'], ['tengo', 'Las tengo'], ['faltan', 'Me faltan'], ['shiny', 'Falta Shiny']].map(([k, t]) => `<button type="button" data-filtro="${k}" class="${st.filtro === k ? 'on' : ''}" aria-pressed="${st.filtro === k}">${t}${k !== 'todas' ? ` <small>${cuantasFiltro(k)}</small>` : ''}</button>`).join('')}
       </div>
       <input type="search" id="alb-buscar" placeholder="Buscar carta…" value="${esc(st.buscar)}" aria-label="Buscar carta" />
       <button type="button" class="alb-btn chico sec" id="alb-cerrar">Cerrar el libro</button>
@@ -256,13 +290,31 @@ function dibujar() {
       <button type="button" class="alb-flecha ant" id="alb-ant" aria-label="Página anterior" ${st.hoja === 0 ? 'disabled' : ''}>‹</button>
       <button type="button" class="alb-flecha sig" id="alb-sig" aria-label="Página siguiente" ${st.hoja >= maxHoja ? 'disabled' : ''}>›</button>
     </div>
+    ${pags.filter((p) => p.tipo === 'cartas').length === 0 ? `<p class="alb-vacio">${st.buscar ? 'Ninguna carta coincide con la búsqueda.' : st.filtro === 'faltan' ? '¡No te falta ninguna carta! Ahora van por las Shiny.' : st.filtro === 'shiny' ? '¡Tenés en Shiny todas las cartas que ya conseguiste!' : 'No hay cartas para mostrar.'}</p>` : ''}
     <p class="alb-pagnum">${paso === 2 ? `Páginas ${st.hoja * 2 + 1}–${Math.min(pags.length, st.hoja * 2 + 2)} de ${pags.length}` : `Página ${st.hoja + 1} de ${pags.length}`}${pags.length <= 2 && st.filtro !== 'todas' ? ' · ninguna carta con ese filtro' : ''}</p>
   `;
   enlazarLibro(pags, paso, maxHoja);
   dibujarLogros();
 }
 
+// Tamaño de las figuritas para que las 3 × 3 de cada página entren sin scroll.
+function ajustarTamano() {
+  const libro = $('alb-libro');
+  const grilla = document.querySelector('#alb-hojas .alb-pag:not(.indice):not(.fin) .alb-grilla') || document.querySelector('#alb-hojas .alb-grilla');
+  if (!libro) return;
+  if (!grilla) return;
+  const est = getComputedStyle(grilla);
+  const gapF = parseFloat(est.rowGap) || 8;
+  const gapC = parseFloat(est.columnGap) || 8;
+  const pie = 22;
+  const porAlto = (grilla.clientHeight - gapF * 2) / 3 - pie;
+  const porAncho = ((grilla.clientWidth - gapC * 2) / 3) * (350 / 240);
+  const alto = Math.max(60, Math.floor(Math.min(porAlto, porAncho)));
+  libro.style.setProperty('--fig-h', alto + 'px');
+}
+
 function enlazarLibro(pags, paso, maxHoja) {
+  requestAnimationFrame(ajustarTamano);
   $('alb-ant')?.addEventListener('click', () => voltear(-1, pags, paso, maxHoja));
   $('alb-sig')?.addEventListener('click', () => voltear(1, pags, paso, maxHoja));
   $('alb-cerrar')?.addEventListener('click', () => cerrarSala());
@@ -344,6 +396,9 @@ function abrirFicha(id) {
 
 // --------------------------------------------------------------- logros
 function dibujarLogros() {
+  const sub = $('lgr-tile-sub');
+  if (sub && st.logros) sub.textContent = `${num(st.logros.desbloqueados)} de ${num(st.logros.total)} logros desbloqueados.${st.logros.coleccionista ? ' ¡Coleccionista de Cartas!' : ''}`;
+  else if (sub && !st.sesion) sub.textContent = 'Iniciá sesión con Discord para ver tus logros y tu progreso.';
   const caja = $('lgr-cuerpo');
   if (!caja) return;
   const L = st.logros;
@@ -399,7 +454,7 @@ async function cargar(forzar = false) {
 
 function teclas(e) {
   if (!st.abierto || !$('alb-libro') || !$('alb-modal')?.hidden) {
-    if (e.key === 'Escape' && $('alb-modal') && !$('alb-modal').hidden) { $('alb-modal').hidden = true; $('alb-modal').innerHTML = ''; }
+    if (e.key === 'Escape' && $('alb-modal') && !$('alb-modal').hidden) { e.stopImmediatePropagation(); $('alb-modal').hidden = true; $('alb-modal').innerHTML = ''; }
     return;
   }
   if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
@@ -408,7 +463,7 @@ function teclas(e) {
 }
 
 let anchoPrevio = null;
-const alCambiarTamano = () => { const a = angosto(); if (a !== anchoPrevio) { anchoPrevio = a; if (st.abierto) { st.hoja = 0; dibujar(); } } };
+const alCambiarTamano = () => { const a = angosto(); if (a !== anchoPrevio) { anchoPrevio = a; if (st.abierto) { st.hoja = 0; dibujar(); } } else ajustarTamano(); };
 
 export function syncAlbum(isOpen) {
   const presente = isOpen && Boolean($('album'));
@@ -417,14 +472,21 @@ export function syncAlbum(isOpen) {
     return;
   }
   enlazarSala('sala-grimorio');
+  enlazarSala('sala-logros');
+  restaurarSala('sala-logros');
   portal('alb-modal');
+  const tl = $('lgr-tile');
+  if (tl && !tl.dataset.b) {
+    tl.dataset.b = '1';
+    tl.addEventListener('click', () => { abrirSala('sala-logros'); dibujar(); });
+  }
   restaurarSala('sala-grimorio');
   const tile = $('alb-tile');
   if (tile && !tile.dataset.b) {
     tile.dataset.b = '1';
     tile.addEventListener('click', () => {
       st.abierto = true;
-      abrirSala('sala-grimorio', () => { st.abierto = false; });
+      abrirSala('sala-grimorio', () => { st.abierto = false; }, { pantallaCompleta: true });
       dibujar();
     });
   }

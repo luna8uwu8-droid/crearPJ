@@ -1,6 +1,7 @@
 /* Maledicta TCG · vitrina (casillas del Salón de las Medallas y del Grimorio) y salas que abren. */
-.vitrina{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:30px}
-.vit-col{min-width:0}
+.vitrina{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px}
+.vit-col{min-width:0;display:flex}
+.vit-col>.vit-tile{flex:1}
 .vit-tile{position:relative;overflow:hidden;width:100%;min-height:330px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:6px;
   padding:22px 24px;border-radius:var(--radius-lg,24px);border:1px solid rgba(231,189,131,.38);cursor:pointer;text-align:left;color:var(--text);font:inherit;
   background:linear-gradient(160deg,#1f0d16,#0e070b);box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05);
@@ -21,12 +22,19 @@
 .vit-medallas-fila svg{width:46px;height:54px}
 /* casilla del grimorio */
 .vit-grimorio{background:radial-gradient(90% 90% at 75% 25%,rgba(150,40,70,.35),transparent 60%),linear-gradient(160deg,#1f0d16,#0e070b)}
-.vit-libro{position:absolute;z-index:2;top:22px;right:26px;width:150px;transition:transform .35s ease}
+.vit-libro{position:relative;z-index:2;align-self:center;margin-bottom:auto;width:118px;transition:transform .35s ease}
 .vit-grimorio:hover .vit-libro{transform:perspective(800px) rotateY(-16deg) translateX(4px)}
-.alb-tapa.mini{width:150px;cursor:inherit}
-.alb-tapa.mini .alb-tapa-tit{font-size:12px}
+.alb-tapa.mini{width:118px;cursor:inherit}
+.alb-tapa.mini .alb-tapa-tit{font-size:10px}
 .alb-tapa.mini svg{width:62%}
-.vit-grimorio .vit-sub{max-width:34ch}
+
+
+/* casilla de logros */
+.vit-logros{background:radial-gradient(80% 70% at 50% 18%,rgba(180,110,255,.22),transparent 60%),radial-gradient(90% 80% at 50% 30%,rgba(231,189,131,.16),transparent 65%),linear-gradient(160deg,#1f0d16,#0e070b)}
+.vit-sellos{position:relative;z-index:2;align-self:center;margin-bottom:auto;width:min(240px,90%);filter:drop-shadow(0 10px 16px rgba(0,0,0,.6));transition:transform .35s ease}
+.vit-sellos svg{width:100%;display:block}
+.vit-logros:hover .vit-sellos{transform:translateY(-4px) scale(1.03)}
+.vit-logros::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,transparent 40%,rgba(14,7,11,.85) 80%)}
 
 /* ---------------- salas */
 html.sala-abierta{overflow:hidden}
@@ -69,10 +77,12 @@ html.sala-abierta{overflow:hidden}
 .sala-medallas tbody tr:nth-child(3) .pos{color:#e0a26a}
 .sala-medallas tbody tr:hover{background:rgba(231,189,131,.06)}
 
+@media (max-width:1100px){.vitrina{grid-template-columns:repeat(2,minmax(0,1fr))}.vitrina .vit-col:last-child{grid-column:1/-1}}
 @media (max-width:900px){
   .vitrina{grid-template-columns:1fr}
+  .vitrina .vit-col:last-child{grid-column:auto}
   .vit-tile{min-height:280px}
-  .vit-libro{position:relative;top:auto;right:auto;width:120px;align-self:center;margin-bottom:auto}.alb-tapa.mini{width:120px}
+
   .sala{padding:10px 6px}
   .sala-caja{padding:18px 14px 22px;border-radius:16px}
   .sala-fondo{display:none}

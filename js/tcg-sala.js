@@ -4,6 +4,7 @@
 let abierta = null;
 let alCerrar = null;
 let foco = null;
+let entreAPantallaCompleta = false;
 
 export const LEGENDARIAS = ['lyra_de_aelthiriel', 'seth_darkheart', 'hermana_sofia', 'lucce_prime', 'lucien_valtor', 'fang_modo_lycan',
   'noire_gata_yokai', 'lago_prime', 'naomi_prime', 'noire'];
@@ -17,9 +18,15 @@ function teclas(e) {
   cerrarSala();
 }
 
-export function abrirSala(id, cerrar = null) {
+export function abrirSala(id, cerrar = null, opciones = {}) {
   const sala = document.getElementById(id);
   if (!sala) return;
+  // Pantalla completa del navegador (si se puede: en iPhone no existe y queda a toda la ventana).
+  sala.classList.toggle('sala-completa', !!opciones.pantallaCompleta);
+  entreAPantallaCompleta = false;
+  if (opciones.pantallaCompleta && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => { entreAPantallaCompleta = true; }).catch(() => {});
+  }
   if (abierta && abierta !== id) cerrarSala();
   foco = document.activeElement;
   abierta = id;
@@ -40,6 +47,8 @@ export function cerrarSala() {
   document.documentElement.classList.remove('sala-abierta');
   document.removeEventListener('keydown', teclas);
   if (sala) { sala.classList.remove('visible'); sala.hidden = true; }
+  if (entreAPantallaCompleta && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  entreAPantallaCompleta = false;
   fn?.();
   foco?.focus?.({ preventScroll: true });
 }

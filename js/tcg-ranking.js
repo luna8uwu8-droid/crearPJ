@@ -2,7 +2,7 @@
 // Datos: función pública ranking_publico() del Supabase del juego. Solo entrega nombre de perfil,
 // avatar, medalla y victorias/derrotas; el id es un hash, nunca el id real de la cuenta.
 
-import { abrirSala, enlazarSala, restaurarSala, fondoLegendarias } from './tcg-sala.js?v=20261214b';
+import { abrirSala, enlazarSala, restaurarSala, fondoLegendarias } from './tcg-sala.js?v=20261214c';
 
 const API = 'https://yfbsvhkykqcntlfzpbvn.supabase.co/rest/v1/rpc/ranking_publico';
 const KEY = 'sb_publishable_NRYGsg6B56Wlq0W0G9ja3Q_oF4mvNz6'; // clave "publishable": pública por diseño
