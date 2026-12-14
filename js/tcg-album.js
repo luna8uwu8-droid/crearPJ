@@ -16,6 +16,13 @@ const CAPITULOS = [
   { id: 'trampas', titulo: 'Trampas y Maleficios', sub: 'Lo que acecha bajo la tierra', tipos: [5] },
 ];
 const NUMEROS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+// Secciones aparte para las versiones especiales de cada carta (después de los capítulos comunes).
+const SECCION_SHINY = { id: 'shiny', titulo: 'Bóveda de los Destellos', sub: 'La versión Shiny de cada carta: brillan con luz propia', num: '✧', clase: 'shiny' };
+const SECCION_MITICA = { id: 'miticas', titulo: 'Salón de las Míticas', sub: 'Cartas llevadas a la rareza máxima por evolución · no hacen falta para la medalla', num: 'M', clase: 'mitica', extra: true };
+const VARIANTE = { normal: 'Versión normal', shiny: 'Versión Shiny', mitica: 'Versión Mítica' };
+// ¿Tiene esta figurita? Normal = tiene la carta en cualquier versión; Shiny y Mítica, esa versión.
+const tiene = (c) => (c.var === 'shiny' ? c.shiny > 0 : c.var === 'mitica' ? (c.mitica || 0) > 0 : c.normal > 0 || c.shiny > 0);
+const tieneCarta = (c) => c.normal > 0 || c.shiny > 0;
 
 let lc = null;
 let st = { cargando: false, cargado: false, error: '', sesion: null, album: null, logros: null, filtro: 'todas', buscar: '', hoja: 0, abierto: false, cat: 'todas' };
@@ -135,16 +142,23 @@ function cartasOrdenadas() {
   }
   // Cartas de tipos que no estén en ningún capítulo (por si se agregan tipos nuevos).
   for (const c of base) if (!out.some((x) => x.id === c.id)) out.push({ ...c, cap: 'heroes', n: ++n });
+  // Mismo orden para las secciones Shiny y Míticas.
+  const normales = out.slice();
+  for (const c of normales) out[out.indexOf(c)] = { ...c, var: 'normal', key: 'normal:' + c.id };
+  for (const c of normales) if (c.shiny_posible) out.push({ ...c, var: 'shiny', key: 'shiny:' + c.id, cap: 'shiny', n: ++n });
+  let m = 0;
+  for (const c of normales) if (c.mitica_posible ?? [0, 3].includes(+c.tipo)) out.push({ ...c, var: 'mitica', key: 'mitica:' + c.id, cap: 'miticas', n: null, m: ++m });
   const eds = st.album?.ediciones || [];
   for (const e of eds) {
     const lista = todas.filter((c) => c.edicion === e.id).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
-    for (const c of lista) out.push({ ...c, cap: 'ed:' + e.id, n: null });
+    for (const c of lista) out.push({ ...c, var: 'normal', key: 'normal:' + c.id, cap: 'ed:' + e.id, n: null });
   }
   return out;
 }
 
 function capitulos() {
   const caps = CAPITULOS.map((c, i) => ({ ...c, num: NUMEROS[i] }));
+  caps.push(SECCION_SHINY, SECCION_MITICA);
   for (const e of st.album?.ediciones || []) {
     if ((st.album?.cartas || []).some((c) => c.edicion === e.id)) {
       caps.push({ id: 'ed:' + e.id, titulo: `Páginas del ${e.nombre === 'Navidad' ? 'Solsticio' : e.nombre}`, sub: `Edición limitada ${e.nombre}: no hace falta para completar el álbum`, especial: true, num: '✦' });
@@ -154,22 +168,22 @@ function capitulos() {
 }
 
 const pasaFiltro = (c) => {
-  const tengo = c.normal > 0 || c.shiny > 0;
-  if (st.filtro === 'tengo' && !tengo) return false;
-  if (st.filtro === 'faltan' && tengo) return false;
-  if (st.filtro === 'shiny' && (!tengo || c.shiny > 0 || !c.shiny_posible)) return false;
+  if (st.filtro === 'tengo' && !tiene(c)) return false;
+  // "Me faltan": cartas que no tenés en ninguna versión (las Shiny y Míticas tienen su propio lugar).
+  if (st.filtro === 'faltan' && (c.var !== 'normal' || tiene(c))) return false;
+  // "Falta Shiny": cartas que ya tenés pero todavía no en Shiny.
+  if (st.filtro === 'shiny' && (c.var !== 'shiny' || tiene(c) || !tieneCarta(c))) return false;
   if (st.buscar && !c.nombre.toLowerCase().includes(st.buscar.toLowerCase())) return false;
   return true;
 };
 
 // Cantidad de cartas del álbum (sin ediciones limitadas) que entran en cada filtro.
 function cuantasFiltro(k) {
-  const base = (st.album?.cartas || []).filter((c) => !c.edicion);
-  const tengo = (c) => c.normal > 0 || c.shiny > 0;
-  if (k === 'tengo') return base.filter(tengo).length;
-  if (k === 'faltan') return base.filter((c) => !tengo(c)).length;
-  if (k === 'shiny') return base.filter((c) => tengo(c) && c.shiny_posible && !c.shiny).length;
-  return base.length;
+  const prev = st.filtro; const b = st.buscar;
+  st.filtro = k; st.buscar = '';
+  const n = cartasOrdenadas().filter((c) => !c.edicion && pasaFiltro(c)).length;
+  st.filtro = prev; st.buscar = b;
+  return n;
 }
 
 // Páginas: [ {tipo:'indice'} , {cap, cartas:[...], primera} ... ]
@@ -190,25 +204,30 @@ function progreso() {
   const normal = base.filter((c) => c.normal > 0 || c.shiny > 0).length;
   const shiny = base.filter((c) => c.shiny > 0).length;
   const shinyTotal = base.filter((c) => c.shiny_posible).length;
-  return { normal, shiny, total: base.length, shinyTotal, fig: normal + shiny, figTotal: base.length + shinyTotal };
+  const mitBase = base.filter((c) => c.mitica_posible ?? [0, 3].includes(+c.tipo));
+  const mitica = mitBase.filter((c) => (c.mitica || 0) > 0).length;
+  return { normal, shiny, total: base.length, shinyTotal, mitica, miticaTotal: mitBase.length, fig: normal + shiny, figTotal: base.length + shinyTotal };
 }
 
 // --------------------------------------------------------------- dibujo de páginas
 function htmlFigurita(c) {
-  const tengo = c.normal > 0 || c.shiny > 0;
-  const cls = ['alb-fig', tengo ? 'si' : 'no', c.shiny > 0 ? 'shiny' : '', `r${c.rareza}`].join(' ');
-  return `<button type="button" class="${cls}" data-carta="${esc(c.id)}" aria-label="${esc(c.nombre)}${tengo ? '' : ' (te falta)'}">
+  const tengo = tiene(c);
+  const v = c.var || 'normal';
+  // En los capítulos comunes la figurita es la carta; el brillo Shiny y el aura Mítica van en sus secciones.
+  const cls = ['alb-fig', `v-${v}`, tengo ? 'si' : 'no', v === 'shiny' && tengo ? 'shiny' : '', `r${v === 'mitica' ? 4 : c.rareza}`].join(' ');
+  const marca = c.n ? '#' + String(c.n).padStart(3, '0') : c.m ? 'M' + String(c.m).padStart(2, '0') : '✦';
+  const sello = v === 'shiny' ? `<i class="sh ${tengo ? 'on' : ''}" title="${VARIANTE.shiny}">S</i>`
+    : v === 'mitica' ? `<i class="mt ${tengo ? 'on' : ''}" title="${VARIANTE.mitica}">M</i>`
+    : `<i class="${tengo ? 'on' : ''}" title="${VARIANTE.normal}">N</i>`;
+  return `<button type="button" class="${cls}" data-carta="${esc(c.key || 'normal:' + c.id)}" aria-label="${esc(c.nombre)} · ${VARIANTE[v]}${tengo ? '' : ' (te falta)'}">
     <span class="alb-marco">
       <img src="${IMG(c.id)}" alt="" loading="lazy" onerror="this.closest('.alb-marco').classList.add('sin-img')" />
       <span class="alb-dorso"><b>${esc(c.nombre)}</b></span>
-      ${tengo ? '' : `<span class="alb-falta">${c.n ? '#' + String(c.n).padStart(3, '0') : '✦'}</span>`}
+      ${tengo ? '' : `<span class="alb-falta">${marca}</span>`}
     </span>
     <span class="alb-pie">
       <span class="alb-nom">${esc(c.nombre)}</span>
-      <span class="alb-sellos">
-        <i class="${c.normal > 0 || c.shiny > 0 ? 'on' : ''}" title="Versión normal">N</i>
-        ${c.shiny_posible ? `<i class="sh ${c.shiny > 0 ? 'on' : ''}" title="Versión Shiny">S</i>` : ''}
-      </span>
+      <span class="alb-sellos">${sello}</span>
     </span>
   </button>`;
 }
@@ -227,31 +246,31 @@ function htmlPagina(p, lado) {
       <h4>Índice de las Crónicas</h4>
       <p class="alb-dueno">Grimorio de <b>${esc(st.album?.nombre || 'aventurero')}</b></p>
       <div class="alb-barras">
-        ${barra('Cartas', g.normal, g.total)}${barra('Shiny', g.shiny, g.shinyTotal)}${barra('Figuritas', g.fig, g.figTotal, true)}
+        ${barra('Cartas', g.normal, g.total)}${barra('Shiny', g.shiny, g.shinyTotal, false, 'sh')}${barra('Míticas', g.mitica, g.miticaTotal, false, 'mt')}${barra('Figuritas', g.fig, g.figTotal, true)}
       </div>
       <ol class="alb-caps">${caps.map((c) => {
         const cs = todos.filter((x) => x.cap === c.id);
-        const t = cs.filter((x) => x.normal > 0 || x.shiny > 0).length;
-        return `<li><button type="button" data-ir="${esc(c.id)}"><span class="cn">${c.num}</span><span class="ct">${esc(c.titulo)}${c.especial ? ' <em>edición limitada</em>' : ''}</span><span class="cp">${t}/${cs.length}</span></button></li>`;
+        const t = cs.filter(tiene).length;
+        return `<li class="${c.clase || ''}"><button type="button" data-ir="${esc(c.id)}"><span class="cn">${c.num}</span><span class="ct">${esc(c.titulo)}${c.especial ? ' <em>edición limitada</em>' : c.extra ? ' <em>extra</em>' : ''}</span><span class="cp">${t}/${cs.length}</span></button></li>`;
       }).join('')}</ol>
       <div class="alb-medalla ${col ? 'ganada' : ''}">${LIBRO_MEDALLA}<div><b>Coleccionista de Cartas</b><small>${col ? '¡Completaste el álbum! La medalla brilla en tu perfil del juego.' : `Te faltan ${num(g.figTotal - g.fig)} figuritas para ganarla.`}</small></div></div>
     </div>`;
   }
   const cap = p.cap;
-  return `<div class="alb-pag ${lado} ${cap.especial ? 'especial' : ''}">
-    ${p.primera ? `<header class="alb-capcab"><span class="cn">Capítulo ${cap.num}</span><h4>${esc(cap.titulo)}</h4><small>${esc(cap.sub)}</small></header>` : `<header class="alb-capcab chico"><h4>${esc(cap.titulo)}</h4></header>`}
+  return `<div class="alb-pag ${lado} ${cap.especial ? 'especial' : ''} ${cap.clase || ''}">
+    ${p.primera ? `<header class="alb-capcab"><span class="cn">${cap.clase ? 'Sección especial' : 'Capítulo ' + cap.num}</span><h4>${esc(cap.titulo)}</h4><small>${esc(cap.sub)}</small></header>` : `<header class="alb-capcab chico"><h4>${esc(cap.titulo)}</h4></header>`}
     <div class="alb-grilla">${p.cartas.map(htmlFigurita).join('')}</div>
   </div>`;
 }
 
-const barra = (txt, v, t, grande = false) => `<div class="alb-barra ${grande ? 'g' : ''}"><span>${txt}</span><b>${num(v)} / ${num(t)}</b><i style="--p:${t ? Math.round((v / t) * 1000) / 10 : 0}%"></i></div>`;
+const barra = (txt, v, t, grande = false, clase = '') => `<div class="alb-barra ${grande ? 'g' : ''} ${clase}"><span>${txt}</span><b>${num(v)} / ${num(t)}</b><i style="--p:${t ? Math.round((v / t) * 1000) / 10 : 0}%"></i></div>`;
 
 // --------------------------------------------------------------- render general
 function dibujarCasilla() {
   const sub = $('alb-tile-sub');
   if (!sub) return;
   if (!st.sesion) { sub.textContent = 'Iniciá sesión con Discord para abrir tu álbum y ver cuántas figuritas te faltan.'; return; }
-  if (st.cargado) { const g = progreso(); sub.textContent = `${num(g.fig)} de ${num(g.figTotal)} figuritas pegadas · ${num(g.normal)} cartas y ${num(g.shiny)} Shiny.`; }
+  if (st.cargado) { const g = progreso(); sub.textContent = `${num(g.fig)} de ${num(g.figTotal)} figuritas pegadas · ${num(g.normal)} cartas, ${num(g.shiny)} Shiny y ${num(g.mitica)} Míticas.`; }
 }
 
 function dibujar() {
@@ -285,7 +304,7 @@ function dibujar() {
       <button type="button" class="alb-btn chico sec" id="alb-cerrar">Cerrar el libro</button>
     </div>
     <div class="alb-libro ${paso === 1 ? 'uno' : ''}" id="alb-libro">
-      <nav class="alb-cintas" aria-label="Capítulos">${caps.map((c) => `<button type="button" data-ir="${esc(c.id)}" class="${c.especial ? 'esp' : ''}" title="${esc(c.titulo)}">${c.num}</button>`).join('')}</nav>
+      <nav class="alb-cintas" aria-label="Capítulos">${caps.map((c) => `<button type="button" data-ir="${esc(c.id)}" class="${c.especial ? 'esp' : ''} ${c.clase || ''}" title="${esc(c.titulo)}">${c.num}</button>`).join('')}</nav>
       <div class="alb-hojas" id="alb-hojas">${paso === 2 ? htmlPagina(pags[st.hoja * 2], 'izq') + htmlPagina(pags[st.hoja * 2 + 1], 'der') : htmlPagina(pags[st.hoja], 'uno')}</div>
       <button type="button" class="alb-flecha ant" id="alb-ant" aria-label="Página anterior" ${st.hoja === 0 ? 'disabled' : ''}>‹</button>
       <button type="button" class="alb-flecha sig" id="alb-sig" aria-label="Página siguiente" ${st.hoja >= maxHoja ? 'disabled' : ''}>›</button>
@@ -376,24 +395,30 @@ function voltear(delta, pags, paso, maxHoja) {
 }
 
 // --------------------------------------------------------------- ficha de una carta
-function abrirFicha(id) {
-  const c = cartasOrdenadas().find((x) => x.id === id);
+function abrirFicha(key) {
+  const c = cartasOrdenadas().find((x) => x.key === key);
   const modal = $('alb-modal');
   if (!c || !modal) return;
-  const tengo = c.normal > 0 || c.shiny > 0;
-  modal.innerHTML = `<div class="alb-ficha" role="dialog" aria-modal="true" aria-label="${esc(c.nombre)}">
+  const tengo = tiene(c);
+  const v = c.var || 'normal';
+  const pista = v === 'shiny'
+    ? (tengo ? '¡Brilla en tu colección!' : tieneCarta(c) ? 'Ya tenés la carta: te falta conseguirla en Shiny (sale en los sobres o por intercambio).' : 'Todavía no tenés esta carta en ninguna versión.')
+    : v === 'mitica'
+      ? (tengo ? '¡La llevaste a la rareza máxima!' : 'Se consigue en el juego: juntá copias iguales de esta carta y evolucionala hasta Mítica. No hace falta para la medalla de Coleccionista.')
+      : (tengo ? '¡Figurita pegada!' : 'Todavía no la tenés: puede salir en los sobres o conseguirla en un intercambio.');
+  modal.innerHTML = `<div class="alb-ficha v-${v}" role="dialog" aria-modal="true" aria-label="${esc(c.nombre)} · ${VARIANTE[v]}">
     <button type="button" class="alb-x" id="alb-x" aria-label="Cerrar">×</button>
-    <div class="alb-ficha-img ${tengo ? '' : 'no'} ${c.shiny > 0 ? 'shiny' : ''}"><img src="${IMG(c.id)}" alt="${esc(c.nombre)}" onerror="this.style.display='none'" /></div>
+    <div class="alb-ficha-img ${tengo ? '' : 'no'} ${v === 'shiny' && tengo ? 'shiny' : ''} ${v === 'mitica' && tengo ? 'mitica' : ''}"><img src="${IMG(c.id)}" alt="${esc(c.nombre)}" onerror="this.style.display='none'" /></div>
     <div class="alb-ficha-txt">
-      <p class="eyebrow">${c.n ? 'Figurita #' + String(c.n).padStart(3, '0') : 'Edición limitada'}</p>
+      <p class="eyebrow">${c.n ? 'Figurita #' + String(c.n).padStart(3, '0') : c.m ? 'Mítica M' + String(c.m).padStart(2, '0') : 'Edición limitada'} · ${VARIANTE[v]}</p>
       <h4>${esc(c.nombre)}</h4>
-      <p class="alb-tags"><span class="r r${c.rareza}">${RAREZAS[c.rareza] || ''}</span><span>${TIPOS[c.tipo] || ''}</span></p>
+      <p class="alb-tags"><span class="r r${v === 'mitica' ? 4 : c.rareza}">${RAREZAS[v === 'mitica' ? 4 : c.rareza] || ''}</span><span>${TIPOS[c.tipo] || ''}</span></p>
       <ul class="alb-cuantas">
         <li class="${c.normal > 0 ? 'on' : ''}"><b>${num(c.normal)}</b> en versión normal</li>
         ${c.shiny_posible ? `<li class="sh ${c.shiny > 0 ? 'on' : ''}"><b>${num(c.shiny)}</b> en versión Shiny</li>` : '<li>Esta carta no tiene versión Shiny</li>'}
+        ${(c.mitica_posible ?? [0, 3].includes(+c.tipo)) ? `<li class="mt ${(c.mitica || 0) > 0 ? 'on' : ''}"><b>${num(c.mitica || 0)}</b> en versión Mítica</li>` : ''}
       </ul>
-      <p class="alb-pista">${!tengo ? 'Todavía no la tenés: puede salir en los sobres o conseguirla en un intercambio.'
-        : c.shiny_posible && !c.shiny ? 'Te falta su versión Shiny para completar esta figurita.' : '¡Figurita completa!'}</p>
+      <p class="alb-pista">${pista}</p>
     </div></div>`;
   modal.hidden = false;
   const cerrar = () => { modal.hidden = true; modal.innerHTML = ''; };

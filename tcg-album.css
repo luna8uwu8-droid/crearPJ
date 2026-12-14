@@ -251,3 +251,51 @@
   .sala-completa .alb-pagnum{margin-top:4px}
   .sala-completa .alb-cintas{top:8px}
 }
+
+/* ===== Secciones especiales: Bóveda de los Destellos (Shiny) y Salón de las Míticas ===== */
+.alb-pag.shiny{background-image:
+  radial-gradient(120% 90% at 20% 10%,rgba(255,210,255,.55),transparent 60%),
+  radial-gradient(120% 90% at 85% 90%,rgba(170,225,255,.55),transparent 60%),
+  linear-gradient(#ece6f3,#d3cbe4)}
+.alb-pag.shiny .alb-capcab .cn{color:#6b3c9a}
+.alb-pag.shiny .alb-capcab h4{background:linear-gradient(90deg,#7a2fa8,#2f7fb8,#b0369a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.alb-pag.shiny .alb-capcab::after{background:radial-gradient(circle,#8a4bc0 0 3px,transparent 3.5px) center/18px 9px no-repeat,linear-gradient(90deg,transparent,#8a4bc0 20%,#3a8ac0 80%,transparent) center/100% 1px no-repeat}
+.alb-pag.shiny .alb-nom{color:#45285e}
+.alb-fig.v-shiny.si .alb-marco{box-shadow:0 0 0 2px #b78be0,0 0 14px rgba(190,140,255,.75),0 4px 8px rgba(40,10,60,.35)}
+.alb-fig.v-shiny.no .alb-marco img{filter:grayscale(1) brightness(.24) sepia(.2) hue-rotate(220deg) blur(1.2px)}
+.alb-fig.v-shiny .alb-falta{color:rgba(225,200,255,.8)}
+
+.alb-pag.mitica{background-image:
+  radial-gradient(130% 70% at 50% 0%,rgba(255,214,140,.55),transparent 60%),
+  radial-gradient(140% 90% at 50% 120%,rgba(150,20,40,.38),transparent 65%),
+  linear-gradient(#e6c19a,#c88a64)}
+.alb-pag.mitica::before{border-color:rgba(140,20,38,.45)}
+.alb-pag.mitica .alb-capcab .cn{color:#8a1426}
+.alb-pag.mitica .alb-capcab h4{color:#6a0d1c;text-shadow:0 1px 0 rgba(255,220,150,.8)}
+.alb-pag.mitica .alb-capcab::after{background:radial-gradient(circle,#a3172e 0 3px,transparent 3.5px) center/18px 9px no-repeat,linear-gradient(90deg,transparent,#a3172e 20%,#a3172e 80%,transparent) center/100% 1px no-repeat}
+.alb-fig.v-mitica .alb-marco{isolation:isolate}
+.alb-fig.v-mitica.si .alb-marco{box-shadow:0 0 0 2px #ffcf6a,0 0 0 4px #8a1426,0 0 18px rgba(255,90,60,.7)}
+.alb-fig.v-mitica.si .alb-marco::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.55;
+  background:radial-gradient(120% 70% at 50% 110%,rgba(255,70,40,.75),transparent 60%),linear-gradient(180deg,rgba(255,215,120,.35),transparent 35%);
+  animation:alb-brasa 3.2s ease-in-out infinite}
+@keyframes alb-brasa{0%,100%{opacity:.45}50%{opacity:.75}}
+.alb-fig.v-mitica.no .alb-marco img{filter:grayscale(1) brightness(.2) sepia(.9) hue-rotate(-25deg) blur(1.2px)}
+.alb-fig.v-mitica .alb-falta{color:rgba(255,205,140,.8)}
+.alb-pag.mitica .alb-nom{color:#5a1a10}
+
+.alb-sellos i.mt.on{color:#fff3d8;background:radial-gradient(circle at 35% 30%,#ffcf6a,#c2261f 60%,#5a0c14);border-color:#4a0810;box-shadow:0 0 6px rgba(255,110,60,.85)}
+
+.alb-cintas button.shiny{background:linear-gradient(135deg,#b46be0,#3f9fd8 55%,#e070c0);font-family:inherit;font-size:15px}
+.alb-cintas button.mitica{background:linear-gradient(90deg,#5a0c14,#b0213a);color:#ffd889;box-shadow:0 2px 4px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,207,106,.5)}
+.alb-caps li.shiny .cn{color:#7a3fb0}
+.alb-caps li.mitica .cn{color:#a3172e;font-family:Cinzel,serif}
+.alb-caps li.shiny .ct,.alb-caps li.mitica .ct{font-weight:600}
+.alb-barra.sh i::after{background:linear-gradient(90deg,#b46be0,#3f9fd8,#e070c0)}
+.alb-barra.mt i::after{background:linear-gradient(90deg,#8a1426,#c2261f,#ffcf6a)}
+
+.alb-ficha-img.mitica{box-shadow:0 0 0 3px #ffcf6a,0 0 0 6px #8a1426,0 0 30px rgba(255,90,60,.6)}
+.alb-ficha-img.mitica::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.5;
+  background:radial-gradient(120% 70% at 50% 110%,rgba(255,70,40,.75),transparent 60%);animation:alb-brasa 3.2s ease-in-out infinite}
+.alb-cuantas li.mt.on b{color:#ff9a6a}
+.alb-tags .r4{color:#ff8a6a;border-color:rgba(255,120,80,.5)}
+@media (prefers-reduced-motion:reduce){.alb-fig.v-mitica.si .alb-marco::after,.alb-ficha-img.mitica::after{animation:none}}
