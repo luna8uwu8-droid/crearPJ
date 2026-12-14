@@ -313,8 +313,16 @@ function ajustarTamano() {
   libro.style.setProperty('--fig-h', alto + 'px');
 }
 
+let observador = null;
 function enlazarLibro(pags, paso, maxHoja) {
   requestAnimationFrame(ajustarTamano);
+  // Recalcular si cambia el espacio (pantalla completa, rotar el celular, mostrar la ventana).
+  if ('ResizeObserver' in window) {
+    observador?.disconnect();
+    observador = new ResizeObserver(() => ajustarTamano());
+    const h = $('alb-hojas');
+    if (h) observador.observe(h);
+  }
   $('alb-ant')?.addEventListener('click', () => voltear(-1, pags, paso, maxHoja));
   $('alb-sig')?.addEventListener('click', () => voltear(1, pags, paso, maxHoja));
   $('alb-cerrar')?.addEventListener('click', () => cerrarSala());
