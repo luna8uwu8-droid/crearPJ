@@ -56,7 +56,7 @@ insert into public.logros_catalogo (id, categoria, nombre, descripcion, metrica,
 	('ia_100', 'Contra la IA', 'Azote de Autómatas', 'Ganá 100 batallas contra la Maledict-IA.', 'ia_victorias', 100, 2, '{"oro":250}', 30),
 	('ia_500', 'Contra la IA', 'Martillo de los Constructos', 'Ganá 500 batallas contra la Maledict-IA.', 'ia_victorias', 500, 4, '{"oro":400,"sobres":{"sobre_nuevo_ejercito":1}}', 31),
 	('ia_pesadilla', 'Contra la IA', 'Domador de Pesadillas', 'Ganá 25 batallas contra rivales de la Maledict-IA de dificultad 5 o más.', 'ia_alta', 25, 4, '{"oro":400,"sobres":{"sobre_nuevo_ejercito":1}}', 32),
-	('ia_intacto', 'Contra la IA', 'Piel de Acero', 'Vencé a un rival de dificultad 4 o más sin perder ni un punto de vida.', 'ia_intacto', 1, 3, '{"oro":500}', 33),
+	('ia_intacto', 'Contra la IA', 'Piel de Acero', 'Ganá 10 batallas contra rivales de la Maledict-IA de dificultad 5 o más sin perder ni un punto de vida.', 'ia_intacto', 10, 4, '{"oro":400,"sobres":{"sobre_nuevo_ejercito":1}}', 33),
 	('online_10', 'Online', 'Espada Mercenaria', 'Ganá 10 combates online contra otros jugadores.', 'online_victorias', 10, 2, '{"oro":250}', 40),
 	('online_50', 'Online', 'Señor de la Arena', 'Ganá 50 combates online contra otros jugadores.', 'online_victorias', 50, 4, '{"oro":400,"sobres":{"sobre_nuevo_ejercito":1}}', 41),
 	('medalla_platino', 'Online', 'Escamas de Platino', 'Alcanzá la medalla Platino.', 'medalla', 3, 3, '{"oro":500}', 42),
@@ -96,7 +96,7 @@ language sql stable security definer set search_path = public as $$
 		'sobres', (select count(*) from mp_auditoria where tipo = 'abrir_sobre' and usuario = p_uid),
 		'ia_victorias', (select count(*) from pve_partidas where usuario = p_uid and resultado = 'victoria' and not prueba),
 		'ia_alta', (select count(*) from pve_partidas where usuario = p_uid and resultado = 'victoria' and not prueba and dificultad >= 5),
-		'ia_intacto', (select count(*) from pve_partidas where usuario = p_uid and resultado = 'victoria' and not prueba and dificultad >= 4
+		'ia_intacto', (select count(*) from pve_partidas where usuario = p_uid and resultado = 'victoria' and not prueba and dificultad >= 5
 			and coalesce((stats ->> 'vida_perdida')::int, 1) = 0),
 		'online_victorias', (select count(*) from partidas where ganador = p_uid and estado = 'finalizada'),
 		'medalla', (select coalesce(max(mejor_medalla), -1) from pve_rangos where usuario = p_uid),
