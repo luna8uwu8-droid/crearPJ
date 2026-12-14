@@ -46,6 +46,7 @@ import {
 } from './grimorio.js';
 import { initializeMascot, setMascotSection } from './mascota.js?v=20261213c';
 import { renderRankingSection, syncRanking } from './tcg-ranking.js?v=20261213d';
+import { renderEventoSection, syncEvento } from './tcg-evento.js?v=20261213a';
 import { renderAlimentarSection, syncAlimentar } from './alimentar.js?v=20261213e';
 import { initializeOni, setOniVisibility } from './oni.js';
 import { initializeSeth, setSethVisibility } from './seth.js';
@@ -1285,6 +1286,7 @@ const renderTcg = () => `
     <h2>Maledicta TCG</h2>
     <p class="section-subtitle">El juego de cartas coleccionables del universo Maledicta. Se juega acá mismo, en el navegador.</p>
   </div>
+  ${renderEventoSection()}
   <div class="game-card-list">
     ${renderGameCard(MALEDICTA_TCG)}
   </div>
@@ -1499,6 +1501,7 @@ const render = () => {
   setMascotSection(mascotSection);
   syncNewsVisitTracking();
   syncRanking(state.phase === 'hub' && state.hubSection === 'tcg');
+  syncEvento(state.phase === 'hub' && state.hubSection === 'tcg');
   syncAlimentar(state.phase === 'hub' && state.hubSection === 'alimentar');
 };
 
