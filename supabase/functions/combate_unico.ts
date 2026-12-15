@@ -2175,6 +2175,22 @@ export function vista(s: Estado, viewer: number, desdeVersion: number, versionAc
   };
 }
 
+// Vista para espectadores (14/12/2026): el tablero desde el lado del jugador A, sin ninguna
+// información oculta (manos, magias boca abajo, trampas escondidas, elecciones) y sin animaciones.
+export function vistaEspectador(s: Estado, versionActual: number) {
+  const v = vista(s, 0, -1, versionActual) as Record<string, unknown>;
+  const ocultar = (j: Record<string, unknown>) => ({ ...j, hand: null, eleccion: null,
+    magic_zone: (j.magic_zone as unknown[]).map((x) => (x === null ? null : "?")) });
+  const jugadores = v.players as Record<string, unknown>[];
+  v.players = [ocultar(jugadores[0]), ocultar(jugadores[1])];
+  v.traps = (v.traps as (Record<string, unknown> | null)[][]).map((fila) => fila.map((t) => (t && t.revealed ? t : null)));
+  v.historial = [];
+  v.log = s.log.slice(-40);
+  v.yo = -1;
+  v.espectador = true;
+  return v;
+}
+
 // =============================================================================
 // Maledicta TCG · Edge Function "combate" (Supabase)
 //
@@ -2260,13 +2276,33 @@ Deno.serve(async (req) => {
       const partida = fila.partida as Record<string, unknown>;
       const guardado = fila.estado as Record<string, unknown>;
       const lado = partida.jugador_a === uid ? 0 : partida.jugador_b === uid ? 1 : -1;
-      if (lado < 0) return responder({ ok: false, error: "No participás de esta partida." }, 403);
+      if (lado < 0) {
+        // Espectador: solo puede mirar (nunca manda jugadas) si los jugadores no cerraron la partida.
+        if (!cuerpo.espectar || accion) return responder({ ok: false, error: "No participás de esta partida." }, 403);
+        const { data: per, error: ep } = await admin.rpc("mp_espectar_permiso", { p_partida: partidaId, p_usuario: uid });
+        if (ep) throw ep;
+        if (!per?.ok) return responder({ ok: false, error: per?.error ?? "No podés mirar esta partida." }, 403);
+        const enCursoEsp = partida.estado === "en_curso";
+        const publica = { id: partida.id, estado: partida.estado, ganador: partida.ganador, resultado: partida.resultado,
+          nombre_a: partida.nombre_a, nombre_b: partida.nombre_b, jugador_a: partida.jugador_a, jugador_b: partida.jugador_b,
+          version: partida.version, ranked: partida.ranked };
+        // Ranked y torneos: se ve la foto del tablero al empezar el turno (1 turno de retraso).
+        const retraso = !!per.retraso && enCursoEsp;
+        const fuente = (retraso ? guardado.espectador : guardado.estado_juego) as Estado | null;
+        if (!fuente) {
+          return responder({ ok: true, espectador: true, retraso, vista: null, partida: publica,
+            aviso: retraso ? "La partida se podrá ver desde el próximo turno." : "La partida está por empezar." });
+        }
+        return responder({ ok: true, espectador: true, retraso, vista: vistaEspectador(fuente, Number(partida.version)), partida: publica });
+      }
       const uids = [String(partida.jugador_a), String(partida.jugador_b)];
       const version = Number(partida.version);
       const enCurso = partida.estado === "en_curso";
 
       let motor: Motor;
       let cambio = false;
+      const juegoAntes = guardado.estado_juego as Estado | null;
+      const turnoAntes = juegoAntes ? `${juegoAntes.turn_number}:${juegoAntes.current_side}:${juegoAntes.winner}` : "";
       let error_accion = "";
       const eventos: { kind: string; data: Record<string, unknown> }[] = [];
       const logs: string[] = [];
@@ -2325,6 +2361,11 @@ Deno.serve(async (req) => {
         if (e2) throw e2;
         if (Number(v) < 0) continue;      // conflicto: se vuelve a leer y a intentar
         versionFinal = Number(v);
+        // Foto para los espectadores con retraso: el tablero tal como quedó al empezar el turno.
+        if (`${motor.s.turn_number}:${motor.s.current_side}:${motor.s.winner}` !== turnoAntes) {
+          const { error: e3 } = await admin.from("partidas_estado").update({ espectador: { ...motor.s, historial: [] } }).eq("partida", partidaId);
+          if (e3) console.error("combate: foto de espectador", e3);
+        }
       }
       // Solo hace falta volver a leer la fila si la partida terminó (ganador, resultado...).
       let actual: Record<string, unknown> = { ...partida, version: versionFinal };
