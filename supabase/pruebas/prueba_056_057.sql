@@ -1,5 +1,5 @@
 -- (en la prueba todos cuentan como conectados; se revierte al final)
-create or replace function public.mp_en_linea(p uuid) returns boolean language sql stable as $f$ select true $f$;
+create or replace function public.mp_en_linea(p_usuario uuid) returns boolean language sql stable as $f$ select true $f$;
 do $$
 declare luna uuid; otros uuid[]; r jsonb; out text := ''; err text; t uuid; tp record; p uuid; n int; ok boolean;
 	lunas0 bigint; oro_camp0 bigint; camp uuid;

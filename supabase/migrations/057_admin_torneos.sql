@@ -289,7 +289,7 @@ begin
 		end if;
 		-- Premios extra de la anfitriona.
 		if t.premio_oro > 0 then
-			perform public.oro_mover(p_ganador, t.premio_oro, 'torneo_premio', 'Premio de la anfitriona: ' || coalesce(t.nombre, 'torneo'), 'torneo:' || t.id);
+			perform public.oro_mover(p_ganador, t.premio_oro, 'torneo_premio', 'Premio de la anfitriona: ' || coalesce(t.nombre, 'torneo'), 'torneo-premio:' || t.id);
 		end if;
 		if t.premio_lunas > 0 then
 			perform public.aplicar_movimiento(p_ganador, t.premio_lunas, 'premio_torneo', 'torneo:' || t.id, 'Premio del torneo ' || coalesce(t.nombre, ''), t.anfitrion);
