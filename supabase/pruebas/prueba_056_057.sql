@@ -5,6 +5,8 @@ begin
 	select id into luna from perfiles where nombre = 'soy_luna_88';
 	-- 3 jugadores con mazo 0 armado (para el torneo): Luna + 2
 	select array_agg(dueno) into otros from (select dueno from cartas_online where mazo = 0 and dueno <> luna group by dueno having count(*) >= 10 limit 2) x;
+	insert into presencia (usuario, nombre, estado, latido) select u, mp_nombre(u), 'disponible', now() from unnest(array[luna] || otros) u
+		on conflict (usuario) do update set latido = now();
 	-- Admin
 	perform set_config('request.jwt.claims', json_build_object('sub', luna, 'role', 'authenticated')::text, true);
 	lunas0 := coalesce((select saldo from saldos_luna where usuario = luna), 0);
