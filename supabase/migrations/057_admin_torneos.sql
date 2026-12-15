@@ -71,7 +71,7 @@ language plpgsql security definer set search_path to 'public' as $$
 declare v uuid := public.adm_exigir(); v_saldo bigint;
 begin
 	if p_cantidad is null or p_cantidad < 1 or p_cantidad > 10000000 then raise exception 'Cantidad inválida (de 1 a 10.000.000).'; end if;
-	v_saldo := public.aplicar_movimiento(v, p_cantidad, 'admin_damelunas', 'consola', 'Comando /damelunas', v);
+	v_saldo := public.aplicar_movimiento(v, p_cantidad, 'ajuste_admin', 'consola', 'Comando /damelunas', v);
 	perform public.mp_auditar('admin_damelunas', v, null, jsonb_build_object('cantidad', p_cantidad, 'saldo', v_saldo));
 	return jsonb_build_object('ok', true, 'texto', format('+%s Lunas. Tu saldo: %s Lunas.', p_cantidad, v_saldo));
 end $$;
@@ -235,6 +235,9 @@ end $$;
 -- =============================================================================
 -- Torneos con anfitriona
 -- =============================================================================
+alter table public.movimientos_luna drop constraint if exists movimientos_luna_tipo_check;
+alter table public.movimientos_luna add constraint movimientos_luna_tipo_check check (tipo = any (array['compra_paypal', 'reembolso_paypal',
+	'ajuste_admin', 'gasto', 'premio_pase', 'intercambio', 'premio_raid', 'premio_torneo']));
 alter table public.torneos add column if not exists anfitrion uuid;
 alter table public.torneos add column if not exists nombre text;
 alter table public.torneos add column if not exists premio_oro bigint not null default 0;
@@ -289,7 +292,7 @@ begin
 			perform public.oro_mover(p_ganador, t.premio_oro, 'torneo_premio', 'Premio de la anfitriona: ' || coalesce(t.nombre, 'torneo'), 'torneo:' || t.id);
 		end if;
 		if t.premio_lunas > 0 then
-			perform public.aplicar_movimiento(p_ganador, t.premio_lunas, 'torneo_premio', 'torneo:' || t.id, 'Premio del torneo ' || coalesce(t.nombre, ''), t.anfitrion);
+			perform public.aplicar_movimiento(p_ganador, t.premio_lunas, 'premio_torneo', 'torneo:' || t.id, 'Premio del torneo ' || coalesce(t.nombre, ''), t.anfitrion);
 		end if;
 		if t.premio_sobres > 0 and t.premio_sobre is not null then
 			insert into public.sobres_online (usuario, sobre, cantidad) values (p_ganador, t.premio_sobre, t.premio_sobres)
