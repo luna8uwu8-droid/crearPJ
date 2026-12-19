@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Llaves de cofre | Maledicta TCG</title>
+    <link rel="icon" type="image/png" href="./moneda_luna.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="./luna.css" />
+    <style>
+      .pase-hero { display: grid; grid-template-columns: 190px 1fr; gap: 22px; align-items: center;
+        background: radial-gradient(circle at 15% 20%, rgba(170, 110, 255, 0.25), transparent 55%),
+                    linear-gradient(135deg, rgba(60, 20, 90, 0.85), rgba(25, 10, 35, 0.95));
+        border: 1px solid rgba(255, 210, 110, 0.55); box-shadow: 0 0 30px rgba(170, 110, 255, 0.25); }
+      .pase-hero img { width: 100%; border-radius: 10px; filter: drop-shadow(0 8px 22px rgba(170, 110, 255, 0.55)); animation: flotar 3.2s ease-in-out infinite; }
+      @keyframes flotar { 50% { transform: translateY(-6px); } }
+      .pase-titulo { font-family: 'Cinzel', serif; color: #ffd36e; font-size: 1.9rem; margin: 0; letter-spacing: 0.05em; }
+      .pase-sub { font-family: 'Cinzel', serif; color: #c9a6ff; letter-spacing: 0.2em; margin: 2px 0 12px; }
+      .pase-lista { margin: 0 0 14px; padding-left: 18px; color: var(--soft); line-height: 1.55; }
+      .pase-lista b { color: #ffd36e; }
+      .pase-precio { font-family: 'Cinzel', serif; font-size: 2.2rem; color: #ffe3a1; margin: 4px 0 10px; }
+      .pase-boton { background: linear-gradient(135deg, #ffd36e, #d79a2b); color: #2a1300; border: 0; border-radius: 10px;
+        font-weight: 700; font-size: 1rem; padding: 12px 22px; cursor: pointer; letter-spacing: 0.05em; box-shadow: 0 0 18px rgba(255, 200, 90, 0.45); }
+      .pase-boton[disabled] { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+      .pase-estado { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+      .pase-dato { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+      .pase-dato small { color: var(--muted); display: block; letter-spacing: 0.08em; font-size: 0.72rem; }
+      .pase-dato strong { font-size: 1.15rem; }
+      .pase-barra { height: 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); overflow: hidden; margin-top: 10px; }
+      .pase-barra span { display: block; height: 100%; background: linear-gradient(90deg, #8f5cff, #ffd36e); }
+      .pase-premium-ok { color: #ffd36e; font-family: 'Cinzel', serif; font-size: 1.2rem; }
+      @media (max-width: 640px) { .pase-hero { grid-template-columns: 1fr; } .pase-hero img { max-width: 190px; margin: 0 auto; } }
+          .llave-pila { display: flex; align-items: center; justify-content: center; position: relative; }
+      .llave-pila img.cofre { width: 100%; }
+      .llave-pila img.llave { position: absolute; width: 58%; right: -8%; bottom: -6%; animation: flotar 2.6s ease-in-out infinite; }
+    </style>
+  </head>
+  <body>
+    <div class="luna-page">
+      <div class="luna-top">
+        <a class="luna-volver" href="./">← Mi cuenta</a>
+        <a class="luna-volver" href="/tcg/">Ir al juego →</a>
+      </div>
+
+      <div id="aviso" class="luna-aviso luna-oculto" role="status"></div>
+
+      <section class="luna-panel pase-hero">
+        <div class="llave-pila"><img class="cofre" src="./cofres/cofre_rank_gold.webp" alt="Cofre de Maledicta" /><img class="llave" src="./cofres/llave.webp" alt="Llave de cofre" /></div>
+        <div>
+          <p class="luna-eyebrow">MALEDICTA TCG · PRUEBA PRIVADA</p>
+          <h1 class="pase-titulo">Pack de 5 llaves</h1>
+          <p class="pase-sub">COFRES DE MALEDICTA</p>
+          <ul class="pase-lista">
+            <li>Cada cofre se abre con <b>1 llave</b>.</li>
+            <li>Los cofres se ganan <b>ascendiendo de medalla</b> en el ranking o en <b>eventos</b> que los anuncian.</li>
+            <li>Las llaves y los cofres se pueden <b>intercambiar</b> con otros jugadores.</li>
+          </ul>
+          <div class="pase-precio" id="precio">US$ 10,00</div>
+          <div id="zona-compra" class="luna-oculto">
+            <label class="luna-terminos">
+              <input type="checkbox" id="acepto-terminos" />
+              <span>Leí y acepto los <a href="./terminos.html" target="_blank" rel="noopener">Términos y condiciones</a>, incluida la política de <strong>no reembolso</strong>.</span>
+            </label>
+            <p><button class="pase-boton" type="button" id="btn-comprar">COMPRAR 5 LLAVES CON PAYPAL</button></p>
+            <p class="sub" style="color: var(--muted)">Las llaves se suman a tu cuenta recién cuando PayPal confirma el pago al servidor.</p>
+          </div>
+          <div id="sin-acceso" class="luna-oculto"><p class="sub">Esta sección todavía no está disponible.</p></div>
+          <div id="mis-llaves" class="pase-premium-ok luna-oculto"></div>
+          <button class="luna-discord-btn luna-oculto" type="button" id="btn-entrar"><span aria-hidden="true">🎮</span> Entrar con Discord</button>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="./llaves-4sqy2hc3qc.js"></script>
+  </body>
+</html>
