@@ -4,26 +4,48 @@
 		{
 			"parts": [
 				{
-					"sha256": "7d54a1cfddb190519cffd076780684018fea1977df6e2ec4832524034afe4744",
+					"sha256": "651a9f44dcd3af7e8eaf3e72f88780f2023f60f44a5a087519d04717d742340a",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.0/MaledictaTCG-0.8.0.exe.001"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.1/MaledictaTCG-0.8.1.exe.001"
 				},
 				{
-					"sha256": "4ba554da9d6c6479a7f94b56384fbe97d0d792474b19865cdd0d3170a89ce4c9",
-					"size": 92959952,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.0/MaledictaTCG-0.8.0.exe.002"
+					"sha256": "05d9f9d279db5e5e275d5ea16eee98e6c8001d655733feb435d657691857cdc2",
+					"size": 92960656,
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.1/MaledictaTCG-0.8.1.exe.002"
 				}
 			],
 			"path": "MaledictaTCG.exe",
-			"sha256": "68cbdfc2815e30c662e501c17f018fee5bb03eae5d07f0439840759796cffa1a",
-			"size": 192574672
+			"sha256": "6ce9b53fc923905c7e39ab1d3ad6cdacd10a3317f56fa2a8fceb5c0c20a56923",
+			"size": 192575376
 		}
 	],
 	"game": "Maledicta TCG",
+	"launcher": {
+		"files": [
+			{
+				"parts": [
+					{
+						"sha256": "114fbb05122a4e88066bf6dc87ef3f42ebb554c5c305d84d64d7c455c3bf5faa",
+						"size": 99614720,
+						"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/launcher/0.1.0-beta.5/MaledictaLauncher-0.1.0-beta.5.exe.001"
+					},
+					{
+						"sha256": "571a04132ede37c158310c41aa3ef31b0c33dcecc023f5e08f4f2ad9955446f4",
+						"size": 8993928,
+						"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/launcher/0.1.0-beta.5/MaledictaLauncher-0.1.0-beta.5.exe.002"
+					}
+				],
+				"path": "MaledictaLauncher.exe",
+				"sha256": "e3b81e4fa2c0bff0533fa1d251c03d09a4df95c66d39745a3b86705d5bfcf7f3",
+				"size": 108608648
+			}
+		],
+		"version": "0.1.0-beta.5"
+	},
 	"minimum_launcher_version": "0.1.0-beta.2",
 	"notes": "Primera versión del juego para PC (BETA privada).",
-	"published_at": "2026-12-20T19:04:52Z",
+	"published_at": "2026-12-20T21:17:48Z",
 	"schema": 1,
-	"sequence": 1797793492,
-	"version": "0.8.0"
+	"sequence": 1797801468,
+	"version": "0.8.1"
 }
