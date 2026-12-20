@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../styles.css" />
     <link rel="stylesheet" href="./luna.css" />
+    <link rel="stylesheet" href="./bazar.css?v=20261219a" />
   </head>
   <body>
     <div class="luna-page">
@@ -25,7 +26,7 @@
       <section class="luna-panel luna-oculto" id="panel-entrar">
         <p class="luna-eyebrow">MALEDICTA TCG</p>
         <h2>Mi cuenta</h2>
-        <p>Iniciá sesión con tu Discord para ver tus Lunas, comprar en la Tienda VIP y revisar tu historial.</p>
+        <p>Iniciá sesión con tu Discord para ver tus Lunas, comprar en el Bazar y revisar tu historial.</p>
         <button class="luna-discord-btn" type="button" id="btn-entrar">
           <span aria-hidden="true">🎮</span> Entrar con Discord
         </button>
@@ -52,27 +53,14 @@
           </div>
         </div>
         <nav class="luna-atajos" aria-label="Secciones">
-          <a href="#panel-tienda" class="luna-atajo"><img src="./moneda_luna.png" alt="" /><span><strong>Conseguir Lunas</strong><small>Paquetes con PayPal</small></span></a>
+          <a href="#panel-tienda" class="luna-atajo"><img src="./moneda_luna.png" alt="" /><span><strong>Bazar</strong><small>Lunas, sobres y Pase Premium</small></span></a>
           <a href="#panel-usar" class="luna-atajo"><span class="luna-atajo-icono" aria-hidden="true">🃏</span><span><strong>Usar mis Lunas</strong><small>Sobres de cartas, en el juego</small></span></a>
           <a href="#panel-historial" class="luna-atajo"><span class="luna-atajo-icono" aria-hidden="true">📜</span><span><strong>Mi registro</strong><small>Tus movimientos</small></span></a>
         </nav>
       </section>
 
       <section class="luna-panel luna-oculto" id="panel-tienda">
-        <p class="luna-eyebrow">TIENDA VIP</p>
-        <h2>Conseguí Monedas Luna</h2>
-        <ol class="luna-pasos">
-          <li><span>1</span>Aceptá los términos</li>
-          <li><span>2</span>Elegí tu paquete</li>
-          <li><span>3</span>Pagá con PayPal</li>
-          <li><span>4</span>Usalas en el juego</li>
-        </ol>
-        <p class="sub" style="color: var(--muted)">Las Lunas se suman a tu cuenta recién cuando PayPal confirma el pago.</p>
-        <label class="luna-terminos">
-          <input type="checkbox" id="acepto-terminos" />
-          <span>Leí y acepto los <a href="./terminos.html" target="_blank" rel="noopener">Términos y condiciones de las Monedas Luna</a>, incluida la política de <strong>no reembolso</strong>.</span>
-        </label>
-        <div class="luna-paquetes" id="paquetes"><p class="luna-cargando">Cargando paquetes…</p></div>
+        <div id="bazar"><p class="luna-cargando">Abriendo el Bazar…</p></div>
       </section>
 
       <section class="luna-panel luna-oculto" id="panel-usar">

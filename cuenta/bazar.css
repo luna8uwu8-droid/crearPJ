@@ -1,0 +1,89 @@
+/* BAZAR de Maledicta (web). Mismo lenguaje que el Bazar del juego: cartel con placa dorada,
+   campeones de Maledicta a los costados y ofertas en tarjetas con resplandor y precio en píldora. */
+.bazar { --bz-oro: #ffd16a; --bz-oro-osc: #b9832f; --bz-vio: #2c0d36; --bz-vio2: #431352; --bz-txt: #f6ecff;
+  font-family: 'Manrope', system-ui, sans-serif; color: var(--bz-txt); }
+.bazar * { box-sizing: border-box; }
+
+.bz-cartel { position: relative; display: grid; grid-template-columns: 1fr auto auto auto 1fr; align-items: center; gap: 14px;
+  min-height: 150px; padding: 14px 18px; border-radius: 18px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 55%, rgba(255, 190, 90, 0.42), transparent 62%),
+              linear-gradient(160deg, #3a0f47, #180620 70%);
+  border: 2px solid var(--bz-oro); box-shadow: 0 0 26px rgba(255, 180, 80, 0.28), inset 0 0 40px rgba(0, 0, 0, 0.45); }
+.bz-cartel::before { content: ''; grid-column: 1; }
+.bz-campeon { width: 92px; border-radius: 8px; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.6)); animation: bz-flotar 3s ease-in-out infinite; }
+.bz-campeon.izq { grid-column: 2; transform: rotate(-9deg); }
+.bz-campeon.der { grid-column: 4; transform: rotate(9deg); animation-delay: -1.5s; }
+@keyframes bz-flotar { 50% { translate: 0 -5px; } }
+.bz-placa { grid-column: 3; text-align: center; padding: 8px 34px 10px; border-radius: 12px; background: linear-gradient(180deg, #5a1a68, #31093c);
+  border: 3px solid var(--bz-oro); box-shadow: 0 0 18px rgba(230, 140, 255, 0.45); }
+.bz-placa strong { display: block; font-family: 'Cinzel', serif; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: 0.08em; color: #ffe7a8;
+  text-shadow: 0 3px 0 #5a2a06, 0 0 14px rgba(255, 200, 100, 0.5); line-height: 1; }
+.bz-placa span { font-family: 'Cinzel', serif; font-size: 0.78rem; letter-spacing: 0.25em; color: #f0c8ff; }
+.bz-cuenta { grid-column: 5; justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.bz-saldo { display: flex; align-items: center; gap: 6px; font-size: 1.5rem; font-weight: 700; color: #d9b8ff; }
+.bz-saldo .bz-luna { width: 30px; height: 30px; }
+.bz-boton-chico { background: rgba(20, 6, 26, 0.75); color: #ffe7b0; border: 1px solid var(--bz-oro-osc); border-radius: 10px;
+  padding: 6px 14px; font: inherit; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; text-decoration: none; }
+.bz-boton-chico:hover { border-color: var(--bz-oro); color: #fff; }
+.bz-entrar { background: linear-gradient(135deg, #5865f2, #3b45c4); border-color: #9aa2ff; color: #fff; }
+
+.bz-titulo { display: flex; align-items: center; gap: 10px; margin: 22px 0 10px; font-family: 'Cinzel', serif; color: var(--bz-oro);
+  font-size: 1.15rem; letter-spacing: 0.08em; }
+.bz-titulo::before { content: ''; width: 28px; height: 2px; background: rgba(255, 209, 106, 0.6); }
+.bz-titulo::after { content: ''; flex: 1; height: 2px; background: linear-gradient(90deg, rgba(255, 209, 106, 0.35), transparent); }
+.bz-titulo small { font-family: 'Manrope', sans-serif; font-size: 0.78rem; letter-spacing: 0; color: #c9b8dd; font-weight: 600; }
+
+.bz-grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.bz-grilla-pase { grid-template-columns: minmax(170px, 1fr) 2fr; }
+.bz-tarjeta { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 196px; padding: 26px 10px 12px;
+  border-radius: 14px; cursor: pointer; color: inherit; font: inherit;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 200, 100, 0.55), transparent 58%), linear-gradient(180deg, var(--bz-vio2), var(--bz-vio));
+  border: 2px solid rgba(220, 160, 80, 0.85); box-shadow: 0 0 12px rgba(255, 180, 80, 0.2);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease; }
+.bz-tarjeta:hover:not([disabled]) { transform: translateY(-3px) scale(1.03); border-color: #fff0c0; box-shadow: 0 0 22px rgba(255, 200, 100, 0.45); }
+.bz-tarjeta[disabled] { cursor: not-allowed; filter: grayscale(0.5) brightness(0.75); }
+.bz-destacada { border: 3px solid var(--bz-oro); box-shadow: 0 0 20px rgba(255, 190, 90, 0.45); animation: bz-latido 2.2s ease-in-out infinite; }
+@keyframes bz-latido { 50% { box-shadow: 0 0 30px rgba(255, 200, 100, 0.65); } }
+.bz-cinta { position: absolute; top: 7px; left: 8px; background: var(--bz-oro); color: #2a0d02; font-weight: 800; font-size: 0.68rem;
+  letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 8px; }
+.bz-nombre { font-family: 'Cinzel', serif; font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; color: #ffe8bd; text-align: center; }
+.bz-arte { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 86px; }
+.bz-sobre { height: 92px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)); }
+.bz-caja { width: 120px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)); }
+.bz-cantidad { font-size: 1.4rem; font-weight: 800; color: #fff; text-shadow: 0 2px 0 #3a0b45, 0 0 8px rgba(0, 0, 0, 0.6); }
+.bz-precio { display: inline-flex; align-items: center; gap: 5px; padding: 4px 16px; border-radius: 12px; font-weight: 800; font-size: 1rem;
+  background: linear-gradient(180deg, #7a2a12, #4a1408); border: 2px solid var(--bz-oro); color: #fff1d6; }
+.bz-precio-luna { background: linear-gradient(180deg, #5a1d78, #33104a); }
+.bz-luna { width: 20px; height: 20px; }
+.bz-pila { position: relative; display: inline-block; width: 92px; height: 70px; }
+.bz-pila img { position: absolute; width: 44px; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.5)); animation: bz-flotar 2.6s ease-in-out infinite; }
+.bz-pila img:nth-child(1) { left: 24px; top: 16px; width: 50px; z-index: 6; }
+.bz-pila img:nth-child(2) { left: 2px; top: 22px; z-index: 5; animation-delay: -0.4s; }
+.bz-pila img:nth-child(3) { left: 48px; top: 22px; z-index: 4; animation-delay: -0.8s; }
+.bz-pila img:nth-child(4) { left: 12px; top: 0; z-index: 3; animation-delay: -1.2s; }
+.bz-pila img:nth-child(5) { left: 38px; top: 0; z-index: 2; animation-delay: -1.6s; }
+.bz-pila img:nth-child(6) { left: 25px; top: -10px; z-index: 1; animation-delay: -2s; }
+.bz-info { padding: 14px 18px; border-radius: 14px; background: rgba(30, 8, 40, 0.82); border: 1px solid rgba(180, 120, 255, 0.45); }
+.bz-info ul { margin: 0; padding-left: 18px; line-height: 1.6; color: #e6dbf3; }
+.bz-info b { color: var(--bz-oro); }
+
+.bz-terminos { display: flex; gap: 8px; align-items: flex-start; margin: 20px 0 6px; font-size: 0.9rem; color: #ddd0ea; }
+.bz-terminos.resaltar { outline: 2px solid var(--bz-oro); outline-offset: 4px; border-radius: 6px; }
+.bz-terminos a { color: var(--bz-oro); }
+.bz-nota { font-size: 0.8rem; color: #b6a7c8; margin: 0; }
+.bz-aviso { margin: 10px 0 0; min-height: 1.2em; font-weight: 700; color: #e9d9ff; }
+.bz-aviso.error { color: #ff9a8a; }
+.bz-aviso.ok { color: #8cf0a0; }
+.bz-cargando { color: #b6a7c8; }
+
+@media (max-width: 760px) {
+  .bz-cartel { grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; }
+  .bz-cartel::before { display: none; }
+  .bz-campeon { width: 62px; }
+  .bz-campeon.izq { grid-column: 1; grid-row: 1; }
+  .bz-placa { grid-column: 2; grid-row: 1; padding: 6px 12px; }
+  .bz-campeon.der { grid-column: 3; grid-row: 1; }
+  .bz-cuenta { grid-column: 1 / -1; grid-row: 2; justify-self: center; flex-direction: row; align-items: center; }
+  .bz-grilla { grid-template-columns: repeat(2, 1fr); }
+  .bz-grilla-pase { grid-template-columns: 1fr; }
+}

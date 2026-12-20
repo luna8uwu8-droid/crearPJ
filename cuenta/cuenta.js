@@ -1,5 +1,6 @@
-// Mi cuenta + Tienda VIP.
+// Mi cuenta + Bazar.
 import { configurado, db, escapar, numero, fecha, TIPOS, sesion, entrarConDiscord, salir, servidor, esAdmin, sincronizarDiscord } from './luna-comun.js';
+import { montarBazar } from './bazar.js?v=20261219a';
 
 const $ = (id) => document.getElementById(id);
 const mostrar = (id, si = true) => $(id).classList.toggle('luna-oculto', !si);
@@ -202,18 +203,12 @@ async function iniciar() {
   $('btn-entrar').addEventListener('click', () =>
     entrarConDiscord(volverAlJuego ? `${location.origin}${location.pathname}?volver=${encodeURIComponent(volverRuta)}` : undefined));
   $('btn-salir').addEventListener('click', () => salir());
-  $('acepto-terminos').addEventListener('change', () => {
-    $('acepto-terminos').closest('label').classList.remove('resaltar');
-    actualizarBotonesCompra();
-  });
-  $('paquetes').addEventListener('click', (ev) => {
-    const boton = ev.target.closest('[data-comprar]');
-    if (boton) comprar(boton.dataset.comprar, boton);
-  });
 
   const s = await sesion();
   if (!s) {
     mostrar('panel-entrar');
+    mostrar('panel-tienda');
+    montarBazar($('bazar'), { alAviso: aviso });
     if (new URLSearchParams(location.search).get('luna')) {
       aviso('Iniciá sesión con el mismo Discord con el que compraste para confirmar el pago.');
     }
@@ -236,7 +231,7 @@ async function iniciar() {
 
   ['panel-cuenta', 'panel-tienda', 'panel-usar', 'panel-historial'].forEach((id) => mostrar(id));
 
-  await Promise.all([cargarSaldo(u.id), cargarHistorial(u.id), cargarPaquetes()]);
+  await Promise.all([cargarSaldo(u.id), cargarHistorial(u.id), montarBazar($('bazar'), { alAviso: aviso })]);
   await procesarVuelta(u.id);
   await revisarPendientes(u.id);
   const discord = await sincronizarDiscord(s);
