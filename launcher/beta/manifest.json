@@ -2,17 +2,28 @@
 	"channel": "beta",
 	"files": [
 		{
+			"parts": [
+				{
+					"sha256": "7d54a1cfddb190519cffd076780684018fea1977df6e2ec4832524034afe4744",
+					"size": 99614720,
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.0/MaledictaTCG-0.8.0.exe.001"
+				},
+				{
+					"sha256": "4ba554da9d6c6479a7f94b56384fbe97d0d792474b19865cdd0d3170a89ce4c9",
+					"size": 92959952,
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.0/MaledictaTCG-0.8.0.exe.002"
+				}
+			],
 			"path": "MaledictaTCG.exe",
 			"sha256": "68cbdfc2815e30c662e501c17f018fee5bb03eae5d07f0439840759796cffa1a",
-			"size": 192574672,
-			"url": "https://github.com/luna8uwu8-droid/crearPJ/releases/download/juego-v0.8.0/MaledictaTCG-0.8.0.exe"
+			"size": 192574672
 		}
 	],
 	"game": "Maledicta TCG",
-	"minimum_launcher_version": "0.1.0-beta.1",
+	"minimum_launcher_version": "0.1.0-beta.2",
 	"notes": "Primera versión del juego para PC (BETA privada).",
-	"published_at": "2026-12-20T17:34:19Z",
+	"published_at": "2026-12-20T19:04:52Z",
 	"schema": 1,
-	"sequence": 1797788059,
+	"sequence": 1797793492,
 	"version": "0.8.0"
 }
