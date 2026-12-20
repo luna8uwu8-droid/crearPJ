@@ -51,8 +51,9 @@ function dibujar() {
       <p class="tt-sub">Un trono vacío. Un territorio sin ley. Solo uno puede reinar.</p>
       <p>Hace mil años el Dominio se partió en pedazos y nadie volvió a reclamarlo. Cada partida crea un mapa nuevo de bosques arcanos, ruinas,
         pantanos y abismos cubierto por la niebla: solo ves lo que tenés al lado. Explorá, derrotá a los <b>trasgos del Dominio</b>, juntá burbujas
-        de poder y escapá de la <b>nube verde</b> que devora los bordes. Quien se siente en el <b>Trono del centro</b> y resista 2 minutos, gana.
-        Si al final nadie lo ocupa... pierden todos.</p>
+        de poder y escapá de la <b>nube verde</b> que devora los bordes. Derrotá al guardián del <b>Trono del centro</b> y completá la
+        <b>Consagración</b>: tres sellos en 15 segundos, mientras los demás intentan sabotear tu ritual. En los últimos 30 segundos llega el
+        <b>Estado de Eternidad</b>. Si al final nadie se consagra... pierden todos.</p>
       <ul class="tt-datos">
         <li><b>Cuándo</b> ${ev.dias || 'domingos, martes y jueves'} (hora de Argentina)</li>
         <li><b>Duración</b> 20 minutos por partida</li>

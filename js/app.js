@@ -49,7 +49,7 @@ import { renderRankingSection, syncRanking } from './tcg-ranking.js?v=20261214c'
 import { renderEventoSection, syncEvento } from './tcg-evento.js?v=20261213a';
 import { renderAlbumSection, renderLogrosSection, syncAlbum } from './tcg-album.js?v=20261214e';
 import { renderLicheSection, syncLiche } from './tcg-liche.js?v=20261214a';
-import { renderTierraSection, syncTierra } from './tcg-tierra.js?v=20261220b';
+import { renderTierraSection, syncTierra } from './tcg-tierra.js?v=20261220c';
 import { renderBazarSection, syncBazar } from './tcg-bazar.js?v=20261219b';
 import { renderAlimentarSection, syncAlimentar } from './alimentar.js?v=20261213e';
 import { initializeOni, setOniVisibility } from './oni.js';
