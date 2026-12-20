@@ -68,7 +68,7 @@ function dibujar() {
       </div>
       <p class="tt-fin">${objetivo ? (abierto ? 'Cierra el ' : 'Abre el ') + fechaLarga(objetivo) + '.' : ''} Entrá al juego, tocá <b>Jugar</b> y elegí el cartel del evento.</p>
     </div>
-    <div class="tt-rey"><img src="./tcg-tierra.webp" alt="El Rey Trasgo Dorado, guardián del Trono del Dominio" loading="lazy" /></div>
+    <div class="tt-rey"><img src="./tcg-tierra-rey.webp" alt="El Rey Trasgo Dorado, guardián del Trono del Dominio" loading="lazy" /></div>
   `;
   caja.hidden = false;
   tick();
