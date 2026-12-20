@@ -27,7 +27,7 @@ import {
   MALEDICTA_TCG,
   STAFF_DELIVERY,
   CONTENT_PENDING
-} from './content.js';
+} from './content.js?v=20261220d';
 import {
   loadState,
   saveState,
@@ -1288,13 +1288,13 @@ const renderTcg = () => `
   <div class="section-intro">
     <p class="eyebrow">JUEGO DE CARTAS</p>
     <h2>Maledicta TCG</h2>
-    <p class="section-subtitle">El juego de cartas coleccionables del universo Maledicta. Se juega acá mismo, en el navegador.</p>
+    <p class="section-subtitle">El juego de cartas coleccionables del universo Maledicta. Jugalo en el navegador o descargá el launcher para Windows.</p>
   </div>
   ${renderEventoSection()}
   ${renderLicheSection()}
   ${renderTierraSection()}
   <div class="game-card-list">
-    ${renderGameCard(MALEDICTA_TCG)}
+    ${renderTcgCard(MALEDICTA_TCG)}
   </div>
   <div class="vitrina">
     ${renderRankingSection()}
@@ -1321,6 +1321,73 @@ const renderOtherGames = () => `
     ${OTHER_GAMES.map(renderGameCard).join('')}
   </div>
 `;
+
+// Tarjeta de Maledicta TCG: dos formas de jugar (navegador y launcher), requisito de Discord y
+// pasos para instalar el launcher.
+function renderTcgCard(game) {
+  const l = game.launcher || {};
+  return `
+    <article class="game-card tcg-card" id="juego-${escapeHtml(game.id)}">
+      <div class="game-card-cover">
+        ${game.genre ? `<span class="game-card-genre">${escapeHtml(game.genre)}</span>` : ''}
+        <h3>${escapeHtml(game.title)}</h3>
+        ${game.hook ? `<p class="game-card-hook">${escapeHtml(game.hook)}</p>` : ''}
+        <div class="tcg-acciones">
+          <a class="other-game-play tcg-boton" href="${escapeHtml(game.url)}" target="_blank" rel="noopener noreferrer" aria-label="Jugar ${escapeHtml(game.title)} en el navegador">
+            <span aria-hidden="true">▶</span>
+            <span>Jugar en el navegador</span>
+          </a>
+          <span class="tcg-o" aria-hidden="true">o</span>
+          <a class="tcg-boton tcg-boton-descarga" href="${escapeHtml(l.url || '#')}" download aria-label="Descargar el launcher de ${escapeHtml(game.title)} para Windows">
+            <span class="tcg-boton-icono" aria-hidden="true">⬇</span>
+            <span class="tcg-boton-texto">
+              <strong>Descargar launcher</strong>
+              <small>${escapeHtml(l.detail || '')}</small>
+            </span>
+          </a>
+        </div>
+        <p class="tcg-discord-sello">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18a19.8 19.8 0 0 0 6 3l1.3-2a12.7 12.7 0 0 1-2-1l.5-.4a14 14 0 0 0 12.1 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.7 19.7 0 0 0 6-3c.5-5.1-.9-9.6-3.5-13.6ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>
+          <span>Requiere iniciar sesión con Discord</span>
+        </p>
+      </div>
+      <div class="game-card-info">
+        <h4>Dos formas de jugar</h4>
+        <div class="tcg-formas">
+          ${(game.ways || []).map((w, i) => `
+            <section class="tcg-forma${i === 1 ? ' tcg-forma-destacada' : ''}">
+              <header>
+                <span class="tcg-forma-icono" aria-hidden="true">${w.icon}</span>
+                <span class="tcg-forma-titulo">${escapeHtml(w.title)}</span>
+                <span class="tcg-forma-tag">${escapeHtml(w.tag)}</span>
+              </header>
+              <ul>${w.points.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul>
+            </section>
+          `).join('')}
+        </div>
+        ${game.discord ? `
+          <div class="tcg-importante" role="note">
+            <strong>Importante: iniciá sesión con Discord</strong>
+            <p>${escapeHtml(game.discord)}</p>
+          </div>
+        ` : ''}
+        ${(game.install || []).length ? `
+          <h4>Instalar el launcher</h4>
+          <ol class="tcg-pasos">${game.install.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ol>
+        ` : ''}
+        ${(game.synopsis || []).length ? `
+          <h4>Sinopsis</h4>
+          ${game.synopsis.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('')}
+        ` : ''}
+        ${(game.features || []).length ? `
+          <h4>Cómo se juega</h4>
+          <ul class="game-card-features">${game.features.map((feature) => `<li>${escapeHtml(feature)}</li>`).join('')}</ul>
+        ` : ''}
+        ${game.note ? `<p class="game-card-note">${escapeHtml(game.note)}</p>` : ''}
+      </div>
+    </article>
+  `;
+}
 
 function renderGameCard(game) {
   return `

@@ -3746,7 +3746,41 @@ export const MALEDICTA_TCG = {
   title: 'Maledicta TCG',
   url: './tcg/',
   genre: 'Juego de cartas coleccionables · Estrategia',
-  platform: 'Navegador · sin descargas',
+  platform: 'Navegador o Windows',
+  launcher: {
+    url: './descargas/MaledictaLauncher.zip',
+    version: '0.1.0-beta.5',
+    detail: 'Windows 10/11 · 41 MB · BETA'
+  },
+  discord: 'Para jugar tenés que iniciar sesión con tu cuenta de Discord dentro del juego, tanto en la web como con el launcher. Sin iniciar sesión no se puede jugar. Tu colección, tus mazos, tus Lunas y tu medalla quedan en tu cuenta y son los mismos en los dos lados.',
+  ways: [
+    {
+      icon: '🌐',
+      title: 'En el navegador',
+      tag: 'Al instante',
+      points: [
+        'No se instala nada: se abre en una pestaña.',
+        'Ideal para probarlo o jugar desde cualquier computadora.',
+        'Se descarga cada vez que lo abrís y su rendimiento depende del navegador.'
+      ]
+    },
+    {
+      icon: '🖥️',
+      title: 'Con el launcher (Windows)',
+      tag: 'Recomendado',
+      points: [
+        'Se instala una sola vez y abre el juego como un programa de Windows, sin los límites de memoria del navegador.',
+        'Descarga el juego (184 MB) y lo mantiene actualizado solo.',
+        'Comprueba cada archivo con su firma y puede repararlo si algo se daña.'
+      ]
+    }
+  ],
+  install: [
+    'Descargá el launcher y extraé el archivo .zip.',
+    'Abrí MaledictaLauncher.exe y tocá «Instalar». Se instala solo para tu usuario y no pide permisos de administrador.',
+    'Si Windows muestra «Windows protegió tu PC», tocá «Más información» y después «Ejecutar de todas formas». Aparece porque el launcher está en BETA y todavía no tiene firma digital.',
+    'En el launcher tocá DESCARGAR, después JUGAR, e iniciá sesión con Discord dentro del juego.'
+  ],
   hook: 'Armá tu mazo, ocupá la mesa y derribá a los campeones de Maledicta… o desafiá a otros jugadores online.',
   synopsis: [
     'Los héroes y criaturas de Maledicta se enfrentan sobre una mesa de seis filas y cinco columnas. Cada carta tiene su coste de maná, su ataque, su vida, su defensa y palabras clave que cambian el combate: veneno, escudo, sigilo, bloqueo y muchas más.',
@@ -3761,7 +3795,7 @@ export const MALEDICTA_TCG = {
     'Elegí tu nombre y tu foto de perfil: los ven todos en el lobby y en los combates.',
     'Combatí online y contra la Maledict-IA para subir de medalla y escalar en la clasificación.'
   ],
-  note: 'Recomendado en computadora, con mouse y la pantalla completa (F11). Clic derecho para mover la cámara de la mesa. La campaña se guarda en este navegador; tu colección online, tus Lunas y tu medalla, en tu cuenta.'
+  note: 'Se juega con mouse; en el navegador conviene la pantalla completa (F11). Clic derecho para mover la cámara de la mesa.'
 };
 
 export const OTHER_GAMES_INTRO = {
