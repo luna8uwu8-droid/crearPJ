@@ -49,7 +49,7 @@ import { renderRankingSection, syncRanking } from './tcg-ranking.js?v=20261214c'
 import { renderEventoSection, syncEvento } from './tcg-evento.js?v=20261213a';
 import { renderAlbumSection, renderLogrosSection, syncAlbum } from './tcg-album.js?v=20261214e';
 import { renderLicheSection, syncLiche } from './tcg-liche.js?v=20261214a';
-import { renderBazarSection, syncBazar } from './tcg-bazar.js?v=20261219a';
+import { renderBazarSection, syncBazar } from './tcg-bazar.js?v=20261219b';
 import { renderAlimentarSection, syncAlimentar } from './alimentar.js?v=20261213e';
 import { initializeOni, setOniVisibility } from './oni.js';
 import { initializeSeth, setSethVisibility } from './seth.js';
@@ -1294,11 +1294,11 @@ const renderTcg = () => `
   <div class="game-card-list">
     ${renderGameCard(MALEDICTA_TCG)}
   </div>
-  ${renderBazarSection()}
   <div class="vitrina">
     ${renderRankingSection()}
     ${renderAlbumSection()}
     ${renderLogrosSection()}
+    ${renderBazarSection()}
   </div>
 `;
 
