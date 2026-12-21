@@ -27,7 +27,7 @@ import {
   MALEDICTA_TCG,
   STAFF_DELIVERY,
   CONTENT_PENDING
-} from './content.js?v=20261220d';
+} from './content.js?v=20261220q';
 import {
   loadState,
   saveState,

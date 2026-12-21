@@ -4,19 +4,24 @@
 		{
 			"parts": [
 				{
-					"sha256": "651a9f44dcd3af7e8eaf3e72f88780f2023f60f44a5a087519d04717d742340a",
+					"sha256": "adfabd0e78aa3981989f6b09b84ecc42839ec1d41692c0a56f1378dcf762d8cc",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.1/MaledictaTCG-0.8.1.exe.001"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.2/MaledictaTCG-0.8.2.exe.001"
 				},
 				{
-					"sha256": "05d9f9d279db5e5e275d5ea16eee98e6c8001d655733feb435d657691857cdc2",
-					"size": 92960656,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.1/MaledictaTCG-0.8.1.exe.002"
+					"sha256": "0d80fc7bbbcb7109b7f0c7a4dc94181002c68bb97fe0a776710b235dc4a1da93",
+					"size": 99614720,
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.2/MaledictaTCG-0.8.2.exe.002"
+				},
+				{
+					"sha256": "836e915085a585c869b5dd2113b844ceb6e00b9f99cc0ee69f05865c9321a5fe",
+					"size": 17985968,
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.2/MaledictaTCG-0.8.2.exe.003"
 				}
 			],
 			"path": "MaledictaTCG.exe",
-			"sha256": "6ce9b53fc923905c7e39ab1d3ad6cdacd10a3317f56fa2a8fceb5c0c20a56923",
-			"size": 192575376
+			"sha256": "0cbec8e773c21d286c59dfe874ab4502b2be69d5137d40e80adc7af472d59f79",
+			"size": 217215408
 		}
 	],
 	"game": "Maledicta TCG",
@@ -25,27 +30,27 @@
 			{
 				"parts": [
 					{
-						"sha256": "114fbb05122a4e88066bf6dc87ef3f42ebb554c5c305d84d64d7c455c3bf5faa",
+						"sha256": "ea727836e3fb7f9e249fa57bd359b11eb0f258a02b729fb4f56ced89afc177ed",
 						"size": 99614720,
-						"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/launcher/0.1.0-beta.5/MaledictaLauncher-0.1.0-beta.5.exe.001"
+						"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/launcher/0.1.0-beta.6/MaledictaLauncher-0.1.0-beta.6.exe.001"
 					},
 					{
-						"sha256": "571a04132ede37c158310c41aa3ef31b0c33dcecc023f5e08f4f2ad9955446f4",
-						"size": 8993928,
-						"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/launcher/0.1.0-beta.5/MaledictaLauncher-0.1.0-beta.5.exe.002"
+						"sha256": "6e08a12537cb44662d344c22417f4ee836c42aba6686d2a1a44dca992955e42d",
+						"size": 10085648,
+						"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/launcher/0.1.0-beta.6/MaledictaLauncher-0.1.0-beta.6.exe.002"
 					}
 				],
 				"path": "MaledictaLauncher.exe",
-				"sha256": "e3b81e4fa2c0bff0533fa1d251c03d09a4df95c66d39745a3b86705d5bfcf7f3",
-				"size": 108608648
+				"sha256": "d2e1fc21c1b489a4666db2aef51c2fc283a41b7ba5810dc292ef97ff74031506",
+				"size": 109700368
 			}
 		],
-		"version": "0.1.0-beta.5"
+		"version": "0.1.0-beta.6"
 	},
 	"minimum_launcher_version": "0.1.0-beta.2",
-	"notes": "Primera versión del juego para PC (BETA privada).",
-	"published_at": "2026-12-20T21:17:48Z",
+	"notes": "Versión 0.8.2: mejoras del combate y correcciones.",
+	"published_at": "2026-12-21T00:40:58Z",
 	"schema": 1,
-	"sequence": 1797801468,
-	"version": "0.8.1"
+	"sequence": 1797813658,
+	"version": "0.8.2"
 }
