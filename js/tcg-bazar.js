@@ -16,7 +16,7 @@ export const renderBazarSection = () => `
       </span>
       <span class="vit-eyebrow">Lunas, sobres y Pase Premium</span>
       <span class="vit-tit">Bazar</span>
-      <span class="vit-sub">NUEVO: Caja del presagio y Sobre Presagio Diurno. Monedas Luna con PayPal, Booster Box y el Pase Premium.</span>
+      <span class="vit-sub">Monedas Luna con PayPal, Booster Box, sobres y el Pase de Batalla Premium.</span>
       <span class="vit-cta">Entrar al Bazar</span>
     </button>
   </div>

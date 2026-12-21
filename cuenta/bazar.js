@@ -1,7 +1,7 @@
 // BAZAR de Maledicta (antes "Tienda VIP"), versión web. Se usa en /cuenta/ y en la sección TCG de la portada.
 // El navegador solo muestra y pide: el servidor crea la orden de PayPal y acredita las Lunas, el Premium
 // o las llaves únicamente cuando PayPal confirma el pago (luna-capturar-orden / webhook).
-import { configurado, db, escapar, numero, sesion, entrarConDiscord, servidor } from './luna-comun.js';
+import { configurado, db, escapar, numero, sesion, entrarConDiscord, servidor, esAdmin } from './luna-comun.js';
 
 const RAIZ = '/cuenta/';
 const TERMINOS_VERSION = '2026-12-05';
@@ -83,8 +83,11 @@ export async function montarBazar(el, { alAviso } = {}) {
   })).join('') : '<p class="bz-cargando">La venta de Lunas abre pronto.</p>'}</div>`;
 
   // PRESAGIO DIURNO (20/12/2026): se compran acá mismo. El servidor cobra las Lunas o el oro y entrega los sobres.
-  html += `<div id="presagio"></div>` + titulo('PRESAGIO DIURNO', 'nuevo · las primeras cartas con habilidades');
-  html += `<div class="bz-grilla bz-grilla-presagio">${tarjeta({
+  // EN PRUEBA: solo se muestra a la cuenta administradora (y el servidor solo le vende a ella).
+  const PRESAGIO_PUBLICO = false;
+  const verPresagio = PRESAGIO_PUBLICO || (s ? await esAdmin().catch(() => false) : false);
+  if (verPresagio) html += `<div id="presagio"></div>` + titulo('PRESAGIO DIURNO', 'nuevo · las primeras cartas con habilidades');
+  if (verPresagio) html += `<div class="bz-grilla bz-grilla-presagio">${tarjeta({
     arte: `<img class="bz-caja" src="${RAIZ}bazar/caja_presagio.webp" alt="" />`, cantidad: '×10', nombre: 'Caja del presagio', precio: '250', conLuna: true,
     cinta: '2 Legendarias + 1 Shiny', destacada: true, accion: 'data-bz-caja-presagio',
     ayuda: '10 Sobres Presagio Diurno, con 2 Legendarias y 1 Shiny aseguradas. Se paga con tus Lunas.',
@@ -95,6 +98,7 @@ export async function montarBazar(el, { alAviso } = {}) {
       <li><b>17 cartas nuevas</b> con <b>habilidades activas</b>: en tu turno elegís atacar o usar la habilidad.</li>
       <li>El sobre trae 5 cartas y solo salen cartas de Presagio Diurno.</li>
       <li>Los sobres quedan en tu cuenta: abrilos en el juego, en <em>Abrir sobres</em>.</li>
+      ${PRESAGIO_PUBLICO ? '' : '<li><b>En prueba:</b> solo vos ves esta sección. El sobre suelto con oro se habilita en el lanzamiento.</li>'}
     </ul></div></div>`;
 
   const imgSobre = { booster_inauguracion: 'sobre_inauguracion', sobre_nuevo_ejercito: 'sobre_nuevo_ejercito' };
@@ -134,6 +138,7 @@ export async function montarBazar(el, { alAviso } = {}) {
     if (!b || b.disabled) return;
     if (b.hasAttribute('data-bz-juego')) { location.href = '/tcg/'; return; }
     if (b.hasAttribute('data-bz-caja-presagio') || b.hasAttribute('data-bz-sobre-presagio')) {
+      if (!verPresagio) return;
       if (!s) { aviso('Entrá con Discord para comprar: los sobres quedan guardados en tu cuenta.', 'error'); return; }
       const caja = b.hasAttribute('data-bz-caja-presagio');
       const texto = caja ? '¿Comprar la CAJA DEL PRESAGIO por 250 Lunas? (10 Sobres Presagio Diurno, 2 Legendarias y 1 Shiny aseguradas)'
