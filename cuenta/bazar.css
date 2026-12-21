@@ -87,3 +87,12 @@
   .bz-grilla { grid-template-columns: repeat(2, 1fr); }
   .bz-grilla-pase { grid-template-columns: 1fr; }
 }
+
+/* Presagio Diurno (20/12/2026): caja + sobre nuevos, en verde esmeralda como su arte. */
+.bz-grilla-presagio { grid-template-columns: minmax(160px, 1fr) minmax(160px, 1fr) 2fr; }
+.bz-grilla-presagio .bz-tarjeta { border-color: rgba(60, 220, 150, 0.55); background: linear-gradient(180deg, rgba(8, 40, 30, 0.92), rgba(4, 18, 14, 0.95)); }
+.bz-grilla-presagio .bz-tarjeta:hover:not(:disabled) { box-shadow: 0 0 22px rgba(60, 230, 160, 0.45); }
+.bz-grilla-presagio .bz-cinta { background: linear-gradient(90deg, #1c8f63, #36d698); color: #04160f; }
+.bz-grilla-presagio .bz-info { background: rgba(6, 34, 26, 0.85); border-color: rgba(60, 220, 150, 0.45); }
+.bz-grilla-presagio .bz-info b { color: #7ff0bf; }
+@media (max-width: 760px) { .bz-grilla-presagio { grid-template-columns: 1fr 1fr; } .bz-grilla-presagio .bz-info { grid-column: 1 / -1; } }

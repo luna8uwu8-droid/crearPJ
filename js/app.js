@@ -50,7 +50,7 @@ import { renderEventoSection, syncEvento } from './tcg-evento.js?v=20261213a';
 import { renderAlbumSection, renderLogrosSection, syncAlbum } from './tcg-album.js?v=20261214e';
 import { renderLicheSection, syncLiche } from './tcg-liche.js?v=20261214a';
 import { renderTierraSection, syncTierra } from './tcg-tierra.js?v=20261220c';
-import { renderBazarSection, syncBazar } from './tcg-bazar.js?v=20261219b';
+import { renderBazarSection, syncBazar } from './tcg-bazar.js?v=20261220p';
 import { renderAlimentarSection, syncAlimentar } from './alimentar.js?v=20261213e';
 import { initializeOni, setOniVisibility } from './oni.js';
 import { initializeSeth, setSethVisibility } from './seth.js';

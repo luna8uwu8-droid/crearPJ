@@ -16,7 +16,7 @@ export const renderBazarSection = () => `
       </span>
       <span class="vit-eyebrow">Lunas, sobres y Pase Premium</span>
       <span class="vit-tit">Bazar</span>
-      <span class="vit-sub">Monedas Luna con PayPal, Booster Box, sobres y el Pase de Batalla Premium.</span>
+      <span class="vit-sub">NUEVO: Caja del presagio y Sobre Presagio Diurno. Monedas Luna con PayPal, Booster Box y el Pase Premium.</span>
       <span class="vit-cta">Entrar al Bazar</span>
     </button>
   </div>
@@ -33,7 +33,7 @@ async function montar() {
   if (!el || montado) return;
   montado = true;
   try {
-    const { montarBazar } = await import('../cuenta/bazar.js?v=20261219a');
+    const { montarBazar } = await import('../cuenta/bazar.js?v=20261220p');
     await montarBazar(el);
   } catch {
     el.innerHTML = '<p class="bz-cargando">No se pudo abrir el Bazar. Probá de nuevo en un rato.</p>';

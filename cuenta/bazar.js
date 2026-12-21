@@ -82,6 +82,21 @@ export async function montarBazar(el, { alAviso } = {}) {
     ayuda: Number(p.regalo) > 0 ? `${numero(p.lunas_base ?? p.lunas - p.regalo)} + ${numero(p.regalo)} de regalo` : '',
   })).join('') : '<p class="bz-cargando">La venta de Lunas abre pronto.</p>'}</div>`;
 
+  // PRESAGIO DIURNO (20/12/2026): se compran acá mismo. El servidor cobra las Lunas o el oro y entrega los sobres.
+  html += `<div id="presagio"></div>` + titulo('PRESAGIO DIURNO', 'nuevo · las primeras cartas con habilidades');
+  html += `<div class="bz-grilla bz-grilla-presagio">${tarjeta({
+    arte: `<img class="bz-caja" src="${RAIZ}bazar/caja_presagio.webp" alt="" />`, cantidad: '×10', nombre: 'Caja del presagio', precio: '250', conLuna: true,
+    cinta: '2 Legendarias + 1 Shiny', destacada: true, accion: 'data-bz-caja-presagio',
+    ayuda: '10 Sobres Presagio Diurno, con 2 Legendarias y 1 Shiny aseguradas. Se paga con tus Lunas.',
+  })}${tarjeta({
+    arte: `<img class="bz-sobre" src="${RAIZ}bazar/sobre_presagio_diurno.webp" alt="" />`, cantidad: '×1', nombre: 'Sobre Presagio Diurno', precio: '345 de oro',
+    cinta: 'Nuevo', accion: 'data-bz-sobre-presagio', ayuda: '5 cartas de Presagio Diurno. Se paga con el oro del juego.',
+  })}<div class="bz-info"><ul>
+      <li><b>17 cartas nuevas</b> con <b>habilidades activas</b>: en tu turno elegís atacar o usar la habilidad.</li>
+      <li>El sobre trae 5 cartas y solo salen cartas de Presagio Diurno.</li>
+      <li>Los sobres quedan en tu cuenta: abrilos en el juego, en <em>Abrir sobres</em>.</li>
+    </ul></div></div>`;
+
   const imgSobre = { booster_inauguracion: 'sobre_inauguracion', sobre_nuevo_ejercito: 'sobre_nuevo_ejercito' };
   html += titulo('SOBRES Y CAJAS', 'se compran con Lunas dentro del juego');
   html += `<div class="bz-grilla">${tarjeta({
@@ -111,12 +126,40 @@ export async function montarBazar(el, { alAviso } = {}) {
     })}</div>`;
   }
   el.querySelector('[data-bz-cuerpo]').innerHTML = html;
+  if (location.hash === '#presagio') setTimeout(() => el.querySelector('#presagio')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
 
   const terminos = el.querySelector('[data-bz-terminos]');
   el.addEventListener('click', async (ev) => {
     const b = ev.target.closest('button.bz-tarjeta');
     if (!b || b.disabled) return;
     if (b.hasAttribute('data-bz-juego')) { location.href = '/tcg/'; return; }
+    if (b.hasAttribute('data-bz-caja-presagio') || b.hasAttribute('data-bz-sobre-presagio')) {
+      if (!s) { aviso('Entrá con Discord para comprar: los sobres quedan guardados en tu cuenta.', 'error'); return; }
+      const caja = b.hasAttribute('data-bz-caja-presagio');
+      const texto = caja ? '¿Comprar la CAJA DEL PRESAGIO por 250 Lunas? (10 Sobres Presagio Diurno, 2 Legendarias y 1 Shiny aseguradas)'
+        : '¿Comprar 1 Sobre Presagio Diurno por 345 de oro?';
+      if (!window.confirm(texto)) return;
+      b.disabled = true;
+      aviso('Confirmando con el servidor…');
+      const ref = `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+      const { data, error } = caja
+        ? await db.rpc('mp_comprar_caja_presagio', { p_referencia: ref })
+        : await db.rpc('oro_comprar_sobres', { p_sobre: 'sobre_presagio_diurno', p_cantidad: 1, p_referencia: ref });
+      b.disabled = false;
+      if (error) {
+        const m = String(error.message || '');
+        aviso(/saldo_insuficiente|insuficiente|alcanza/i.test(m) ? (caja ? 'No te alcanzan las Lunas.' : 'No te alcanza el oro.') : m || 'No se pudo comprar.', 'error');
+        return;
+      }
+      if (caja && data?.saldo !== undefined) {
+        saldo = data.saldo;
+        const sal = cuenta.querySelector('.bz-saldo');
+        if (sal) sal.innerHTML = `${LUNA}${numero(saldo)}`;
+      }
+      aviso(caja ? '¡Listo! +10 Sobres Presagio Diurno en tu cuenta. Abrilos en el juego: las 2 Legendarias y la Shiny salen al abrirlos.'
+        : `¡Listo! +1 Sobre Presagio Diurno en tu cuenta.${data?.oro !== undefined ? ` Te quedan ${numero(data.oro)} de oro.` : ''}`, 'ok');
+      return;
+    }
     if (b.hasAttribute('data-bz-pase')) { location.href = PAGINA_PASE; return; }
     if (b.hasAttribute('data-bz-llaves')) { location.href = PAGINA_LLAVES; return; }
     const paquete = b.getAttribute('data-bz-comprar');

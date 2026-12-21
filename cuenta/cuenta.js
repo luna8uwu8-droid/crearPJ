@@ -1,6 +1,6 @@
 // Mi cuenta + Bazar.
 import { configurado, db, escapar, numero, fecha, TIPOS, sesion, entrarConDiscord, salir, servidor, esAdmin, sincronizarDiscord } from './luna-comun.js';
-import { montarBazar } from './bazar.js?v=20261219a';
+import { montarBazar } from './bazar.js?v=20261220p';
 
 const $ = (id) => document.getElementById(id);
 const mostrar = (id, si = true) => $(id).classList.toggle('luna-oculto', !si);
