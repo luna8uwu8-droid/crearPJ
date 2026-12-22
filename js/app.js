@@ -1414,7 +1414,7 @@ function renderTcgMesa() {
       </div>
       <div class="tcg-revelar">
         <div class="tcg-revelar-giro">
-          <span class="tcg-revelar-dorso"><img src="./assets/maledicta-logo.webp" alt="" loading="lazy" /></span>
+          <span class="tcg-revelar-dorso"><img src="./tcg-cartas/dorso.webp" alt="" loading="lazy" /></span>
           <span class="tcg-revelar-frente">
             ${TCG_REVELADAS.map((id, i) => `<img src="${img(id)}" alt="" loading="lazy" style="--i:${i}" />`).join('')}
           </span>
