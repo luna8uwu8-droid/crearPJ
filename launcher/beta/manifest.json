@@ -4,24 +4,24 @@
 		{
 			"parts": [
 				{
-					"sha256": "32ee543db4740853c6a0de9936eb4890e13041417732d537942deb7032233d1e",
+					"sha256": "ef5d42565e1f77a398d6fd9ad6c74c1f5bbaffdfae7ee61fdc1ef0e3f705c57c",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.7/MaledictaTCG-0.8.7.exe.001"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.8/MaledictaTCG-0.8.8.exe.001"
 				},
 				{
-					"sha256": "bc938dea25b249d3c00d9ce93a65e16537ac98ddb88d873fbe840fc971c3e680",
+					"sha256": "3ee9adc24b34720b6407c7ebbb20fa06b4d088c2a98681b4aa314357f07df1bc",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.7/MaledictaTCG-0.8.7.exe.002"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.8/MaledictaTCG-0.8.8.exe.002"
 				},
 				{
-					"sha256": "3f00b16fdec392d05f731ab35b673eb2183bdbcc8af369990752dd9d9c7b46ae",
-					"size": 43419912,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.7/MaledictaTCG-0.8.7.exe.003"
+					"sha256": "6da3f50c844c159d8f4bb8f0ded07c4d5e1475d1b97e948ef472018b08a505fc",
+					"size": 43420024,
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.8/MaledictaTCG-0.8.8.exe.003"
 				}
 			],
 			"path": "MaledictaTCG.exe",
-			"sha256": "fcc66d11b56b82af497a06afecdca7255056fe6aeb7d9c80efd1255bbd9d9bb6",
-			"size": 242649352
+			"sha256": "4e896be1c1a5039ae6f50816c97a788aa92f2eb30e49a060df762982c81dfa1b",
+			"size": 242649464
 		}
 	],
 	"game": "Maledicta TCG",
@@ -48,9 +48,9 @@
 		"version": "0.1.0-beta.8"
 	},
 	"minimum_launcher_version": "0.1.0-beta.2",
-	"notes": "Versión 0.8.7: llega la animación del Sobre Presagio Diurno al launcher. ¡Reclamá tus 2 Sobres Presagio de regalo antes de la medianoche!",
-	"published_at": "2026-12-22T22:22:11Z",
+	"notes": "Versión 0.8.8: nuevas evoluciones. Yukiro \"Kitsune Arcano\", Vespera Noctis Yokai, Tefi Yokai y Mayne Elf ahora entran evolucionando: soltalas sobre su versión base del campo.",
+	"published_at": "2026-12-22T23:45:57Z",
 	"schema": 1,
-	"sequence": 1797978131,
-	"version": "0.8.7"
+	"sequence": 1797983157,
+	"version": "0.8.8"
 }
