@@ -4,24 +4,24 @@
 		{
 			"parts": [
 				{
-					"sha256": "12ba05d5d4761c99a2090776e882dfe586cee8b749472f56f9bc427f66f1c15b",
+					"sha256": "32ee543db4740853c6a0de9936eb4890e13041417732d537942deb7032233d1e",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.5/MaledictaTCG-0.8.5.exe.001"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.6/MaledictaTCG-0.8.6.exe.001"
 				},
 				{
-					"sha256": "e873dfc445088c95eb6b301621c5ab8add0777ec19f1408f70826e363da40f1c",
+					"sha256": "079628714df84e950faddf6b7245a71fa9569f45775fb1fad4f425d2ccf18fef",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.5/MaledictaTCG-0.8.5.exe.002"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.6/MaledictaTCG-0.8.6.exe.002"
 				},
 				{
-					"sha256": "ebe5943c458ce07294ea698396dde093f75cb4d6ad523fc5584888a2076030f9",
-					"size": 43418696,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.5/MaledictaTCG-0.8.5.exe.003"
+					"sha256": "9774e9f9e23bfb65c76a183e437be66478c448becb4a7d55925e2842684af0f6",
+					"size": 43419912,
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.6/MaledictaTCG-0.8.6.exe.003"
 				}
 			],
 			"path": "MaledictaTCG.exe",
-			"sha256": "34464e3f8735b1ea523908a132c32c7f7cbde2290e9e634dc28a5c63b2909cbc",
-			"size": 242648136
+			"sha256": "fdefc342700437a87847540a15e57e9f885ec6062127cb1d62eba3c9dc1a2dc9",
+			"size": 242649352
 		}
 	],
 	"game": "Maledicta TCG",
@@ -48,9 +48,9 @@
 		"version": "0.1.0-beta.7"
 	},
 	"minimum_launcher_version": "0.1.0-beta.2",
-	"notes": "Versión 0.8.5: los textos de las cartas de equipamiento ya no se salen del pergamino.",
-	"published_at": "2026-12-22T02:46:07Z",
+	"notes": "Versión 0.8.6: ¡Llegó Presagio Diurno! Entrá hoy o mañana desde el launcher y reclamá 2 Sobres Presagio de regalo.",
+	"published_at": "2026-12-22T03:11:27Z",
 	"schema": 1,
-	"sequence": 1797907567,
-	"version": "0.8.5"
+	"sequence": 1797909087,
+	"version": "0.8.6"
 }
