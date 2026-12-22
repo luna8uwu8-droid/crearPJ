@@ -4,24 +4,24 @@
 		{
 			"parts": [
 				{
-					"sha256": "3a3712e59130c43f05bcf3a4901d657764b518a42f045c6def1dd6ae6ba2b11a",
+					"sha256": "12ba05d5d4761c99a2090776e882dfe586cee8b749472f56f9bc427f66f1c15b",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.4/MaledictaTCG-0.8.4.exe.001"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.5/MaledictaTCG-0.8.5.exe.001"
 				},
 				{
-					"sha256": "d7567915182f1a15315757b987a67cf79ca27a6b66a93018e03895cb402ffbe8",
+					"sha256": "e873dfc445088c95eb6b301621c5ab8add0777ec19f1408f70826e363da40f1c",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.4/MaledictaTCG-0.8.4.exe.002"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.5/MaledictaTCG-0.8.5.exe.002"
 				},
 				{
-					"sha256": "e9ed685fdbe22d801d86d29a10e4e13b22a4bd18ec49d5d246c4757ffb0acd55",
-					"size": 43418616,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.4/MaledictaTCG-0.8.4.exe.003"
+					"sha256": "ebe5943c458ce07294ea698396dde093f75cb4d6ad523fc5584888a2076030f9",
+					"size": 43418696,
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.5/MaledictaTCG-0.8.5.exe.003"
 				}
 			],
 			"path": "MaledictaTCG.exe",
-			"sha256": "b2baa9d25dae98096b2856c9c27cd0fb0cc15b6b68b268c35d00906dcf0fbac9",
-			"size": 242648056
+			"sha256": "34464e3f8735b1ea523908a132c32c7f7cbde2290e9e634dc28a5c63b2909cbc",
+			"size": 242648136
 		}
 	],
 	"game": "Maledicta TCG",
@@ -48,9 +48,9 @@
 		"version": "0.1.0-beta.7"
 	},
 	"minimum_launcher_version": "0.1.0-beta.2",
-	"notes": "Versión 0.8.4: los sobres muestran siempre todas sus cartas y mejoras generales.",
-	"published_at": "2026-12-22T02:26:26Z",
+	"notes": "Versión 0.8.5: los textos de las cartas de equipamiento ya no se salen del pergamino.",
+	"published_at": "2026-12-22T02:46:07Z",
 	"schema": 1,
-	"sequence": 1797906386,
-	"version": "0.8.4"
+	"sequence": 1797907567,
+	"version": "0.8.5"
 }
