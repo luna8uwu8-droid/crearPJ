@@ -4,24 +4,24 @@
 		{
 			"parts": [
 				{
-					"sha256": "21defd4318a9eb7f5f2feb6c2456157acb7123216d0b2f29f742f09f38cb4c6a",
+					"sha256": "3a3712e59130c43f05bcf3a4901d657764b518a42f045c6def1dd6ae6ba2b11a",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.3/MaledictaTCG-0.8.3.exe.001"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.4/MaledictaTCG-0.8.4.exe.001"
 				},
 				{
-					"sha256": "ac598513ee44e49e7b223e3c154bd722c3e973e840e9f2bf06503b4d92285d67",
+					"sha256": "d7567915182f1a15315757b987a67cf79ca27a6b66a93018e03895cb402ffbe8",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.3/MaledictaTCG-0.8.3.exe.002"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.4/MaledictaTCG-0.8.4.exe.002"
 				},
 				{
-					"sha256": "5d7316f68f4492fae977ec6c27d1801dcbd42ece5055b59bc74b7b4deee326aa",
-					"size": 17986288,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.3/MaledictaTCG-0.8.3.exe.003"
+					"sha256": "e9ed685fdbe22d801d86d29a10e4e13b22a4bd18ec49d5d246c4757ffb0acd55",
+					"size": 43418616,
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.4/MaledictaTCG-0.8.4.exe.003"
 				}
 			],
 			"path": "MaledictaTCG.exe",
-			"sha256": "333e7972cee96f0e37ef31e37aad1302d9984fcb433bc578c45c58ab848a8a79",
-			"size": 217215728
+			"sha256": "b2baa9d25dae98096b2856c9c27cd0fb0cc15b6b68b268c35d00906dcf0fbac9",
+			"size": 242648056
 		}
 	],
 	"game": "Maledicta TCG",
@@ -48,9 +48,9 @@
 		"version": "0.1.0-beta.7"
 	},
 	"minimum_launcher_version": "0.1.0-beta.2",
-	"notes": "Versión 0.8.3: Bazar ordenado, Caja Nuevo Ejército, textos claros en las cartas nuevas y Sobre Presagio mixto.",
-	"published_at": "2026-12-21T23:57:58Z",
+	"notes": "Versión 0.8.4: los sobres muestran siempre todas sus cartas y mejoras generales.",
+	"published_at": "2026-12-22T02:26:26Z",
 	"schema": 1,
-	"sequence": 1797897478,
-	"version": "0.8.3"
+	"sequence": 1797906386,
+	"version": "0.8.4"
 }
