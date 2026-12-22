@@ -1350,6 +1350,7 @@ function renderTcgCard(game) {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18a19.8 19.8 0 0 0 6 3l1.3-2a12.7 12.7 0 0 1-2-1l.5-.4a14 14 0 0 0 12.1 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.7 19.7 0 0 0 6-3c.5-5.1-.9-9.6-3.5-13.6ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>
           <span>Requiere iniciar sesión con Discord</span>
         </p>
+        ${renderTcgMesa()}
       </div>
       <div class="game-card-info">
         <h4>Dos formas de jugar</h4>
@@ -1371,21 +1372,56 @@ function renderTcgCard(game) {
             <p>${escapeHtml(game.discord)}</p>
           </div>
         ` : ''}
-        ${(game.install || []).length ? `
-          <h4>Instalar el launcher</h4>
-          <ol class="tcg-pasos">${game.install.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ol>
-        ` : ''}
-        ${(game.synopsis || []).length ? `
-          <h4>Sinopsis</h4>
-          ${game.synopsis.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('')}
-        ` : ''}
-        ${(game.features || []).length ? `
-          <h4>Cómo se juega</h4>
-          <ul class="game-card-features">${game.features.map((feature) => `<li>${escapeHtml(feature)}</li>`).join('')}</ul>
-        ` : ''}
-        ${game.note ? `<p class="game-card-note">${escapeHtml(game.note)}</p>` : ''}
+        <div class="tcg-desplegables">
+          ${(game.install || []).length ? tcgDesplegable('Instalar el launcher', `${game.install.length} pasos`,
+            `<ol class="tcg-pasos">${game.install.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ol>`) : ''}
+          ${(game.synopsis || []).length ? tcgDesplegable('Sinopsis', 'la historia y cómo empezás',
+            game.synopsis.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('')) : ''}
+          ${(game.features || []).length ? tcgDesplegable('Cómo se juega', 'reglas básicas',
+            `<ul class="game-card-features">${game.features.map((feature) => `<li>${escapeHtml(feature)}</li>`).join('')}</ul>` +
+            (game.note ? `<p class="game-card-note">${escapeHtml(game.note)}</p>` : '')) : ''}
+        </div>
       </div>
     </article>
+  `;
+}
+
+// Sección desplegable de la tarjeta del TCG: el ícono es el dorso de una carta que se da vuelta al abrirla.
+function tcgDesplegable(titulo, detalle, contenido) {
+  return `
+    <details class="tcg-desplegable">
+      <summary>
+        <span class="tcg-desplegable-carta" aria-hidden="true"><span class="tcg-dc-dorso"></span><span class="tcg-dc-frente">✦</span></span>
+        <span class="tcg-desplegable-titulo">${escapeHtml(titulo)}</span>
+        <span class="tcg-desplegable-detalle">${escapeHtml(detalle)}</span>
+        <span class="tcg-desplegable-flecha" aria-hidden="true">▾</span>
+      </summary>
+      <div class="tcg-desplegable-cuerpo">${contenido}</div>
+    </details>
+  `;
+}
+
+// Mesa animada de la tarjeta del TCG con cartas reales del juego: una mano en abanico que se reparte sola
+// y una carta que se da vuelta mostrando distintas cartas, como al abrir un sobre.
+const TCG_MANO = ['vespera_noctis_yokai', 'noire_gata_yokai', 'sol', 'lago_prime'];
+const TCG_REVELADAS = ['lyra_de_aelthiriel', 'tefi_yokai', 'fang_modo_lycan', 'delfi_hokku'];
+function renderTcgMesa() {
+  const img = (id) => `./tcg-cartas/${id}.webp`;
+  return `
+    <div class="tcg-mesa" aria-hidden="true">
+      <div class="tcg-mano">
+        ${TCG_MANO.map((id, i) => `<span class="tcg-mano-carta" style="--i:${i}"><img src="${img(id)}" alt="" loading="lazy" /></span>`).join('')}
+      </div>
+      <div class="tcg-revelar">
+        <div class="tcg-revelar-giro">
+          <span class="tcg-revelar-dorso"><img src="./assets/maledicta-logo.webp" alt="" loading="lazy" /></span>
+          <span class="tcg-revelar-frente">
+            ${TCG_REVELADAS.map((id, i) => `<img src="${img(id)}" alt="" loading="lazy" style="--i:${i}" />`).join('')}
+          </span>
+        </div>
+        <span class="tcg-revelar-destello"></span>
+      </div>
+    </div>
   `;
 }
 

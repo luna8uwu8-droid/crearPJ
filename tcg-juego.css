@@ -1,0 +1,365 @@
+/* ===== Maledicta TCG: mesa animada y secciones desplegables de la tarjeta del juego (22/12/2026) ===== */
+
+/* --- Mesa: mano en abanico que se reparte sola + carta que se da vuelta como al abrir un sobre --- */
+.tcg-mesa {
+  position: relative;
+  width: min(100%, 300px);
+  height: 230px;
+  margin: 10px auto 0;
+  perspective: 900px;
+}
+
+.tcg-mesa::before {
+  content: '';
+  position: absolute;
+  inset: auto 8% 0;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(214, 160, 84, 0.28), transparent);
+  filter: blur(4px);
+}
+
+.tcg-mano-carta {
+  --pos: calc(var(--i) - 1.5);
+  --x: calc(var(--pos) * 46px);
+  --rot: calc(var(--pos) * 14deg);
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  width: 86px;
+  margin-left: -43px;
+  aspect-ratio: 240 / 354;
+  border-radius: 8px;
+  overflow: hidden;
+  transform-origin: 50% 130%;
+  transform: translateX(var(--x)) rotate(var(--rot));
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55);
+  transition: translate 0.25s ease, scale 0.25s ease, filter 0.25s ease;
+  animation:
+    tcg-repartir 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    tcg-flotar 5s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.12s), calc(1.2s + var(--i) * 0.45s);
+}
+
+.tcg-mano-carta img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Brillo holográfico al pasar el mouse. */
+.tcg-mano-carta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.55) 45%, rgba(255, 214, 140, 0.35) 52%, transparent 66%);
+  background-size: 250% 100%;
+  background-position: 120% 0;
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.tcg-mesa:hover .tcg-mano-carta {
+  filter: brightness(0.8);
+}
+
+.tcg-mesa .tcg-mano-carta:hover {
+  translate: 0 -22px;
+  scale: 1.08;
+  z-index: 4;
+  filter: brightness(1.08);
+}
+
+.tcg-mano-carta:hover::after {
+  opacity: 1;
+  animation: tcg-holo 0.9s ease forwards;
+}
+
+/* Carta que se revela en el centro. */
+.tcg-revelar {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  width: 104px;
+  margin-left: -52px;
+  aspect-ratio: 240 / 354;
+  z-index: 3;
+  perspective: 700px;
+  animation: tcg-asomar 1s 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.tcg-revelar-giro {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: tcg-giro 4s 1.7s ease-in-out infinite both;
+}
+
+.tcg-revelar-dorso,
+.tcg-revelar-frente {
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(232, 186, 112, 0.5);
+}
+
+.tcg-revelar-dorso {
+  display: grid;
+  place-items: center;
+  transform: rotateY(180deg);
+  background:
+    radial-gradient(circle at 50% 42%, rgba(170, 40, 50, 0.55), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(232, 186, 112, 0.08) 0 6px, transparent 6px 12px),
+    linear-gradient(160deg, #2a0c12, #12060a 70%);
+  border: 2px solid rgba(232, 186, 112, 0.65);
+}
+
+.tcg-revelar-dorso img {
+  width: 66%;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 8px rgba(214, 120, 84, 0.6));
+}
+
+.tcg-revelar-frente img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  animation: tcg-ciclo 16s steps(1, end) infinite;
+  animation-delay: calc(1.7s + var(--i) * 4s - 16s);
+}
+
+.tcg-revelar-destello {
+  position: absolute;
+  inset: -30%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 220, 150, 0.85), rgba(214, 120, 84, 0.25) 55%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  z-index: -1;
+  animation: tcg-destello 4s 1.7s ease-out infinite;
+}
+
+@keyframes tcg-repartir {
+  from { transform: translate(0, 70px) rotate(0deg) scale(0.6); opacity: 0; }
+  to { transform: translateX(var(--x)) rotate(var(--rot)); opacity: 1; }
+}
+
+@keyframes tcg-flotar {
+  0%, 100% { transform: translateX(var(--x)) rotate(var(--rot)) translateY(0); }
+  50% { transform: translateX(var(--x)) rotate(var(--rot)) translateY(-6px); }
+}
+
+@keyframes tcg-asomar {
+  from { transform: translateY(60px) scale(0.5); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes tcg-giro {
+  0%, 30% { transform: rotateY(180deg) translateY(0); }
+  42% { transform: rotateY(0deg) translateY(-10px); }
+  50%, 86% { transform: rotateY(0deg) translateY(-4px); }
+  97%, 100% { transform: rotateY(180deg) translateY(0); }
+}
+
+@keyframes tcg-ciclo {
+  0% { opacity: 1; }
+  25% { opacity: 0; }
+}
+
+@keyframes tcg-destello {
+  0%, 32% { opacity: 0; transform: scale(0.6); }
+  42% { opacity: 1; transform: scale(1.05); }
+  62%, 100% { opacity: 0; transform: scale(1.25); }
+}
+
+@keyframes tcg-holo {
+  from { background-position: 120% 0; }
+  to { background-position: -40% 0; }
+}
+
+/* --- Secciones desplegables --- */
+.tcg-desplegables {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.tcg-desplegable {
+  border: 1px solid rgba(232, 186, 112, 0.22);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(40, 14, 20, 0.55), rgba(20, 8, 12, 0.55));
+  overflow: hidden;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.tcg-desplegable:hover,
+.tcg-desplegable[open] {
+  border-color: rgba(232, 186, 112, 0.5);
+  box-shadow: 0 0 18px rgba(214, 120, 84, 0.12);
+}
+
+.tcg-desplegable summary {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.tcg-desplegable summary::-webkit-details-marker {
+  display: none;
+}
+
+.tcg-desplegable summary:focus-visible {
+  outline: 2px solid rgba(232, 186, 112, 0.8);
+  outline-offset: -2px;
+}
+
+.tcg-desplegable-titulo {
+  font-family: 'Cinzel', serif;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.86rem;
+  color: #e8ba70;
+}
+
+.tcg-desplegable-detalle {
+  font-size: 0.78rem;
+  color: rgba(240, 225, 210, 0.55);
+}
+
+.tcg-desplegable-flecha {
+  color: #e8ba70;
+  transition: transform 0.3s ease;
+}
+
+.tcg-desplegable[open] .tcg-desplegable-flecha {
+  transform: rotate(180deg);
+}
+
+/* Mini carta del título: muestra el dorso y se da vuelta al abrir la sección. */
+.tcg-desplegable-carta {
+  position: relative;
+  width: 20px;
+  height: 28px;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.2, 1.2);
+}
+
+.tcg-dc-dorso,
+.tcg-dc-frente {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  backface-visibility: hidden;
+  border: 1px solid rgba(232, 186, 112, 0.7);
+}
+
+.tcg-dc-dorso {
+  background: repeating-linear-gradient(45deg, rgba(232, 186, 112, 0.25) 0 2px, transparent 2px 4px), #3a0f18;
+}
+
+.tcg-dc-frente {
+  display: grid;
+  place-items: center;
+  transform: rotateY(180deg);
+  background: linear-gradient(160deg, #f3dfb6, #c99a52);
+  color: #5a1420;
+  font-size: 0.7rem;
+}
+
+.tcg-desplegable[open] .tcg-desplegable-carta {
+  transform: rotateY(180deg);
+}
+
+.tcg-desplegable summary:hover .tcg-desplegable-carta {
+  transform: translateY(-3px) rotate(-6deg);
+}
+
+.tcg-desplegable[open] summary:hover .tcg-desplegable-carta {
+  transform: rotateY(180deg) translateY(-3px);
+}
+
+.tcg-desplegable-cuerpo {
+  padding: 2px 18px 16px;
+}
+
+.tcg-desplegable[open] .tcg-desplegable-cuerpo {
+  animation: tcg-desplegar 0.35s ease-out;
+}
+
+.tcg-desplegable-cuerpo > :first-child {
+  margin-top: 4px;
+}
+
+.tcg-desplegable-cuerpo > :last-child {
+  margin-bottom: 0;
+}
+
+@keyframes tcg-desplegar {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 560px) {
+  .tcg-desplegable summary {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .tcg-desplegable-detalle {
+    display: none;
+  }
+}
+
+/* Sin animaciones para quien las tenga desactivadas en el sistema. */
+@media (prefers-reduced-motion: reduce) {
+  .tcg-mano-carta,
+  .tcg-revelar,
+  .tcg-revelar-giro,
+  .tcg-revelar-destello,
+  .tcg-revelar-frente img,
+  .tcg-desplegable[open] .tcg-desplegable-cuerpo {
+    animation: none;
+  }
+
+  .tcg-revelar-giro {
+    transform: none;
+  }
+
+  .tcg-revelar-frente img:first-child {
+    opacity: 1;
+  }
+
+  .tcg-desplegable-carta,
+  .tcg-desplegable-flecha {
+    transition: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .tcg-mesa {
+    height: 200px;
+  }
+
+  .tcg-mano-carta {
+    --x: calc(var(--pos) * 36px);
+    width: 74px;
+    margin-left: -37px;
+  }
+
+  .tcg-revelar {
+    width: 92px;
+    margin-left: -46px;
+  }
+}
