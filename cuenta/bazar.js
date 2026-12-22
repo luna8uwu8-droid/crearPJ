@@ -83,8 +83,8 @@ export async function montarBazar(el, { alAviso } = {}) {
   })).join('') : '<p class="bz-cargando">La venta de Lunas abre pronto.</p>'}</div>`;
 
   // PRESAGIO DIURNO (20/12/2026): se compran acá mismo. El servidor cobra las Lunas o el oro y entrega los sobres.
-  // EN PRUEBA: solo se muestra a la cuenta administradora (y el servidor solo le vende a ella).
-  const PRESAGIO_PUBLICO = false;
+  // Lanzado para todos el 22/12/2026.
+  const PRESAGIO_PUBLICO = true;
   const verPresagio = PRESAGIO_PUBLICO || (s ? await esAdmin().catch(() => false) : false);
   if (verPresagio) html += `<div id="presagio"></div>` + titulo('PRESAGIO DIURNO', 'nuevo · las primeras cartas con habilidades');
   if (verPresagio) html += `<div class="bz-grilla bz-grilla-presagio">${tarjeta({
@@ -95,8 +95,8 @@ export async function montarBazar(el, { alAviso } = {}) {
     arte: `<img class="bz-sobre" src="${RAIZ}bazar/sobre_presagio_diurno.webp" alt="" />`, cantidad: '×1', nombre: 'Sobre Presagio Diurno', precio: '345 de oro',
     cinta: 'Nuevo', accion: 'data-bz-sobre-presagio', ayuda: '5 cartas de Presagio Diurno. Se paga con el oro del juego.',
   })}<div class="bz-info"><ul>
-      <li><b>17 cartas nuevas</b> con <b>habilidades activas</b>: en tu turno elegís atacar o usar la habilidad.</li>
-      <li>El sobre trae 5 cartas y solo salen cartas de Presagio Diurno.</li>
+      <li><b>24 personajes nuevos</b> con <b>habilidades activas</b> (en tu turno elegís atacar o usar la habilidad) y <b>20 armas del Arsenal</b>.</li>
+      <li>El sobre trae 5 cartas: 1 de Presagio Diurno (personaje o arma), 2 de Nuevo Ejército y 2 de Inauguración.</li>
       <li>Los sobres quedan en tu cuenta: abrilos en el juego, en <em>Abrir sobres</em>.</li>
       ${PRESAGIO_PUBLICO ? '' : '<li><b>En prueba:</b> solo vos ves esta sección. El sobre suelto con oro se habilita en el lanzamiento.</li>'}
     </ul></div></div>`;
