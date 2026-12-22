@@ -3749,7 +3749,7 @@ export const MALEDICTA_TCG = {
   platform: 'Navegador o Windows',
   launcher: {
     url: './descargas/MaledictaLauncher.zip',
-    version: '0.1.0-beta.6',
+    version: '0.1.0-beta.7',
     detail: 'Windows 10/11 · 43 MB · BETA'
   },
   discord: 'Para jugar tenés que iniciar sesión con tu cuenta de Discord dentro del juego, tanto en la web como con el launcher. Sin iniciar sesión no se puede jugar. Tu colección, tus mazos, tus Lunas y tu medalla quedan en tu cuenta y son los mismos en los dos lados.',

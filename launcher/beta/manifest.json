@@ -4,24 +4,24 @@
 		{
 			"parts": [
 				{
-					"sha256": "adfabd0e78aa3981989f6b09b84ecc42839ec1d41692c0a56f1378dcf762d8cc",
+					"sha256": "21defd4318a9eb7f5f2feb6c2456157acb7123216d0b2f29f742f09f38cb4c6a",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.2/MaledictaTCG-0.8.2.exe.001"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.3/MaledictaTCG-0.8.3.exe.001"
 				},
 				{
-					"sha256": "0d80fc7bbbcb7109b7f0c7a4dc94181002c68bb97fe0a776710b235dc4a1da93",
+					"sha256": "ac598513ee44e49e7b223e3c154bd722c3e973e840e9f2bf06503b4d92285d67",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.2/MaledictaTCG-0.8.2.exe.002"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.3/MaledictaTCG-0.8.3.exe.002"
 				},
 				{
-					"sha256": "836e915085a585c869b5dd2113b844ceb6e00b9f99cc0ee69f05865c9321a5fe",
-					"size": 17985968,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.2/MaledictaTCG-0.8.2.exe.003"
+					"sha256": "5d7316f68f4492fae977ec6c27d1801dcbd42ece5055b59bc74b7b4deee326aa",
+					"size": 17986288,
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.3/MaledictaTCG-0.8.3.exe.003"
 				}
 			],
 			"path": "MaledictaTCG.exe",
-			"sha256": "0cbec8e773c21d286c59dfe874ab4502b2be69d5137d40e80adc7af472d59f79",
-			"size": 217215408
+			"sha256": "333e7972cee96f0e37ef31e37aad1302d9984fcb433bc578c45c58ab848a8a79",
+			"size": 217215728
 		}
 	],
 	"game": "Maledicta TCG",
@@ -30,27 +30,27 @@
 			{
 				"parts": [
 					{
-						"sha256": "ea727836e3fb7f9e249fa57bd359b11eb0f258a02b729fb4f56ced89afc177ed",
+						"sha256": "f8575ee0633813bdb80d0429bc8d52ea1fe014b8011550a1f0225729b29ffe59",
 						"size": 99614720,
-						"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/launcher/0.1.0-beta.6/MaledictaLauncher-0.1.0-beta.6.exe.001"
+						"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/launcher/0.1.0-beta.7/MaledictaLauncher-0.1.0-beta.7.exe.001"
 					},
 					{
-						"sha256": "6e08a12537cb44662d344c22417f4ee836c42aba6686d2a1a44dca992955e42d",
-						"size": 10085648,
-						"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/launcher/0.1.0-beta.6/MaledictaLauncher-0.1.0-beta.6.exe.002"
+						"sha256": "92d65fc2da896574bfdb6148bcf8d2e33497138c6a395d1904a7148668517b33",
+						"size": 10085696,
+						"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/launcher/0.1.0-beta.7/MaledictaLauncher-0.1.0-beta.7.exe.002"
 					}
 				],
 				"path": "MaledictaLauncher.exe",
-				"sha256": "d2e1fc21c1b489a4666db2aef51c2fc283a41b7ba5810dc292ef97ff74031506",
-				"size": 109700368
+				"sha256": "662649617bd223406d027359013585ae40da9989c4da5a514e1f10f098e463e0",
+				"size": 109700416
 			}
 		],
-		"version": "0.1.0-beta.6"
+		"version": "0.1.0-beta.7"
 	},
 	"minimum_launcher_version": "0.1.0-beta.2",
-	"notes": "Versión 0.8.2: mejoras del combate y correcciones.",
-	"published_at": "2026-12-21T00:40:58Z",
+	"notes": "Versión 0.8.3: Bazar ordenado, Caja Nuevo Ejército, textos claros en las cartas nuevas y Sobre Presagio mixto.",
+	"published_at": "2026-12-21T23:57:58Z",
 	"schema": 1,
-	"sequence": 1797813658,
-	"version": "0.8.2"
+	"sequence": 1797897478,
+	"version": "0.8.3"
 }
