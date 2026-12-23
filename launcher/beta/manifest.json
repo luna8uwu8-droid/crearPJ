@@ -4,24 +4,24 @@
 		{
 			"parts": [
 				{
-					"sha256": "c3be7f6406a97b43596d6a1a408432b9af069ecc137bd1d2da0d2c860385d874",
+					"sha256": "24eea51569d46a229756e8e9dd29319e23d075cc25fd4b48e5513a615af1649b",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.1/MaledictaTCG-0.9.1.exe.001"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.2/MaledictaTCG-0.9.2.exe.001"
 				},
 				{
-					"sha256": "35d40576ebf75fa6f1a2bca9b54416e6cd54b8389225c2f962f5869e5624c3d1",
+					"sha256": "c3e173c8d96d95ecf9f2d86f607f6a3d82c9c3c86804e7f47efe4e5ae246a26a",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.1/MaledictaTCG-0.9.1.exe.002"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.2/MaledictaTCG-0.9.2.exe.002"
 				},
 				{
-					"sha256": "1e1a8f1db57eb086ca9160811f6e43600c71ebd1b9292be03e309c93b1c62c65",
-					"size": 44036968,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.1/MaledictaTCG-0.9.1.exe.003"
+					"sha256": "9b03228c20957bba9c861032d4399eafeb57e9f82115d2c18e82c593d517ebcf",
+					"size": 44048432,
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.2/MaledictaTCG-0.9.2.exe.003"
 				}
 			],
 			"path": "MaledictaTCG.exe",
-			"sha256": "ef5bc8ebd861f993fce7fa5da95ff6dd5f6b1746a042b86db0a8df021136150b",
-			"size": 243266408
+			"sha256": "0fb6814f7e588f1df2ca0f12aea018c0ea4d63e9a30df6e167dc8f734e7192e4",
+			"size": 243277872
 		}
 	],
 	"game": "Maledicta TCG",
@@ -48,9 +48,9 @@
 		"version": "0.1.0-beta.8"
 	},
 	"minimum_launcher_version": "0.1.0-beta.2",
-	"notes": "Versión 0.9.1: menú más ordenado. MOCHILA ahora se llama MAZOS, ABRIR SOBRES y COFRES están dentro de BOLSA y MI PERFIL está en OPCIONES. Nuevo MODO PAPA en OPCIONES para que el juego ande fluido en computadoras modestas.",
-	"published_at": "2026-12-23T03:07:17Z",
+	"notes": "Versión 0.9.2: intercambio renovado. Chat dentro del intercambio para negociar, arriba ves tus Lunas, sobres, cajas y cartas, poner o sacar cartas es instantáneo, y las invitaciones a intercambiar o combatir aparecen en cualquier pantalla.",
+	"published_at": "2026-12-23T03:27:45Z",
 	"schema": 1,
-	"sequence": 1797995237,
-	"version": "0.9.1"
+	"sequence": 1797996465,
+	"version": "0.9.2"
 }
