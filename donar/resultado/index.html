@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Donación · Maledicta</title>
+<link rel="icon" href="/assets/maledicta-logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/bot.css">
+</head>
+<body>
+<main class="wrap narrow">
+	<div class="brand"><img src="/assets/maledicta-logo.webp" alt=""><div><b>MALEDICTA</b><small>Donaciones · rango Eminencia</small></div></div>
+	<div class="card" id="caja"><h1>Confirmando tu pago…</h1><p class="muted">No cierres esta página.</p></div>
+</main>
+<script>
+const API = 'https://yfbsvhkykqcntlfzpbvn.supabase.co/functions/v1/bot-pagos';
+const caja = document.getElementById('caja');
+const q = new URLSearchParams(location.search);
+const fecha = (d) => new Date(d).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
+async function api(ruta, datos) {
+	const r = await fetch(API + ruta, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(datos) });
+	const j = await r.json().catch(() => ({}));
+	if (!r.ok) throw new Error(j.error || 'No se pudo confirmar el pago.');
+	return j;
+}
+function listo(e) {
+	caja.innerHTML = `<h1>✨ ¡Gracias!</h1><div class="aviso bien">Tu pago quedó aprobado y ya tenés el rango <b>Eminencia</b>${e.eminencia_hasta ? ` hasta el <b>${fecha(e.eminencia_hasta)}</b>` : ''}.</div><p class="muted">También te mandamos un mensaje privado en Discord. Ya podés cerrar esta página.</p>`;
+}
+function mal(msg) { caja.innerHTML = `<h1>Donación</h1><div class="aviso error">${msg}</div><p class="muted">Si el dinero se debitó y el rango no aparece en unos minutos, abrí un ticket en Discord.</p>`; }
+async function iniciar() {
+	const d = q.get('d');
+	try {
+		if (q.get('p') === 'paypal') {
+			const e = await api('/paypal/capturar', { orden: q.get('token'), d });
+			return e.otorgada ? listo(e) : mal('El pago no se completó.');
+		}
+		if (q.get('error')) return mal('Mercado Pago no aprobó el pago.');
+		const pago = q.get('payment_id') || q.get('collection_id');
+		for (let i = 0; i < 12; i++) {
+			const e = await api('/mp/estado', { d, pago });
+			if (e.otorgada) return listo(e);
+			if (['rejected', 'cancelled'].includes(e.estado)) return mal('Mercado Pago rechazó el pago.');
+			caja.innerHTML = `<h1>Confirmando tu pago…</h1><p class="muted">${e.estado === 'in_process' || e.estado === 'pending' ? 'Mercado Pago todavía está procesando el pago. Cuando se apruebe, el rango se acredita solo (aunque cierres esta página).' : 'Esperando la confirmación de Mercado Pago…'}</p>`;
+			await new Promise((ok) => setTimeout(ok, 5000));
+		}
+	} catch (e) { return mal(e.message); }
+}
+iniciar();
+</script>
+</body>
+</html>

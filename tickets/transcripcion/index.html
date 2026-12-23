@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Transcripción de ticket · Maledicta</title>
+<link rel="icon" href="/assets/maledicta-logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/bot.css">
+<style>
+.msg{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:10px 4px;border-bottom:1px solid rgba(244,220,224,.06)}
+.av{width:40px;height:40px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-weight:700;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.cab{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.cab b{color:var(--text)}.cab time{color:var(--soft);font-size:12px}
+.bot{font-size:10px;padding:1px 5px;border-radius:4px;background:var(--ember);color:#fff}
+.txt{white-space:pre-wrap;word-wrap:break-word}
+.emb{margin-top:6px;padding:8px 12px;border-left:3px solid var(--ember);background:rgba(0,0,0,.25);border-radius:6px;font-size:14px}
+.emb b{display:block}.adj a{display:inline-block;margin:4px 8px 0 0}
+</style>
+</head>
+<body>
+<main class="wrap" style="max-width:860px">
+	<div class="brand"><img src="/assets/maledicta-logo.webp" alt=""><div><b>MALEDICTA</b><small>Transcripción de ticket</small></div></div>
+	<div class="card" id="caja"><p class="muted">Cargando…</p></div>
+</main>
+<script>
+const API = 'https://yfbsvhkykqcntlfzpbvn.supabase.co/functions/v1/bot-panel/transcripcion';
+const caja = document.getElementById('caja');
+const q = new URLSearchParams(location.search);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const seguro = (u) => /^https:\/\//.test(String(u)) ? esc(u) : '#';
+// Formato básico de Discord: negrita, cursiva, código, enlaces y menciones.
+const formato = (t) => esc(t)
+	.replace(/```([\s\S]*?)```/g, '<code>$1</code>').replace(/`([^`]+)`/g, '<code>$1</code>')
+	.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>')
+	.replace(/&lt;@!?(\d+)&gt;/g, '<span class="chip">@usuario</span>').replace(/&lt;@&amp;(\d+)&gt;/g, '<span class="chip">@rol</span>').replace(/&lt;#(\d+)&gt;/g, '<span class="chip">#canal</span>')
+	.replace(/&lt;t:(\d+)(?::\w)?&gt;/g, (_, s) => new Date(s * 1000).toLocaleString('es-AR'))
+	.replace(/(https:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+(async () => {
+	try {
+		const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: q.get('id'), k: q.get('k') }) });
+		const d = await r.json();
+		if (!r.ok) throw new Error(d.error || 'No se pudo cargar.');
+		const msgs = (d.mensajes || []).map((m) => `<div class="msg">
+			<div class="av">${m.avatar ? `<img src="${seguro(m.avatar)}" alt="" referrerpolicy="no-referrer">` : esc((m.autor || '?')[0])}</div>
+			<div><div class="cab"><b>${esc(m.autor)}</b>${m.bot ? '<span class="bot">BOT</span>' : ''}<time>${new Date(m.fecha).toLocaleString('es-AR')}</time></div>
+			${m.texto ? `<div class="txt">${formato(m.texto)}</div>` : ''}
+			${(m.embeds || []).map((e) => `<div class="emb">${e.titulo ? `<b>${formato(e.titulo)}</b>` : ''}${e.texto ? `<div class="txt">${formato(e.texto)}</div>` : ''}${(e.campos || []).map((c) => `<div><b>${formato(c.n)}</b><div class="txt">${formato(c.v)}</div></div>`).join('')}</div>`).join('')}
+			${(m.adjuntos || []).length ? `<div class="adj">${m.adjuntos.map((a) => `<a href="${seguro(a.url)}" target="_blank" rel="noopener noreferrer">📎 ${esc(a.nombre)}</a>`).join('')}</div>` : ''}
+			</div></div>`).join('');
+		caja.innerHTML = `<h1>Ticket #${esc(d.numero)}</h1><p class="muted">${d.categoria ? esc(d.categoria) + ' · ' : ''}${(d.mensajes || []).length} mensajes · guardada el ${new Date(d.creada).toLocaleString('es-AR')}</p><p class="soft small">Los adjuntos se ven mientras Discord los mantenga disponibles.</p>${msgs || '<p class="muted">Sin mensajes.</p>'}`;
+	} catch (e) {
+		caja.innerHTML = `<h1>Transcripción</h1><div class="aviso error">${esc(e.message)}</div>`;
+	}
+})();
+</script>
+</body>
+</html>

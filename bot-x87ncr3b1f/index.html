@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Maledicta · Panel del bot</title>
+<link rel="icon" href="/assets/maledicta-logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/bot.css">
+<style>
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:10px}
+nav.tabs button{min-height:38px;padding:0 14px;background:transparent}
+nav.tabs button.on{background:var(--card2);border-color:var(--gold);color:var(--gold)}
+.pasos{list-style:none;padding:0;margin:0;counter-reset:p}
+.pasos li{counter-increment:p;display:grid;grid-template-columns:34px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid rgba(244,220,224,.07)}
+.pasos li::before{content:counter(p);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--line2);font-weight:700;color:var(--gold)}
+.pasos li.hecho::before{content:"✓";background:rgba(127,220,154,.15);color:var(--ok);border-color:rgba(127,220,154,.5)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.2)}
+.kpi b{display:block;font-family:Cinzel,serif;font-size:26px;color:var(--gold)}
+.preg{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;margin-bottom:6px}
+.preg label{margin:0;display:flex;gap:4px;align-items:center;white-space:nowrap}.preg input[type=checkbox]{width:auto;min-height:0}
+.checks{display:flex;flex-wrap:wrap;gap:8px}.checks label{display:flex;gap:6px;align-items:center;margin:0;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+.checks input{width:auto;min-height:0}
+.reg td:first-child{white-space:nowrap;color:var(--soft)}
+.serv{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+pre.res{white-space:pre-wrap;font-size:13px;background:rgba(0,0,0,.3);padding:10px;border-radius:8px;max-height:280px;overflow:auto}
+</style>
+</head>
+<body>
+<main class="wrap">
+	<div class="brand"><img src="/assets/maledicta-logo.webp" alt=""><div><b>MALEDICTA</b><small>Panel del bot de Discord</small></div></div>
+
+	<section id="login" class="card narrow oculto" style="margin:40px auto">
+		<h1>Iniciar sesión</h1>
+		<form id="formLogin">
+			<label for="u">Usuario</label><input id="u" autocomplete="username" required>
+			<label for="c">Contraseña</label><input id="c" type="password" autocomplete="current-password" required>
+			<div id="errLogin"></div>
+			<p><button class="prim" type="submit">Entrar</button></p>
+		</form>
+	</section>
+
+	<section id="app" class="oculto">
+		<header class="top"><div id="quien" class="muted"></div><button id="salir">Salir</button></header>
+		<nav class="tabs" id="tabs"></nav>
+		<div id="vista"></div>
+	</section>
+</main>
+<div id="toast" class="toast oculto"></div>
+
+<script>
+const API = 'https://yfbsvhkykqcntlfzpbvn.supabase.co/functions/v1/bot-panel';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fecha = (d) => d ? new Date(d).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+let token = null;
+try { token = sessionStorage.getItem('mb-token'); } catch {}
+let estado = null, guild = null, tab = 'inicio';
+
+function toast(msg, error = false) {
+	const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (error ? ' error' : '');
+	clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('oculto'), error ? 7000 : 3500);
+}
+async function api(ruta, datos = {}) {
+	const r = await fetch(API + ruta, { method: 'POST', headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(datos) });
+	const j = await r.json().catch(() => ({}));
+	if (r.status === 401 && ruta !== '/login') { salir(false); throw new Error(j.error || 'Sesión vencida'); }
+	if (!r.ok) throw new Error(j.error || 'Error ' + r.status);
+	return j;
+}
+async function accion(boton, fn, okMsg) {
+	if (boton) boton.disabled = true;
+	try { const r = await fn(); if (okMsg) toast(okMsg); return r; }
+	catch (e) { toast(e.message, true); }
+	finally { if (boton) boton.disabled = false; }
+}
+function salir(llamar = true) {
+	if (llamar && token) api('/logout').catch(() => {});
+	token = null; try { sessionStorage.removeItem('mb-token'); } catch {}
+	$('#app').classList.add('oculto'); $('#login').classList.remove('oculto');
+}
+
+// ------------------------------------------------------------------------------------------ login
+$('#formLogin').addEventListener('submit', async (e) => {
+	e.preventDefault();
+	const b = e.submitter; b.disabled = true; $('#errLogin').innerHTML = '';
+	try {
+		const r = await api('/login', { usuario: $('#u').value, clave: $('#c').value });
+		token = r.token; try { sessionStorage.setItem('mb-token', token); } catch {}
+		$('#c').value = '';
+		await entrar();
+	} catch (err) { $('#errLogin').innerHTML = `<div class="aviso error">${esc(err.message)}</div>`; }
+	finally { b.disabled = false; }
+});
+$('#salir').addEventListener('click', () => salir());
+
+const TABS = { inicio: 'Inicio', conexiones: 'Conexiones', ajustes: 'Ajustes', tickets: 'Tickets', donaciones: 'Donaciones', conan: 'Conan Exiles', cuenta: 'Cuenta' };
+async function entrar() {
+	$('#login').classList.add('oculto'); $('#app').classList.remove('oculto');
+	$('#tabs').innerHTML = Object.entries(TABS).map(([k, v]) => `<button data-tab="${k}">${v}</button>`).join('');
+	await cargarEstado();
+	mostrar(tab);
+}
+$('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) mostrar(b.dataset.tab); });
+async function cargarEstado() {
+	estado = await api('/estado');
+	$('#quien').innerHTML = estado.bot
+		? `${estado.bot.avatar ? `<img src="${esc(estado.bot.avatar)}" alt="" style="width:26px;height:26px;border-radius:50%;vertical-align:middle;margin-right:6px">` : ''}<b>${esc(estado.bot.nombre)}</b>${estado.servidor ? ` · ${esc(estado.servidor.nombre)} (${estado.servidor.miembros ?? '?'} miembros)` : ''}`
+		: 'Bot sin conectar todavía';
+}
+async function cargarGuild(forzar = false) {
+	if (guild && !forzar) return guild;
+	if (!estado?.configurados?.bot_discord_token) return (guild = { servidores: [], canales: [], roles: [] });
+	try { guild = await api('/discord/servidor'); } catch (e) { toast(e.message, true); guild = { servidores: [], canales: [], roles: [] }; }
+	return guild;
+}
+const opcCanales = (sel, tipo = 'texto', vacio = '— ninguno —') => `<option value="">${vacio}</option>` + (guild?.canales || []).filter((c) => c.tipo === tipo).map((c) => `<option value="${c.id}"${c.id === sel ? ' selected' : ''}>${tipo === 'texto' ? '#' : '📁 '}${esc(c.nombre)}</option>`).join('');
+const opcRoles = (sel, vacio = '— ninguno —') => `<option value="">${vacio}</option>` + (guild?.roles || []).map((r) => `<option value="${r.id}"${r.id === sel ? ' selected' : ''}>@${esc(r.nombre)}</option>`).join('');
+const nombreCanal = (id) => { const c = guild?.canales?.find((x) => x.id === id); return c ? '#' + c.nombre : (id ? id : '—'); };
+const nombreRol = (id) => { const r = guild?.roles?.find((x) => x.id === id); return r ? '@' + r.nombre : id; };
+
+async function mostrar(t) {
+	tab = t;
+	document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+	$('#vista').innerHTML = '<p class="muted">Cargando…</p>';
+	try { await VISTAS[t](); } catch (e) { $('#vista').innerHTML = `<div class="aviso error">${esc(e.message)}</div>`; }
+}
+
+// ------------------------------------------------------------------------------------------ vistas
+const VISTAS = {
+	async inicio() {
+		await cargarEstado();
+		const c = estado.configurados, a = estado.ajustes;
+		const paso = (ok, html) => `<li class="${ok ? 'hecho' : ''}"><div>${html}</div></li>`;
+		const cronOk = a.ultimo_cron && Date.now() - new Date(a.ultimo_cron) < 5 * 60000;
+		$('#vista').innerHTML = `
+		<div class="card"><h2>Puesta en marcha</h2><ol class="pasos">
+			${paso(c.bot_discord_token && c.bot_discord_public_key && c.bot_discord_app_id, `<b>Cargar los datos de la aplicación de Discord</b> (token, clave pública y Application ID) en <a href="#" data-ir="conexiones">Conexiones</a>.`)}
+			${paso(a.guild_id, `<b>Elegir el servidor</b> en <a href="#" data-ir="ajustes">Ajustes</a>.${!a.guild_id && estado.invitacion ? ' Primero invitá al bot con el link del paso 3.' : ''}`)}
+			${paso(estado.servidor, `<b>Invitar al bot al servidor</b>${estado.invitacion ? `: <a href="${esc(estado.invitacion)}" target="_blank" rel="noopener">abrir el link de invitación</a>` : ' (el link aparece cuando cargues el Application ID).'}`)}
+			${paso(false, `<b>Pegar la URL de interacciones</b> en Discord Developer Portal → tu aplicación → General Information → <i>Interactions Endpoint URL</i>:<br><code>${esc(estado.urls.interacciones)}</code> <button data-copiar="${esc(estado.urls.interacciones)}">Copiar</button><br><span class="soft small">Discord la verifica al guardar; si falla, revisá que la clave pública esté bien cargada.</span>`)}
+			${paso(false, `<b>Registrar los comandos</b> (/ticket, /donar, /eminencia, /conan): <button id="regCmd" ${!(c.bot_discord_app_id && a.guild_id) ? 'disabled' : ''}>Registrar comandos</button>`)}
+			${paso(cronOk, `<b>Tarea programada</b> (Conan, vencimientos): ${a.ultimo_cron ? `última ejecución ${fecha(a.ultimo_cron)}` : 'todavía no corrió'}`)}
+		</ol>${estado.errorDiscord ? `<div class="aviso error">Discord: ${esc(estado.errorDiscord)}</div>` : ''}</div>
+		<div class="kpis">
+			<div class="kpi"><b>${estado.contadores.abiertos}</b>tickets abiertos</div>
+			<div class="kpi"><b>${estado.contadores.tickets_mes}</b>tickets (30 días)</div>
+			<div class="kpi"><b>${estado.contadores.eminencias}</b>Eminencias activas</div>
+			<div class="kpi"><b>${estado.contadores.donaciones_mes}</b>donaciones (30 días)</div>
+		</div>
+		${estado.conan.length ? `<div class="card" style="margin-top:18px"><h2>Conan Exiles</h2>${estado.conan.map((s) => `<p class="serv"><span>${s.estado === 'en_linea' ? '🟢' : s.estado === 'caido' ? '🔴' : '⚪'} <b>${esc(s.nombre)}</b> ${s.estado === 'en_linea' ? `· ${s.jugadores ?? 0}/${s.max_jugadores ?? '?'} jugadores` : ''}${s.requiere_reinicio ? ' · 🧩 mods pendientes' : ''}</span><span class="soft small">${s.ultimo_error ? esc(s.ultimo_error) : 'consultado ' + fecha(s.ultima_consulta)}</span></p>`).join('')}</div>` : ''}
+		<div class="card" style="margin-top:18px"><h2>Actividad</h2><div class="scroll"><table class="reg"><tbody>${estado.registro.map((r) => `<tr><td>${fecha(r.creado)}</td><td class="${r.nivel === 'error' ? 'bad' : r.nivel === 'aviso' ? 'warn' : ''}">${esc(r.mensaje)}${r.datos?.error ? `<div class="soft small">${esc(r.datos.error)}</div>` : ''}</td></tr>`).join('') || '<tr><td>Sin actividad todavía.</td></tr>'}</tbody></table></div></div>`;
+		$('#regCmd')?.addEventListener('click', (e) => accion(e.target, async () => { const r = await api('/discord/comandos'); toast(`Listo: ${r.cantidad} comandos registrados.`); }));
+	},
+
+	async conexiones() {
+		const c = estado.configurados;
+		const campo = (n, titulo, ayuda, tipo = 'password') => `<div class="card"><div class="serv"><h3>${titulo}</h3><span class="chip ${c[n] ? 'ok' : 'bad'}">${c[n] ? '✓ cargado' : 'falta'}</span></div>
+			<p class="soft small">${ayuda}</p>
+			<form class="fila" data-secreto="${n}">${tipo === 'modo' ? `<select name="v" style="max-width:240px"><option value="live">Real (live)</option><option value="sandbox">Pruebas (sandbox)</option></select>` : `<input name="v" type="${tipo}" autocomplete="off" placeholder="${c[n] ? 'Pegá uno nuevo para reemplazarlo' : 'Pegá el valor'}" style="flex:1;min-width:220px">`}<button class="prim">Guardar</button></form></div>`;
+		$('#vista').innerHTML = `
+		<div class="aviso">Estos datos se guardan cifrados en Supabase y <b>nunca se vuelven a mostrar</b>. No los compartas por chat ni capturas.</div>
+		<h2>Discord</h2>
+		${campo('bot_discord_token', 'Token del bot', 'Developer Portal → tu aplicación → <b>Bot</b> → <b>Reset Token</b> → copiar.')}
+		${campo('bot_discord_public_key', 'Clave pública (Public Key)', 'Developer Portal → <b>General Information</b> → Public Key.', 'text')}
+		${campo('bot_discord_app_id', 'Application ID', 'Developer Portal → <b>General Information</b> → Application ID.', 'text')}
+		<h2>Steam (monitoreo de Conan)</h2>
+		${campo('bot_steam_key', 'Clave de la API web de Steam', 'Gratis en <a href="https://steamcommunity.com/dev/apikey" target="_blank" rel="noopener">steamcommunity.com/dev/apikey</a> (dominio: maledicta.com.ar). Hace falta para el contador de jugadores y el estado del servidor.')}
+		<h2>Mercado Pago</h2>
+		${campo('bot_mp_token', 'Access Token de producción', 'Mercado Pago Developers → Tus integraciones → tu aplicación → <b>Credenciales de producción</b> → Access Token. En la aplicación, configurá la URL de notificaciones (Webhooks, evento Pagos):<br><code>' + esc(estado.urls.avisoMercadoPago) + '</code>')}
+		<h2>PayPal</h2>
+		${campo('bot_paypal_id', 'Client ID', 'developer.paypal.com → Apps & Credentials → tu app (Live) → Client ID.', 'text')}
+		${campo('bot_paypal_secret', 'Secret', 'En la misma app → Secret key.')}
+		${campo('bot_paypal_modo', 'Modo', 'Usá “Pruebas (sandbox)” solo con credenciales de sandbox.', 'modo')}`;
+		$('#vista').querySelectorAll('form[data-secreto]').forEach((f) => f.addEventListener('submit', (e) => {
+			e.preventDefault();
+			accion(e.submitter, async () => {
+				await api('/secreto', { nombre: f.dataset.secreto, valor: f.v.value });
+				f.v.value = ''; guild = null; await cargarEstado(); toast('Guardado.'); mostrar('conexiones');
+			});
+		}));
+	},
+
+	async ajustes() {
+		await cargarGuild(true);
+		const a = estado.ajustes;
+		$('#vista').innerHTML = `<form id="fAj" class="card">
+			<h2>Servidor</h2>
+			<label>Servidor de Discord</label><select name="guild_id"><option value="">— elegí —</option>${guild.servidores.map((g) => `<option value="${g.id}"${g.id === a.guild_id ? ' selected' : ''}>${esc(g.nombre)}</option>`).join('')}</select>
+			${!guild.servidores.length ? '<p class="soft small">El bot no está en ningún servidor todavía: invitalo desde Inicio.</p>' : ''}
+			<h2 style="margin-top:20px">Tickets</h2>
+			<div class="grid2">
+				<div><label>Canal de registro (cierres y transcripciones)</label><select name="ticket_log_canal">${opcCanales(a.ticket_log_canal)}</select></div>
+				<div><label>Tickets abiertos por persona y categoría</label><input name="ticket_max_abiertos" type="number" min="1" max="5" value="${a.ticket_max_abiertos}"></div>
+			</div>
+			<h2 style="margin-top:20px">Donaciones · Eminencia</h2>
+			<div class="grid2">
+				<div><label>Rol Eminencia</label><select name="eminencia_rol">${opcRoles(a.eminencia_rol)}</select></div>
+				<div><label>Días por donación</label><input name="eminencia_dias" type="number" min="1" max="365" value="${a.eminencia_dias}"></div>
+				<div><label>Canal para anunciar donaciones (opcional)</label><select name="donar_canal_anuncio">${opcCanales(a.donar_canal_anuncio)}</select></div>
+			</div>
+			<div class="grid2">
+				<div><label>Montos Mercado Pago (separados por coma)</label><input name="mp_montos" value="${esc((a.mp_montos || []).join(', '))}"></div>
+				<div><label>Moneda Mercado Pago</label><input name="mp_moneda" value="${esc(a.mp_moneda)}" maxlength="3"></div>
+				<div><label>Montos PayPal</label><input name="paypal_montos" value="${esc((a.paypal_montos || []).join(', '))}"></div>
+				<div><label>Moneda PayPal</label><input name="paypal_moneda" value="${esc(a.paypal_moneda)}" maxlength="3"></div>
+			</div>
+			<p class="soft small">El rol del bot tiene que estar <b>por encima</b> del rol Eminencia en Ajustes del servidor → Roles, si no Discord no le deja asignarlo.</p>
+			<p><button class="prim">Guardar ajustes</button></p></form>`;
+		$('#fAj').addEventListener('submit', (e) => {
+			e.preventDefault();
+			const d = Object.fromEntries(new FormData(e.target));
+			accion(e.submitter, async () => { await api('/ajustes', d); await cargarEstado(); }, 'Ajustes guardados.');
+		});
+	},
+
+	async tickets() {
+		await cargarGuild();
+		const [{ categorias }, { paneles }, { tickets }] = await Promise.all([api('/categorias'), api('/paneles'), api('/tickets')]);
+		$('#vista').innerHTML = `
+		<div class="card"><div class="serv"><h2>Categorías</h2><button id="nuevaCat" class="prim">Nueva categoría</button></div>
+			<div class="scroll"><table><thead><tr><th>Categoría</th><th>Equipo</th><th>Preguntas</th><th></th></tr></thead><tbody>
+			${categorias.map((c) => `<tr><td>${esc(c.emoji || '')} <b>${esc(c.nombre)}</b>${c.activa ? '' : ' <span class="chip">pausada</span>'}<div class="soft small">${esc(c.descripcion || '')}</div></td><td class="small">${c.roles_staff.map(nombreRol).map(esc).join(', ') || '<span class="warn">sin roles (solo admins)</span>'}</td><td>${c.preguntas.length}</td><td><button data-ecat="${c.id}">Editar</button></td></tr>`).join('') || '<tr><td colspan="4" class="muted">Creá la primera categoría (por ejemplo: Soporte, Reportes, Donaciones).</td></tr>'}
+			</tbody></table></div><div id="formCat"></div></div>
+		<div class="card"><div class="serv"><h2>Paneles</h2><button id="nuevoPanel" class="prim" ${categorias.length ? '' : 'disabled'}>Nuevo panel</button></div>
+			<p class="soft small">Un panel es el mensaje con botones (o menú) donde la gente abre tickets.</p>
+			<div class="scroll"><table><thead><tr><th>Panel</th><th>Canal</th><th>Publicado</th><th></th></tr></thead><tbody>
+			${paneles.map((p) => `<tr><td><b>${esc(p.titulo)}</b> <span class="soft small">(${p.estilo}, ${p.categorias.length} categorías)</span></td><td>${esc(nombreCanal(p.canal))}</td><td class="small">${fecha(p.publicado)}</td><td class="fila"><button data-epan="${p.id}">Editar</button></td></tr>`).join('') || '<tr><td colspan="4" class="muted">Todavía no hay paneles.</td></tr>'}
+			</tbody></table></div><div id="formPanel"></div></div>
+		<div class="card"><h2>Tickets recientes</h2><div class="scroll"><table><thead><tr><th>#</th><th>Categoría</th><th>Usuario</th><th>Estado</th><th>Abierto</th><th>Transcripción</th></tr></thead><tbody>
+			${tickets.map((t) => `<tr><td>${t.numero}</td><td>${esc(t.categoria || '—')}</td><td>${esc(t.usuario_nombre || t.usuario)}</td><td>${t.estado === 'abierto' ? '<span class="chip ok">abierto</span>' : 'cerrado'}${t.motivo ? `<div class="soft small">${esc(t.motivo)}</div>` : ''}</td><td class="small">${fecha(t.creado)}</td><td>${t.tr_id ? `<a href="/tickets/transcripcion/?id=${t.tr_id}&k=${encodeURIComponent(t.tr_clave)}" target="_blank" rel="noopener">ver</a>` : '—'}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Sin tickets todavía.</td></tr>'}
+		</tbody></table></div></div>`;
+		const editarCat = (c = { nombre: '', emoji: '', descripcion: '', roles_staff: [], categoria_discord: '', preguntas: [], bienvenida: '', prefijo: 'ticket', orden: 0, activa: true }) => {
+			const preguntas = [...c.preguntas, ...Array(5 - c.preguntas.length).fill({ etiqueta: '', largo: false, requerida: true })].slice(0, 5);
+			$('#formCat').innerHTML = `<form id="fCat" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"><h3>${c.id ? 'Editar' : 'Nueva'} categoría</h3>
+				<div class="grid2"><div><label>Nombre</label><input name="nombre" value="${esc(c.nombre)}" required maxlength="80"></div>
+				<div><label>Emoji (opcional)</label><input name="emoji" value="${esc(c.emoji || '')}" placeholder="🎫"></div>
+				<div><label>Descripción corta (se ve en el menú)</label><input name="descripcion" value="${esc(c.descripcion || '')}" maxlength="100"></div>
+				<div><label>Categoría de Discord donde se crean los canales</label><select name="categoria_discord">${opcCanales(c.categoria_discord, 'categoria', '— sin categoría —')}</select></div>
+				<div><label>Prefijo del nombre del canal</label><input name="prefijo" value="${esc(c.prefijo)}" maxlength="20"></div>
+				<div><label>Orden</label><input name="orden" type="number" value="${c.orden}"></div></div>
+				<label>Roles del equipo que atienden (Ctrl/Cmd + clic para elegir varios)</label><select name="roles_staff" multiple>${(guild.roles || []).map((r) => `<option value="${r.id}"${c.roles_staff.includes(r.id) ? ' selected' : ''}>@${esc(r.nombre)}</option>`).join('')}</select>
+				<label>Mensaje de bienvenida</label><textarea name="bienvenida" maxlength="2000" placeholder="Gracias por escribirnos. Contanos en detalle qué necesitás…">${esc(c.bienvenida || '')}</textarea>
+				<label>Preguntas del formulario al abrir (opcional, hasta 5)</label>
+				${preguntas.map((p, i) => `<div class="preg"><input name="q${i}" value="${esc(p.etiqueta)}" maxlength="45" placeholder="Pregunta ${i + 1}"><label><input type="checkbox" name="l${i}" ${p.largo ? 'checked' : ''}> larga</label><label><input type="checkbox" name="r${i}" ${p.requerida !== false ? 'checked' : ''}> obligatoria</label></div>`).join('')}
+				<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="activa" style="width:auto;min-height:0" ${c.activa ? 'checked' : ''}> Activa</label>
+				<p class="fila"><button class="prim">Guardar</button><button type="button" id="cancCat">Cancelar</button>${c.id ? '<button type="button" class="peligro" id="borrCat">Borrar</button>' : ''}</p></form>`;
+			const f = $('#fCat');
+			f.addEventListener('submit', (e) => {
+				e.preventDefault();
+				const d = { id: c.id, nombre: f.nombre.value, emoji: f.emoji.value, descripcion: f.descripcion.value, categoria_discord: f.categoria_discord.value, prefijo: f.prefijo.value, orden: f.orden.value, bienvenida: f.bienvenida.value, activa: f.activa.checked,
+					roles_staff: [...f.roles_staff.selectedOptions].map((o) => o.value),
+					preguntas: [0, 1, 2, 3, 4].map((i) => ({ etiqueta: f['q' + i].value, largo: f['l' + i].checked, requerida: f['r' + i].checked })).filter((p) => p.etiqueta.trim()) };
+				accion(e.submitter, async () => { await api('/categorias/guardar', d); toast('Categoría guardada. Si ya está en un panel, volvé a publicarlo.'); mostrar('tickets'); });
+			});
+			$('#cancCat').onclick = () => ($('#formCat').innerHTML = '');
+			if (c.id) $('#borrCat').onclick = (e) => confirm('¿Borrar esta categoría? Los tickets existentes se conservan.') && accion(e.target, async () => { await api('/categorias/borrar', { id: c.id }); mostrar('tickets'); }, 'Borrada.');
+			f.scrollIntoView({ behavior: 'smooth' });
+		};
+		const editarPanel = (p = { canal: '', titulo: 'Soporte de Maledicta', descripcion: 'Elegí el motivo de tu consulta y se abre un canal privado con el equipo.', color: 11083582, estilo: 'botones', categorias: [] }) => {
+			$('#formPanel').innerHTML = `<form id="fPan" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"><h3>${p.id ? 'Editar' : 'Nuevo'} panel</h3>
+				<div class="grid2"><div><label>Canal donde se publica</label><select name="canal" required>${opcCanales(p.canal, 'texto', '— elegí —')}</select></div>
+				<div><label>Estilo</label><select name="estilo"><option value="botones"${p.estilo === 'botones' ? ' selected' : ''}>Botones</option><option value="menu"${p.estilo === 'menu' ? ' selected' : ''}>Menú desplegable</option></select></div>
+				<div><label>Título</label><input name="titulo" value="${esc(p.titulo)}" maxlength="256"></div>
+				<div><label>Color</label><input name="color" type="color" value="#${Number(p.color).toString(16).padStart(6, '0')}"></div></div>
+				<label>Texto</label><textarea name="descripcion" maxlength="4000">${esc(p.descripcion || '')}</textarea>
+				<label>Categorías del panel</label><div class="checks">${categorias.map((c) => `<label><input type="checkbox" name="cat" value="${c.id}" ${p.categorias.includes(c.id) ? 'checked' : ''}> ${esc(c.emoji || '')} ${esc(c.nombre)}</label>`).join('')}</div>
+				<p class="fila"><button class="prim">Guardar y publicar</button><button type="button" id="cancPan">Cancelar</button>${p.id ? '<button type="button" class="peligro" id="borrPan">Borrar</button>' : ''}</p></form>`;
+			const f = $('#fPan');
+			f.addEventListener('submit', (e) => {
+				e.preventDefault();
+				const d = { id: p.id, canal: f.canal.value, estilo: f.estilo.value, titulo: f.titulo.value, color: f.color.value, descripcion: f.descripcion.value, categorias: [...f.querySelectorAll('[name=cat]:checked')].map((x) => x.value) };
+				accion(e.submitter, async () => { await api('/paneles/guardar', d); toast('Panel publicado en Discord.'); mostrar('tickets'); });
+			});
+			$('#cancPan').onclick = () => ($('#formPanel').innerHTML = '');
+			if (p.id) $('#borrPan').onclick = (e) => confirm('¿Borrar el panel? También se borra el mensaje en Discord.') && accion(e.target, async () => { await api('/paneles/borrar', { id: p.id }); mostrar('tickets'); }, 'Panel borrado.');
+			f.scrollIntoView({ behavior: 'smooth' });
+		};
+		$('#nuevaCat').onclick = () => editarCat();
+		$('#nuevoPanel').onclick = () => editarPanel();
+		$('#vista').querySelectorAll('[data-ecat]').forEach((b) => (b.onclick = () => editarCat(categorias.find((c) => c.id === b.dataset.ecat))));
+		$('#vista').querySelectorAll('[data-epan]').forEach((b) => (b.onclick = () => editarPanel(paneles.find((p) => p.id === b.dataset.epan))));
+	},
+
+	async donaciones() {
+		const { eminencias, donaciones } = await api('/eminencias');
+		$('#vista').innerHTML = `
+		<div class="card"><h2>Eminencias activas</h2><div class="scroll"><table><thead><tr><th>Usuario (ID)</th><th>Desde</th><th>Vence</th><th></th></tr></thead><tbody>
+			${eminencias.map((e) => `<tr><td><code>${esc(e.usuario)}</code>${e.rol_puesto ? '' : ' <span class="chip bad">rol pendiente</span>'}</td><td class="small">${fecha(e.desde)}</td><td class="small">${fecha(e.expira)}</td><td><button class="peligro" data-quitar="${esc(e.usuario)}">Quitar</button></td></tr>`).join('') || '<tr><td colspan="4" class="muted">Nadie tiene el rango ahora.</td></tr>'}
+		</tbody></table></div>
+		<form id="fOtorgar" class="fila" style="margin-top:14px"><input name="usuario" placeholder="ID de Discord (clic derecho → Copiar ID)" style="flex:1;min-width:220px" required><input name="dias" type="number" min="1" max="365" value="${estado.ajustes.eminencia_dias}" style="width:110px"><button class="prim">Dar Eminencia</button></form></div>
+		<div class="card"><h2>Donaciones</h2><div class="scroll"><table><thead><tr><th>Fecha</th><th>Medio</th><th>Monto</th><th>Usuario</th><th>Estado</th></tr></thead><tbody>
+			${donaciones.map((d) => `<tr><td class="small">${fecha(d.creado)}</td><td>${esc(d.proveedor)}</td><td>${esc(d.monto)} ${esc(d.moneda)}</td><td><code>${esc(d.usuario)}</code></td><td>${d.otorgada ? '<span class="chip ok">acreditada</span>' : esc(d.estado)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Sin donaciones todavía.</td></tr>'}
+		</tbody></table></div></div>`;
+		$('#fOtorgar').addEventListener('submit', (e) => { e.preventDefault(); accion(e.submitter, async () => { await api('/eminencias/otorgar', { usuario: e.target.usuario.value.trim(), dias: e.target.dias.value }); mostrar('donaciones'); }, 'Rango otorgado.'); });
+		$('#vista').querySelectorAll('[data-quitar]').forEach((b) => (b.onclick = () => confirm('¿Quitar el rango Eminencia?') && accion(b, async () => { await api('/eminencias/quitar', { usuario: b.dataset.quitar }); mostrar('donaciones'); }, 'Rango quitado.')));
+	},
+
+	async conan() {
+		await cargarGuild();
+		const { servidores, mods } = await api('/conan');
+		$('#vista').innerHTML = `
+		<div class="aviso">El estado y el contador de jugadores salen de la API de Steam (hace falta la clave en Conexiones). Solo se muestran <b>números</b>: nunca nombres ni Steam IDs.</div>
+		<div class="card"><div class="serv"><h2>Servidores</h2><button id="nuevoSrv" class="prim">Agregar servidor</button></div>
+		${servidores.map((s) => `<div class="serv" style="padding:10px 0;border-bottom:1px solid rgba(244,220,224,.07)"><div>${s.estado === 'en_linea' ? '🟢' : s.estado === 'caido' ? '🔴' : '⚪'} <b>${esc(s.nombre)}</b> <span class="soft small">${esc(s.ip)}:${s.puerto} · ${esc(nombreCanal(s.canal))}${s.activo ? '' : ' · pausado'}</span>
+			<div class="small">${s.estado === 'en_linea' ? `${s.jugadores ?? 0}/${s.max_jugadores ?? '?'} jugadores` : ''} ${s.reinicios.length ? '· reinicios ' + esc(s.reinicios.join(', ')) : ''} ${s.mods.length ? `· ${s.mods.length} mods` : ''} ${s.requiere_reinicio ? '· <span class="warn">mods pendientes de reinicio</span>' : ''}</div>
+			${s.ultimo_error ? `<div class="soft small">${esc(s.ultimo_error)}</div>` : ''}</div>
+			<div class="fila"><button data-rev="${s.id}">Revisar ahora</button><button data-esrv="${s.id}">Editar</button></div></div>`).join('') || '<p class="muted">Todavía no hay servidores.</p>'}
+		<div id="formSrv"></div></div>`;
+		const editar = (s = { nombre: '', ip: '', puerto: 27015, canal: '', mods: [], reinicios: [], avisos_min: [30, 10, 5], zona: 'America/Argentina/Buenos_Aires', intervalo_seg: 60, fallos_para_caido: 3, mods_intervalo_min: 10, activo: true }) => {
+			const listaMods = mods.filter((m) => m.servidor === s.id);
+			$('#formSrv').innerHTML = `<form id="fSrv" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"><h3>${s.id ? 'Editar' : 'Nuevo'} servidor</h3>
+				<div class="grid2"><div><label>Nombre</label><input name="nombre" value="${esc(s.nombre)}" required></div>
+				<div><label>Canal de avisos y estado</label><select name="canal">${opcCanales(s.canal, 'texto', '— sin canal —')}</select></div>
+				<div><label>IP del servidor</label><input name="ip" value="${esc(s.ip)}" placeholder="123.45.67.89" required></div>
+				<div><label>Puerto (de consulta o de juego)</label><input name="puerto" type="number" value="${s.puerto}" required></div>
+				<div><label>Reinicios programados (HH:MM, separados por coma)</label><input name="reinicios" value="${esc(s.reinicios.join(', '))}" placeholder="06:00, 18:00"></div>
+				<div><label>Avisar antes (minutos)</label><input name="avisos_min" value="${esc(s.avisos_min.join(', '))}"></div>
+				<div><label>Zona horaria</label><input name="zona" value="${esc(s.zona)}"></div>
+				<div><label>Consultar cada (segundos, mínimo 60)</label><input name="intervalo_seg" type="number" min="60" value="${s.intervalo_seg}"></div>
+				<div><label>Fallos seguidos para darlo por caído</label><input name="fallos_para_caido" type="number" min="1" max="10" value="${s.fallos_para_caido}"></div>
+				<div><label>Revisar mods cada (minutos)</label><input name="mods_intervalo_min" type="number" min="5" value="${s.mods_intervalo_min}"></div></div>
+				<label>IDs de mods del Workshop (uno por línea o separados por coma)</label><textarea name="mods" placeholder="880454836">${esc(s.mods.join('\n'))}</textarea>
+				${listaMods.length ? `<p class="soft small">${listaMods.map((m) => `${esc(m.titulo || m.mod_id)} (act. ${fecha(m.actualizado)})`).join(' · ')}</p>` : ''}
+				<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="activo" style="width:auto;min-height:0" ${s.activo ? 'checked' : ''}> Activo</label>
+				<div id="resProbar"></div>
+				<p class="fila"><button type="button" id="probar">Probar conexión</button><button class="prim">Guardar</button><button type="button" id="cancSrv">Cancelar</button>${s.id ? '<button type="button" class="peligro" id="borrSrv">Borrar</button>' : ''}</p></form>`;
+			const f = $('#fSrv');
+			const datos = () => ({ id: s.id, nombre: f.nombre.value, ip: f.ip.value.trim(), puerto: f.puerto.value, canal: f.canal.value, reinicios: f.reinicios.value, avisos_min: f.avisos_min.value, zona: f.zona.value, intervalo_seg: f.intervalo_seg.value, fallos_para_caido: f.fallos_para_caido.value, mods_intervalo_min: f.mods_intervalo_min.value, mods: f.mods.value, activo: f.activo.checked });
+			$('#probar').onclick = (e) => accion(e.target, async () => {
+				const r = await api('/conan/probar', datos());
+				const st = r.steam.encontrado ? `✅ Steam lo ve: ${r.steam.jugadores}/${r.steam.max} jugadores · mapa ${r.steam.mapa || '?'}` : `❌ ${r.steam.error || 'Steam no ve el servidor en esa IP y puerto (¿está encendido y visible en el navegador de servidores?).'}`;
+				const md = Array.isArray(r.workshop) ? (r.workshop.length ? r.workshop.map((m) => `🧩 ${m.titulo} (act. ${fecha(m.actualizado)})`).join('\n') : '') : '⚠️ ' + r.workshop.error;
+				$('#resProbar').innerHTML = `<pre class="res">${esc(st + (md ? '\n' + md : ''))}</pre>`;
+			});
+			f.addEventListener('submit', (e) => { e.preventDefault(); accion(e.submitter, async () => { await api('/conan/guardar', datos()); mostrar('conan'); }, 'Servidor guardado. El mensaje de estado aparece en el canal en el próximo minuto.'); });
+			$('#cancSrv').onclick = () => ($('#formSrv').innerHTML = '');
+			if (s.id) $('#borrSrv').onclick = (e) => confirm('¿Borrar este servidor del monitoreo?') && accion(e.target, async () => { await api('/conan/borrar', { id: s.id }); mostrar('conan'); }, 'Borrado.');
+			f.scrollIntoView({ behavior: 'smooth' });
+		};
+		$('#nuevoSrv').onclick = () => editar();
+		$('#vista').querySelectorAll('[data-esrv]').forEach((b) => (b.onclick = () => editar(servidores.find((s) => s.id === b.dataset.esrv))));
+		$('#vista').querySelectorAll('[data-rev]').forEach((b) => (b.onclick = () => accion(b, async () => { const r = await api('/conan/revisar', { id: b.dataset.rev }); toast(r.estado === 'en_linea' ? `En línea: ${r.jugadores}/${r.max_jugadores} jugadores.` : (r.error || 'Sin respuesta.'), r.estado !== 'en_linea'); mostrar('conan'); })));
+	},
+
+	async cuenta() {
+		$('#vista').innerHTML = `<form id="fClave" class="card narrow"><h2>Cambiar contraseña</h2>
+			<label>Contraseña actual</label><input name="actual" type="password" autocomplete="current-password" required>
+			<label>Contraseña nueva (mínimo 8 caracteres)</label><input name="nueva" type="password" autocomplete="new-password" minlength="8" required>
+			<p><button class="prim">Cambiar</button></p><p class="soft small">Al cambiarla se cierran todas las sesiones abiertas.</p></form>`;
+		$('#fClave').addEventListener('submit', (e) => { e.preventDefault(); accion(e.submitter, async () => { await api('/cuenta/clave', { actual: e.target.actual.value, nueva: e.target.nueva.value }); toast('Contraseña cambiada. Iniciá sesión de nuevo.'); salir(false); }); });
+	},
+};
+
+document.addEventListener('click', (e) => {
+	const c = e.target.closest('[data-copiar]');
+	if (c) { navigator.clipboard?.writeText(c.dataset.copiar).then(() => toast('Copiado.'), () => toast('No se pudo copiar.', true)); }
+	const ir = e.target.closest('[data-ir]');
+	if (ir) { e.preventDefault(); mostrar(ir.dataset.ir); }
+});
+
+if (token) entrar().catch(() => salir(false)); else $('#login').classList.remove('oculto');
+</script>
+</body>
+</html>

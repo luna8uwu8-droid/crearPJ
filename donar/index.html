@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Donar a Maledicta · Eminencia</title>
+<link rel="icon" href="/assets/maledicta-logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/bot.css">
+<style>
+.montos{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:10px}
+.montos button{min-height:56px;font-size:17px}
+.prov{margin-top:22px}.prov h3{display:flex;align-items:center;gap:8px}
+</style>
+</head>
+<body>
+<main class="wrap narrow">
+	<div class="brand"><img src="/assets/maledicta-logo.webp" alt=""><div><b>MALEDICTA</b><small>Donaciones · rango Eminencia</small></div></div>
+	<div class="card" id="caja"><p class="muted">Cargando…</p></div>
+	<p class="soft small">El pago se hace en Mercado Pago o PayPal; Maledicta no ve ni guarda los datos de tu tarjeta. El rango se acredita solo cuando el pago queda aprobado.</p>
+</main>
+<script>
+const API = 'https://yfbsvhkykqcntlfzpbvn.supabase.co/functions/v1/bot-pagos';
+const caja = document.getElementById('caja');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const token = new URLSearchParams(location.search).get('t') || '';
+const fecha = (d) => new Date(d).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
+const dinero = (n, m) => new Intl.NumberFormat('es-AR', { style: 'currency', currency: m, maximumFractionDigits: m === 'ARS' ? 0 : 2 }).format(n);
+
+async function api(ruta, datos) {
+	const r = await fetch(API + ruta, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(datos) });
+	const j = await r.json().catch(() => ({}));
+	if (!r.ok) throw new Error(j.error || 'No se pudo conectar. Probá de nuevo.');
+	return j;
+}
+function error(msg) { caja.innerHTML = `<h1>Donar</h1><div class="aviso error">${esc(msg)}</div><p class="muted">Pedí un link nuevo escribiendo <b>/donar</b> en el Discord de Maledicta.</p>`; }
+
+async function iniciar() {
+	if (!token) return error('Este link no es válido.');
+	let info;
+	try { info = await api('/info', { t: token }); } catch (e) { return error(e.message); }
+	if (!info.mercadopago && !info.paypal) return error('Las donaciones no están habilitadas en este momento.');
+	const prov = (clave, nombre, d) => d ? `<div class="prov"><h3>${nombre}</h3><div class="montos">${d.montos.map((m) => `<button class="prim" data-p="${clave}" data-m="${m}">${esc(dinero(m, d.moneda))}</button>`).join('')}</div></div>` : '';
+	caja.innerHTML = `
+		<h1>✨ Apoyá a Maledicta</h1>
+		<p>${info.nombre ? `Hola, <b>${esc(info.nombre)}</b>. ` : ''}Con tu donación recibís el rango <b>Eminencia</b> en Discord por <b>${info.dias} días</b>.</p>
+		${info.eminencia_hasta ? `<div class="aviso bien">Ya sos Eminencia hasta el <b>${fecha(info.eminencia_hasta)}</b>. Si donás de nuevo, se suman ${info.dias} días.</div>` : ''}
+		${new URLSearchParams(location.search).get('cancelado') ? '<div class="aviso">Cancelaste el pago. Podés intentarlo de nuevo cuando quieras.</div>' : ''}
+		${prov('mercadopago', 'Mercado Pago', info.mercadopago)}
+		${prov('paypal', 'PayPal', info.paypal)}
+		<div id="estado"></div>`;
+	caja.querySelectorAll('button[data-p]').forEach((b) => b.addEventListener('click', async () => {
+		caja.querySelectorAll('button').forEach((x) => (x.disabled = true));
+		document.getElementById('estado').innerHTML = '<p class="muted">Preparando el pago…</p>';
+		try {
+			const { url } = await api('/crear', { t: token, proveedor: b.dataset.p, monto: Number(b.dataset.m) });
+			if (!url) throw new Error('No se recibió el link de pago.');
+			location.href = url;
+		} catch (e) {
+			document.getElementById('estado').innerHTML = `<div class="aviso error">${esc(e.message)}</div>`;
+			caja.querySelectorAll('button').forEach((x) => (x.disabled = false));
+		}
+	}));
+}
+iniciar();
+</script>
+</body>
+</html>
