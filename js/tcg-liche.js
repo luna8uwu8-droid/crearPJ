@@ -53,7 +53,7 @@ function dibujar() {
       <p class="tl-fin">${objetivo ? (abierto ? 'Cierra el ' : 'Abre el ') + fechaLarga(objetivo) + '.' : ''} Entrá al juego, tocá <b>Jugar</b> y elegí el cartel del evento.</p>
       </details>
     </div>
-    <div class="tl-kaiser"><img src="./tcg-kaiser.webp" alt="Kaiser el Liche, un esqueleto gigante con corona dorada y ojos de fuego verde" loading="lazy" /></div>
+    <div class="tl-kaiser"><div class="tl-chispas" aria-hidden="true">${Array.from({ length: 7 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div><img src="./tcg-kaiser.webp?v=2" alt="Kaiser el Liche, un esqueleto gigante con corona dorada y ojos de fuego verde" loading="lazy" /></div>
   `;
   if (detAbierto) caja.querySelector('.ev-detalles').open = true;
   caja.hidden = false;
