@@ -4,24 +4,24 @@
 		{
 			"parts": [
 				{
-					"sha256": "7fc5407b411ca6be6df47baf7f1233672bd4d94398a0c96fce562661da374e17",
+					"sha256": "8461afea5681f9269168178d28ba2627f97fe6b043a193a435ab6d8e738a85e9",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.7/MaledictaTCG-0.9.7.exe.001"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.8/MaledictaTCG-0.9.8.exe.001"
 				},
 				{
-					"sha256": "66d6fe7d2a1aebae31bd77b58ac9259afa293c4dcd6b9d1612fca1893414bd02",
+					"sha256": "8ac82adf2a214ed4df0266a9ec6b4b091688c4a37235449eca5ec23865a83248",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.7/MaledictaTCG-0.9.7.exe.002"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.8/MaledictaTCG-0.9.8.exe.002"
 				},
 				{
-					"sha256": "f802b17aca95d86f6950178bc514ad2fecc82c4a911a000b5c2aebd17bfa5929",
-					"size": 44088368,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.7/MaledictaTCG-0.9.7.exe.003"
+					"sha256": "b8c22bc0c1c3c42226ee9f36d2f5458bfa1cd19605d753606b761eee34c697a2",
+					"size": 44087952,
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.8/MaledictaTCG-0.9.8.exe.003"
 				}
 			],
 			"path": "MaledictaTCG.exe",
-			"sha256": "0db0f4296f46aeb801953a75c0caf18fa383636848f02ad8eee969db53a00558",
-			"size": 243317808
+			"sha256": "9bbc86500d1ea1a8f8c0db215074dbf985d06a4cd02edf89dfa77dce83988d42",
+			"size": 243317392
 		}
 	],
 	"game": "Maledicta TCG",
@@ -48,9 +48,9 @@
 		"version": "0.1.0-beta.9"
 	},
 	"minimum_launcher_version": "0.1.0-beta.2",
-	"notes": "Versión 0.9.7: el tablero ahora es de 4 filas × 6 columnas por jugador, en la partida de práctica ya se pueden vender cartas por maná (el chat no tapa la mano) y el launcher se va a segundo plano mientras jugás y vuelve a aparecer al cerrar el juego.",
-	"published_at": "2026-12-23T12:09:28Z",
+	"notes": "Versión 0.9.8: se quitó el botón de frases rápidas (la carita) del chat del lobby.",
+	"published_at": "2026-12-23T12:25:00Z",
 	"schema": 1,
-	"sequence": 1798027768,
-	"version": "0.9.7"
+	"sequence": 1798028700,
+	"version": "0.9.8"
 }
