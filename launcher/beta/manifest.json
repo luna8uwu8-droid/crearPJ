@@ -4,24 +4,24 @@
 		{
 			"parts": [
 				{
-					"sha256": "a61efc9c54b26d06544e13b882b77d1e6d95313e7908226d5f773bd6e1746def",
+					"sha256": "c3be7f6406a97b43596d6a1a408432b9af069ecc137bd1d2da0d2c860385d874",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.0/MaledictaTCG-0.9.0.exe.001"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.1/MaledictaTCG-0.9.1.exe.001"
 				},
 				{
-					"sha256": "0294778256b69fa10213633a347a0ddff64086d221bf690a75258b0ce1e40a4e",
+					"sha256": "35d40576ebf75fa6f1a2bca9b54416e6cd54b8389225c2f962f5869e5624c3d1",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.0/MaledictaTCG-0.9.0.exe.002"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.1/MaledictaTCG-0.9.1.exe.002"
 				},
 				{
-					"sha256": "beaa47cba2a0aa6e55f8c1189f6eb8ca59ba65aa941ef0fd2849a3593a339c60",
-					"size": 43494928,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.0/MaledictaTCG-0.9.0.exe.003"
+					"sha256": "1e1a8f1db57eb086ca9160811f6e43600c71ebd1b9292be03e309c93b1c62c65",
+					"size": 44036968,
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.1/MaledictaTCG-0.9.1.exe.003"
 				}
 			],
 			"path": "MaledictaTCG.exe",
-			"sha256": "e35be22384c7831fb3e2e2729766ff9c6914448f672ebe785cdfbc63b72dc4e5",
-			"size": 242724368
+			"sha256": "ef5bc8ebd861f993fce7fa5da95ff6dd5f6b1746a042b86db0a8df021136150b",
+			"size": 243266408
 		}
 	],
 	"game": "Maledicta TCG",
@@ -48,9 +48,9 @@
 		"version": "0.1.0-beta.8"
 	},
 	"minimum_launcher_version": "0.1.0-beta.2",
-	"notes": "Versión 0.9.0: ¡llegan los AMIGOS! Agregá jugadores por su nombre, mirá quién está conectado y chateá en privado aunque estés en otra pantalla. Tocá el botón AMIGOS del menú.",
-	"published_at": "2026-12-23T02:34:05Z",
+	"notes": "Versión 0.9.1: menú más ordenado. MOCHILA ahora se llama MAZOS, ABRIR SOBRES y COFRES están dentro de BOLSA y MI PERFIL está en OPCIONES. Nuevo MODO PAPA en OPCIONES para que el juego ande fluido en computadoras modestas.",
+	"published_at": "2026-12-23T03:07:17Z",
 	"schema": 1,
-	"sequence": 1797993245,
-	"version": "0.9.0"
+	"sequence": 1797995237,
+	"version": "0.9.1"
 }
