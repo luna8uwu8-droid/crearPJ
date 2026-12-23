@@ -37,6 +37,9 @@ pre.res{white-space:pre-wrap;font-size:13px;background:rgba(0,0,0,.3);padding:10
 
 	<section id="login" class="card narrow oculto" style="margin:40px auto">
 		<h1>Iniciar sesión</h1>
+		<p><a class="btn prim" id="btnDiscord" href="#" style="width:100%;background:#5865f2;border-color:#7983f5"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.5 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9 0 13.6.3 18.1a19.9 19.9 0 0 0 6 3l1.3-2a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.8 19.8 0 0 0 6-3c.5-5.2-.8-9.7-3.6-13.7ZM8.7 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4Zm6.6 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4Z"/></svg>Entrar con Discord</a></p>
+		<div id="errDiscord"></div>
+		<p class="soft small" style="text-align:center;margin:14px 0 0">o con usuario y contraseña</p>
 		<form id="formLogin">
 			<label for="u">Usuario</label><input id="u" autocomplete="username" required>
 			<label for="c">Contraseña</label><input id="c" type="password" autocomplete="current-password" required>
@@ -99,6 +102,33 @@ $('#formLogin').addEventListener('submit', async (e) => {
 });
 $('#salir').addEventListener('click', () => salir());
 
+// ------------------------------------------------------------------------------------------ entrar con Discord
+const DISCORD_APP = '1585339602850291782';
+const VOLVER = location.origin + location.pathname;
+$('#btnDiscord').addEventListener('click', (e) => {
+	e.preventDefault();
+	const estadoOAuth = crypto.getRandomValues(new Uint32Array(4)).join('-');
+	try { sessionStorage.setItem('mb-oauth', estadoOAuth); } catch {}
+	location.href = 'https://discord.com/oauth2/authorize?' + new URLSearchParams({ client_id: DISCORD_APP, response_type: 'token', redirect_uri: VOLVER, scope: 'identify', state: estadoOAuth, prompt: 'none' });
+});
+async function volverDeDiscord() {
+	const h = new URLSearchParams(location.hash.slice(1));
+	if (!h.get('access_token') && !h.get('error')) return false;
+	history.replaceState(null, '', VOLVER);
+	let esperado = null; try { esperado = sessionStorage.getItem('mb-oauth'); sessionStorage.removeItem('mb-oauth'); } catch {}
+	$('#login').classList.remove('oculto');
+	if (h.get('error')) { $('#errDiscord').innerHTML = '<div class="aviso">Cancelaste el inicio de sesión con Discord.</div>'; return true; }
+	if (!esperado || h.get('state') !== esperado) { $('#errDiscord').innerHTML = '<div class="aviso error">El inicio de sesión no coincide. Probá de nuevo.</div>'; return true; }
+	$('#errDiscord').innerHTML = '<p class="muted">Comprobando tu cuenta de Discord…</p>';
+	try {
+		const s = await api('/login-discord', { token: h.get('access_token') });
+		token = s.token; try { sessionStorage.setItem('mb-token', token); } catch {}
+		$('#errDiscord').innerHTML = '';
+		await entrar();
+	} catch (err) { $('#errDiscord').innerHTML = `<div class="aviso error">${esc(err.message)}</div>`; }
+	return true;
+}
+
 const TABS = { inicio: 'Inicio', conexiones: 'Conexiones', ajustes: 'Ajustes', tickets: 'Tickets', donaciones: 'Donaciones', conan: 'Conan Exiles', cuenta: 'Cuenta' };
 async function entrar() {
 	$('#login').classList.add('oculto'); $('#app').classList.remove('oculto');
@@ -109,9 +139,10 @@ async function entrar() {
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) mostrar(b.dataset.tab); });
 async function cargarEstado() {
 	estado = await api('/estado');
-	$('#quien').innerHTML = estado.bot
+	const yo = estado.quien?.nombre ? `<span class="chip" style="margin-right:8px">${estado.quien.discord ? 'Discord: ' : ''}${esc(estado.quien.nombre)}</span>` : '';
+	$('#quien').innerHTML = yo + (estado.bot
 		? `${estado.bot.avatar ? `<img src="${esc(estado.bot.avatar)}" alt="" style="width:26px;height:26px;border-radius:50%;vertical-align:middle;margin-right:6px">` : ''}<b>${esc(estado.bot.nombre)}</b>${estado.servidor ? ` · ${esc(estado.servidor.nombre)} (${estado.servidor.miembros ?? '?'} miembros)` : ''}`
-		: 'Bot sin conectar todavía';
+		: 'Bot sin conectar todavía');
 }
 async function cargarGuild(forzar = false) {
 	if (guild && !forzar) return guild;
@@ -349,11 +380,33 @@ const VISTAS = {
 	},
 
 	async cuenta() {
-		$('#vista').innerHTML = `<form id="fClave" class="card narrow"><h2>Cambiar contraseña</h2>
+		await cargarGuild();
+		const { accesos } = await api('/accesos');
+		const gestiona = estado.quien?.gestiona;
+		const usuarios = accesos.filter((a) => a.tipo === 'usuario');
+		const roles = accesos.filter((a) => a.tipo === 'rol').map((a) => a.id);
+		$('#vista').innerHTML = `<div class="card"><h2>Quién puede entrar con Discord</h2>
+			<p class="soft small">La dueña del servidor entra siempre. Además pueden entrar las personas y los roles de esta lista. ${gestiona ? '' : '<b>Solo la dueña del servidor o la cuenta lujan pueden cambiarla.</b>'}</p>
+			<h3>Personas</h3><div class="scroll"><table><tbody id="tAcc">${usuarios.map((u) => `<tr data-id="${esc(u.id)}" data-nota="${esc(u.nota || '')}"><td>${esc(u.nota || '—')}</td><td><code>${esc(u.id)}</code></td><td>${gestiona ? '<button type="button" class="peligro" data-quitarAcc>Quitar</button>' : ''}</td></tr>`).join('') || '<tr><td class="muted">Nadie más por ahora.</td></tr>'}</tbody></table></div>
+			${gestiona ? `<form id="fAcc" class="fila" style="margin-top:10px"><input name="id" placeholder="ID de Discord (clic derecho → Copiar ID de usuario)" style="flex:1;min-width:240px" required><button>Agregar</button></form>` : ''}
+			<h3 style="margin-top:18px">Roles</h3>
+			<div class="checks" id="cRoles">${(guild.roles || []).map((r) => `<label><input type="checkbox" value="${r.id}" ${roles.includes(r.id) ? 'checked' : ''} ${gestiona ? '' : 'disabled'}> @${esc(r.nombre)}</label>`).join('')}</div>
+			${gestiona ? '<p><button class="prim" id="gAcc">Guardar accesos</button></p>' : ''}</div>
+		<form id="fClave" class="card narrow"><h2>Cambiar contraseña</h2>
 			<label>Contraseña actual</label><input name="actual" type="password" autocomplete="current-password" required>
 			<label>Contraseña nueva (mínimo 8 caracteres)</label><input name="nueva" type="password" autocomplete="new-password" minlength="8" required>
 			<p><button class="prim">Cambiar</button></p><p class="soft small">Al cambiarla se cierran todas las sesiones abiertas.</p></form>`;
-		$('#fClave').addEventListener('submit', (e) => { e.preventDefault(); accion(e.submitter, async () => { await api('/cuenta/clave', { actual: e.target.actual.value, nueva: e.target.nueva.value }); toast('Contraseña cambiada. Iniciá sesión de nuevo.'); salir(false); }); });
+		if (estado.quien?.discord) $('#fClave')?.remove();
+		const guardarAccesos = (btn, extra) => accion(btn, async () => {
+			const lista = [...document.querySelectorAll('#tAcc tr[data-id]')].map((tr) => ({ id: tr.dataset.id, nota: tr.dataset.nota }));
+			if (extra) lista.push({ id: extra });
+			await api('/accesos/guardar', { usuarios: lista, roles: [...document.querySelectorAll('#cRoles input:checked')].map((x) => x.value) });
+			mostrar('cuenta');
+		}, 'Accesos guardados.');
+		$('#fAcc')?.addEventListener('submit', (e) => { e.preventDefault(); guardarAccesos(e.submitter, e.target.id.value.trim()); });
+		$('#gAcc')?.addEventListener('click', (e) => guardarAccesos(e.target));
+		document.querySelectorAll('[data-quitarAcc]').forEach((b) => (b.onclick = () => { b.closest('tr').remove(); guardarAccesos(b); }));
+		$('#fClave')?.addEventListener('submit', (e) => { e.preventDefault(); accion(e.submitter, async () => { await api('/cuenta/clave', { actual: e.target.actual.value, nueva: e.target.nueva.value }); toast('Contraseña cambiada. Iniciá sesión de nuevo.'); salir(false); }); });
 	},
 };
 
@@ -364,7 +417,10 @@ document.addEventListener('click', (e) => {
 	if (ir) { e.preventDefault(); mostrar(ir.dataset.ir); }
 });
 
-if (token) entrar().catch(() => salir(false)); else $('#login').classList.remove('oculto');
+volverDeDiscord().then((vino) => {
+	if (vino) return;
+	if (token) entrar().catch(() => salir(false)); else $('#login').classList.remove('oculto');
+});
 </script>
 </body>
 </html>
