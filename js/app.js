@@ -46,7 +46,7 @@ import {
 } from './grimorio.js';
 import { initializeMascot, setMascotSection } from './mascota.js?v=20261213c';
 import { renderRankingSection, syncRanking } from './tcg-ranking.js?v=20261214c';
-import { renderEventoSection, syncEvento } from './tcg-evento.js?v=20261222a';
+import { renderEventoSection, syncEvento } from './tcg-evento.js?v=20261222b';
 import { renderAlbumSection, renderLogrosSection, syncAlbum } from './tcg-album.js?v=20261214e';
 import { renderLicheSection, syncLiche } from './tcg-liche.js?v=20261222a';
 import { renderTierraSection, syncTierra } from './tcg-tierra.js?v=20261222a';
@@ -1290,12 +1290,12 @@ const renderTcg = () => `
     <h2>Maledicta TCG</h2>
     <p class="section-subtitle">El juego de cartas coleccionables del universo Maledicta. Jugalo en el navegador o descargá el launcher para Windows.</p>
   </div>
+  ${renderEventoSection()}
   <section class="tcg-eventos" aria-label="Eventos del juego">
     <header class="tcg-eventos-cab"><p class="eyebrow">Eventos</p><span>Tocá un evento para ver su historia, horarios y premios.</span></header>
     <div class="tcg-eventos-grilla">
       ${renderLicheSection()}
       ${renderTierraSection()}
-      ${renderEventoSection()}
     </div>
   </section>
   <div class="game-card-list">
