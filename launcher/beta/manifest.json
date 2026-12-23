@@ -4,24 +4,24 @@
 		{
 			"parts": [
 				{
-					"sha256": "937ab33aa96f06b37831067a990a681e6243e5e42a1ce5da850e5eeab2a3838e",
+					"sha256": "28c7a76e7a2c7fd3348cd18574aaa449b23b945c5e88d02305430a14983b977d",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.5/MaledictaTCG-0.9.5.exe.001"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.6/MaledictaTCG-0.9.6.exe.001"
 				},
 				{
-					"sha256": "973e5c70b7e13979db49040c2fa6901e51134ecda97c2bd28592e328c209bd1b",
+					"sha256": "b70419057e88ec91e41394f88608a56495e2bc63c1b24b6679c7124dc6d6e571",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.5/MaledictaTCG-0.9.5.exe.002"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.6/MaledictaTCG-0.9.6.exe.002"
 				},
 				{
-					"sha256": "8ecfea7ad215804ebffecbc5017e862556f9a15af03159c24fff9fa4865950cc",
-					"size": 44072480,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.5/MaledictaTCG-0.9.5.exe.003"
+					"sha256": "b17a0e2e07f706c8cd087b24e6c3c32499f62bdc4d86424265c7d7ce09642004",
+					"size": 44088464,
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.6/MaledictaTCG-0.9.6.exe.003"
 				}
 			],
 			"path": "MaledictaTCG.exe",
-			"sha256": "deeecd238cd90f18089157d0a17ceac2520f883239399bddf259f4c81061d261",
-			"size": 243301920
+			"sha256": "de0e8f11b0e4a530e3c397102c1a329446626f12284cc86c5a1ea69594ad5e07",
+			"size": 243317904
 		}
 	],
 	"game": "Maledicta TCG",
@@ -48,9 +48,9 @@
 		"version": "0.1.0-beta.8"
 	},
 	"minimum_launcher_version": "0.1.0-beta.2",
-	"notes": "Versión 0.9.5: menú principal más prolijo. Oro, Lunas y Llaves en columna (ya no tapan los botones), el ícono de la llave se ve, AMIGOS pasó arriba de tu usuario y el botón IR A LA TIENDA de la promo se lee mejor.",
-	"published_at": "2026-12-23T11:14:10Z",
+	"notes": "Versión 0.9.6: nuevo diseño del LOBBY. Panel JUGAR con modos por categoría, chat general con fotos, jugadores conectados a un toque, invitaciones, partidas en vivo para mirar y avisos de los eventos abiertos.",
+	"published_at": "2026-12-23T11:41:02Z",
 	"schema": 1,
-	"sequence": 1798024450,
-	"version": "0.9.5"
+	"sequence": 1798026062,
+	"version": "0.9.6"
 }
