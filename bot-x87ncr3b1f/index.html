@@ -201,7 +201,8 @@ const VISTAS = {
 		${campo('bot_discord_public_key', 'Clave pública (Public Key)', 'Developer Portal → <b>General Information</b> → Public Key.', 'text')}
 		${campo('bot_discord_app_id', 'Application ID', 'Developer Portal → <b>General Information</b> → Application ID.', 'text')}
 		<h2>Steam (monitoreo de Conan)</h2>
-		${campo('bot_steam_key', 'Clave de la API web de Steam', 'Gratis en <a href="https://steamcommunity.com/dev/apikey" target="_blank" rel="noopener">steamcommunity.com/dev/apikey</a> (dominio: maledicta.com.ar). Hace falta para el contador de jugadores y el estado del servidor.')}
+		${campo('bot_steam_key', 'Clave de la API web de Steam', 'Gratis en <a href="https://steamcommunity.com/dev/apikey" target="_blank" rel="noopener">steamcommunity.com/dev/apikey</a> (dominio: maledicta.com.ar). Opcional si usás RCON (abajo).')}
+		${campo('bot_conan_rcon', 'Contraseña RCON del servidor de Conan', 'La del panel de tu hosting (sección RCON). Con ella el bot cuenta los jugadores conectados en tiempo real. Solo se usa para contar: nunca se leen ni se guardan nombres.')}
 		<h2>Mercado Pago</h2>
 		${campo('bot_mp_token', 'Access Token de producción', 'Mercado Pago Developers → Tus integraciones → tu aplicación → <b>Credenciales de producción</b> → Access Token. En la aplicación, configurá la URL de notificaciones (Webhooks, evento Pagos):<br><code>' + esc(estado.urls.avisoMercadoPago) + '</code>')}
 		<h2>PayPal</h2>
@@ -336,7 +337,7 @@ const VISTAS = {
 		await cargarGuild();
 		const { servidores, mods } = await api('/conan');
 		$('#vista').innerHTML = `
-		<div class="aviso">El estado y el contador de jugadores salen de la API de Steam (hace falta la clave en Conexiones). Solo se muestran <b>números</b>: nunca nombres ni Steam IDs.</div>
+		<div class="aviso">El estado y el contador de jugadores salen del RCON del servidor (contraseña en Conexiones) o, si no hay puerto RCON, de la API de Steam. Solo se muestran <b>números</b>: nunca nombres ni Steam IDs.</div>
 		<div class="card"><div class="serv"><h2>Servidores</h2><button id="nuevoSrv" class="prim">Agregar servidor</button></div>
 		${servidores.map((s) => `<div class="serv" style="padding:10px 0;border-bottom:1px solid rgba(244,220,224,.07)"><div>${s.estado === 'en_linea' ? '🟢' : s.estado === 'caido' ? '🔴' : '⚪'} <b>${esc(s.nombre)}</b> <span class="soft small">${esc(s.ip)}:${s.puerto} · ${esc(nombreCanal(s.canal))}${s.activo ? '' : ' · pausado'}</span>
 			<div class="small">${s.estado === 'en_linea' ? `${s.jugadores ?? 0}/${s.max_jugadores ?? '?'} jugadores` : ''} ${s.reinicios.length ? '· reinicios ' + esc(s.reinicios.join(', ')) : ''} ${s.mods.length ? `· ${s.mods.length} mods` : ''} ${s.requiere_reinicio ? '· <span class="warn">mods pendientes de reinicio</span>' : ''}</div>
@@ -350,22 +351,27 @@ const VISTAS = {
 				<div><label>Canal de avisos y estado</label><select name="canal">${opcCanales(s.canal, 'texto', '— sin canal —')}</select></div>
 				<div><label>IP del servidor</label><input name="ip" value="${esc(s.ip)}" placeholder="123.45.67.89" required></div>
 				<div><label>Puerto (de consulta o de juego)</label><input name="puerto" type="number" value="${s.puerto}" required></div>
+				<div><label>Puerto RCON (para jugadores en tiempo real)</label><input name="rcon_puerto" type="number" value="${s.rcon_puerto ?? ''}" placeholder="7805"></div>
+				<div><label>Slots (jugadores máximos)</label><input name="slots" type="number" min="1" value="${s.slots ?? ''}" placeholder="50"></div>
+				<div><label>Dirección para mostrar</label><input name="direccion" value="${esc(s.direccion ?? '')}" placeholder="maledicta.craft.ms:7802"></div>
 				<div><label>Reinicios programados (HH:MM, separados por coma)</label><input name="reinicios" value="${esc(s.reinicios.join(', '))}" placeholder="06:00, 18:00"></div>
 				<div><label>Avisar antes (minutos)</label><input name="avisos_min" value="${esc(s.avisos_min.join(', '))}"></div>
 				<div><label>Zona horaria</label><input name="zona" value="${esc(s.zona)}"></div>
 				<div><label>Consultar cada (segundos, mínimo 60)</label><input name="intervalo_seg" type="number" min="60" value="${s.intervalo_seg}"></div>
 				<div><label>Fallos seguidos para darlo por caído</label><input name="fallos_para_caido" type="number" min="1" max="10" value="${s.fallos_para_caido}"></div>
 				<div><label>Revisar mods cada (minutos)</label><input name="mods_intervalo_min" type="number" min="5" value="${s.mods_intervalo_min}"></div></div>
+				<label>Horarios a mostrar (una por línea: bandera nombre | zona horaria)</label><textarea name="zonas_mostrar" placeholder="🇦🇷 Argentina | America/Argentina/Buenos_Aires">${esc((s.zonas_mostrar || []).map((z) => `${z.bandera ? z.bandera + ' ' : ''}${z.nombre} | ${z.zona}`).join('\n'))}</textarea>
 				<label>IDs de mods del Workshop (uno por línea o separados por coma)</label><textarea name="mods" placeholder="880454836">${esc(s.mods.join('\n'))}</textarea>
 				${listaMods.length ? `<p class="soft small">${listaMods.map((m) => `${esc(m.titulo || m.mod_id)} (act. ${fecha(m.actualizado)})`).join(' · ')}</p>` : ''}
 				<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="activo" style="width:auto;min-height:0" ${s.activo ? 'checked' : ''}> Activo</label>
 				<div id="resProbar"></div>
 				<p class="fila"><button type="button" id="probar">Probar conexión</button><button class="prim">Guardar</button><button type="button" id="cancSrv">Cancelar</button>${s.id ? '<button type="button" class="peligro" id="borrSrv">Borrar</button>' : ''}</p></form>`;
 			const f = $('#fSrv');
-			const datos = () => ({ id: s.id, nombre: f.nombre.value, ip: f.ip.value.trim(), puerto: f.puerto.value, canal: f.canal.value, reinicios: f.reinicios.value, avisos_min: f.avisos_min.value, zona: f.zona.value, intervalo_seg: f.intervalo_seg.value, fallos_para_caido: f.fallos_para_caido.value, mods_intervalo_min: f.mods_intervalo_min.value, mods: f.mods.value, activo: f.activo.checked });
+			const datos = () => ({ id: s.id, nombre: f.nombre.value, ip: f.ip.value.trim(), puerto: f.puerto.value, canal: f.canal.value, reinicios: f.reinicios.value, avisos_min: f.avisos_min.value, zona: f.zona.value, intervalo_seg: f.intervalo_seg.value, fallos_para_caido: f.fallos_para_caido.value, mods_intervalo_min: f.mods_intervalo_min.value, mods: f.mods.value, activo: f.activo.checked, rcon_puerto: f.rcon_puerto.value, slots: f.slots.value, direccion: f.direccion.value, zonas_mostrar: f.zonas_mostrar.value });
 			$('#probar').onclick = (e) => accion(e.target, async () => {
 				const r = await api('/conan/probar', datos());
-				const st = r.steam.encontrado ? `✅ Steam lo ve: ${r.steam.jugadores}/${r.steam.max} jugadores · mapa ${r.steam.mapa || '?'}` : `❌ ${r.steam.error || 'Steam no ve el servidor en esa IP y puerto (¿está encendido y visible en el navegador de servidores?).'}`;
+				const rc = r.rcon ? (r.rcon.ok ? `✅ RCON: ${r.rcon.jugadores} jugador(es) conectados ahora` : `❌ RCON: ${r.rcon.error}`) + '\n' : '';
+				const st = rc + (r.steam.encontrado ? `✅ Steam lo ve: ${r.steam.jugadores}/${r.steam.max} jugadores · mapa ${r.steam.mapa || '?'}` : `❌ ${r.steam.error || 'Steam no ve el servidor en esa IP y puerto (¿está encendido y visible en el navegador de servidores?).'}`);
 				const md = Array.isArray(r.workshop) ? (r.workshop.length ? r.workshop.map((m) => `🧩 ${m.titulo} (act. ${fecha(m.actualizado)})`).join('\n') : '') : '⚠️ ' + r.workshop.error;
 				$('#resProbar').innerHTML = `<pre class="res">${esc(st + (md ? '\n' + md : ''))}</pre>`;
 			});
