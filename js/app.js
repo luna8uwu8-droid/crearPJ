@@ -47,7 +47,7 @@ import {
 import { initializeMascot, setMascotSection } from './mascota.js?v=20261213c';
 import { renderRankingSection, syncRanking } from './tcg-ranking.js?v=20261214c';
 import { renderEventoSection, syncEvento } from './tcg-evento.js?v=20261222b';
-import { renderAlbumSection, renderLogrosSection, syncAlbum } from './tcg-album.js?v=20261214e';
+import { renderAlbumSection, renderLogrosSection, syncAlbum } from './tcg-album.js?v=20261223a';
 import { renderLicheSection, syncLiche } from './tcg-liche.js?v=20261223a';
 import { renderTierraSection, syncTierra } from './tcg-tierra.js?v=20261222a';
 import { renderBazarSection, syncBazar } from './tcg-bazar.js?v=20261220p';

@@ -299,3 +299,79 @@
 .alb-cuantas li.mt.on b{color:#ff9a6a}
 .alb-tags .r4{color:#ff8a6a;border-color:rgba(255,120,80,.5)}
 @media (prefers-reduced-motion:reduce){.alb-fig.v-mitica.si .alb-marco::after,.alb-ficha-img.mitica::after{animation:none}}
+
+/* ===== Estilos visuales especiales (23/12/2026): Metal, Relieve, Fluorescente y Transparente ===== */
+.alb-barra.es i::after{background:linear-gradient(90deg,#c9ced6,#e7bd83,#3fe07a,#9fd7ff)}
+.alb-sellos i.es{font-size:8px;letter-spacing:-.3px}
+.alb-sellos i.es.on{color:#1b0b10;background:linear-gradient(135deg,#f4f6fa,#9aa3b0 50%,#eef1f6);border-color:#596270}
+.alb-fig[class*="v-metal"].no .alb-marco img,.alb-fig.v-relieve.no .alb-marco img,.alb-fig.v-fluorescente.no .alb-marco img,.alb-fig.v-transparente.no .alb-marco img{filter:grayscale(1) brightness(.2) blur(1.2px)}
+/* Metal: espejo frío con reflejo que cruza */
+.alb-pag.est-metal{background-image:radial-gradient(120% 90% at 50% 40%,rgba(255,255,255,.75),rgba(0,0,0,0) 70%),linear-gradient(160deg,#dfe4ea,#aab3be 55%,#d9dee5)}
+.alb-pag.est-metal .alb-capcab h4{background:linear-gradient(90deg,#262b33,#7d8694,#262b33);-webkit-background-clip:text;background-clip:text;color:transparent}
+.alb-pag.est-metal .alb-capcab .cn,.alb-pag.est-metal .alb-nom{color:#39404b}
+.alb-fig.v-metal.si .alb-marco{box-shadow:0 0 0 2px #e9edf2,0 0 0 4px #6d7684,0 0 14px rgba(220,230,245,.8)}
+.alb-fig.v-metal.si .alb-marco img,.alb-ficha-img.est-metal img{filter:grayscale(.75) contrast(1.25) brightness(1.08)}
+.alb-fig.v-metal.si .alb-marco::after,.alb-ficha-img.est-metal::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.95) 45%,transparent 52%,transparent 60%,rgba(255,255,255,.6) 64%,transparent 68%);
+  background-size:300% 300%;animation:alb-holo 3.8s linear infinite}
+/* Relieve: sombras de grabado */
+.alb-pag.est-relieve{background-image:repeating-linear-gradient(45deg,rgba(90,60,30,.06) 0 2px,transparent 2px 6px),linear-gradient(#e9d8b8,#cdb48a)}
+.alb-pag.est-relieve .alb-capcab h4{color:#5a3c18;text-shadow:1px 1px 0 rgba(255,240,210,.9),-1px -1px 0 rgba(70,40,10,.5)}
+.alb-fig.v-relieve.si .alb-marco{box-shadow:inset 3px 3px 6px rgba(255,240,210,.6),inset -3px -3px 6px rgba(40,20,5,.6),0 0 0 2px #b08a52,4px 6px 10px rgba(40,20,5,.45)}
+.alb-fig.v-relieve.si .alb-marco img,.alb-ficha-img.est-relieve img{filter:contrast(1.3) saturate(.85) drop-shadow(2px 2px 0 rgba(0,0,0,.35)) drop-shadow(-1px -1px 0 rgba(255,240,210,.5))}
+/* Fluorescente: página oscura y figuritas que brillan verde */
+.alb-pag.est-fluorescente{background:radial-gradient(120% 90% at 50% 30%,#163a1c,#060d07 75%)}
+.alb-pag.est-fluorescente::before{border-color:rgba(80,255,120,.35)}
+.alb-pag.est-fluorescente .alb-capcab .cn,.alb-pag.est-fluorescente .alb-capcab small{color:#8dffad}
+.alb-pag.est-fluorescente .alb-capcab h4{color:#62ff8e;text-shadow:0 0 10px rgba(80,255,120,.8)}
+.alb-pag.est-fluorescente .alb-nom{color:#b8ffc9}
+.alb-fig.v-fluorescente.si .alb-marco{box-shadow:0 0 0 2px #4dff7c,0 0 18px rgba(80,255,120,.85);animation:alb-fluo 2.6s ease-in-out infinite}
+.alb-fig.v-fluorescente.si .alb-marco img,.alb-ficha-img.est-fluorescente img{filter:grayscale(1) sepia(1) hue-rotate(65deg) saturate(4) brightness(1.15)}
+@keyframes alb-fluo{0%,100%{box-shadow:0 0 0 2px #4dff7c,0 0 10px rgba(80,255,120,.5)}50%{box-shadow:0 0 0 2px #9dffb4,0 0 24px rgba(80,255,120,1)}}
+/* Transparente: acetato con el fondo de la página a través */
+.alb-pag.est-transparente{background-image:linear-gradient(45deg,rgba(120,160,200,.12) 25%,transparent 25%,transparent 75%,rgba(120,160,200,.12) 75%),linear-gradient(45deg,rgba(120,160,200,.12) 25%,transparent 25%,transparent 75%,rgba(120,160,200,.12) 75%),linear-gradient(#eef5fb,#cfe0ee);
+  background-size:20px 20px,20px 20px,auto;background-position:0 0,10px 10px,0 0}
+.alb-pag.est-transparente .alb-capcab h4{color:#2d5a80;text-shadow:0 1px 0 #fff}
+.alb-fig.v-transparente.si .alb-marco{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 3px rgba(90,140,190,.6),0 6px 14px rgba(40,80,120,.3)}
+.alb-fig.v-transparente.si .alb-marco img,.alb-ficha-img.est-transparente img{opacity:.78;filter:brightness(1.25) saturate(.9)}
+.alb-fig.v-transparente.si .alb-marco::after,.alb-ficha-img.est-transparente::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(120deg,transparent 35%,rgba(255,255,255,.75) 47%,transparent 55%);background-size:300% 300%;animation:alb-holo 5s ease-in-out infinite}
+.alb-cintas button.est-metal{background:linear-gradient(135deg,#eef1f6,#8d96a3);color:#1b0b10;font-size:11px}
+.alb-cintas button.est-relieve{background:linear-gradient(135deg,#d9bf8e,#8a6230);color:#2a1206}
+.alb-cintas button.est-fluorescente{background:#0b1f0e;color:#62ff8e;box-shadow:0 0 8px rgba(80,255,120,.7)}
+.alb-cintas button.est-transparente{background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(160,200,235,.6));color:#2d5a80}
+.alb-caps li[class^="est-"] .cn{font-family:Cinzel,serif;color:#596270}
+
+/* ===== El Salón del Homenaje (cromos de los 80) ===== */
+.alb-pag.homenaje{background:
+  linear-gradient(180deg,rgba(255,255,255,0) 55%,rgba(255,60,180,.22) 56%,transparent 60%),
+  repeating-linear-gradient(90deg,rgba(255,80,200,.35) 0 1px,transparent 1px 34px) bottom/100% 42% no-repeat,
+  repeating-linear-gradient(0deg,rgba(255,80,200,.35) 0 1px,transparent 1px 16px) bottom/100% 42% no-repeat,
+  radial-gradient(60% 40% at 50% 58%,#ffb347 0,#ff5e7e 35%,rgba(120,30,140,0) 70%),
+  linear-gradient(180deg,#1a0633,#3b0b5c 55%,#12042a)}
+.alb-pag.homenaje::before{border-color:rgba(255,215,90,.55)}
+.alb-pag.homenaje .alb-capcab .cn{color:#ffe14a;letter-spacing:3px}
+.alb-pag.homenaje .alb-capcab h4{font-size:clamp(18px,2.2vw,26px);background:linear-gradient(90deg,#ff3cac,#ffd24a,#3cf2ff,#b45cff,#ff3cac);background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:alb-arco 4s linear infinite;filter:drop-shadow(0 2px 0 #2a0a3a)}
+.alb-pag.homenaje .alb-capcab small{color:#ffd9f2}
+.alb-pag.homenaje .alb-nom{color:#fff3b0;text-shadow:0 1px 2px #000}
+@keyframes alb-arco{to{background-position:300% 0}}
+.alb-fig.homenaje .alb-marco{border-radius:10px;isolation:isolate}
+.alb-fig.homenaje.si .alb-marco{box-shadow:0 0 0 3px #e9edf2,0 0 0 5px #ff3cac,0 0 22px rgba(255,90,200,.8);animation:alb-borde 3s linear infinite}
+.alb-fig.homenaje.si .alb-marco img,.alb-ficha-img.homenaje img{filter:saturate(1.5) contrast(1.1)}
+.alb-fig.homenaje.si .alb-marco::after,.alb-ficha-img.homenaje::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.6;
+  background:
+    radial-gradient(circle,#fff 0 1px,transparent 1.6px) 0 0/9px 9px,
+    radial-gradient(circle,#ffe14a 0 1px,transparent 1.6px) 4px 5px/11px 11px,
+    radial-gradient(circle,#3cf2ff 0 1px,transparent 1.6px) 2px 7px/13px 13px,
+    linear-gradient(115deg,transparent 35%,rgba(255,255,255,.7) 48%,transparent 58%);
+  background-size:14px 14px,17px 17px,21px 21px,300% 300%;animation:alb-glitter 1.6s steps(4) infinite,alb-holo 3.5s ease-in-out infinite}
+.alb-fig.homenaje.no .alb-marco img{filter:grayscale(1) brightness(.25) blur(1.2px)}
+.alb-fig.homenaje .alb-falta{color:#ffe14a;text-shadow:0 0 8px #ff3cac}
+.alb-sellos i.hm.on{color:#3a0a2a;background:linear-gradient(135deg,#ffe14a,#ff3cac);border-color:#7a1050;box-shadow:0 0 6px rgba(255,90,200,.9)}
+@keyframes alb-borde{0%,100%{box-shadow:0 0 0 3px #e9edf2,0 0 0 5px #ff3cac,0 0 18px rgba(255,60,172,.8)}33%{box-shadow:0 0 0 3px #e9edf2,0 0 0 5px #ffd24a,0 0 24px rgba(255,210,74,.8)}66%{box-shadow:0 0 0 3px #e9edf2,0 0 0 5px #3cf2ff,0 0 24px rgba(60,242,255,.8)}}
+@keyframes alb-glitter{0%{opacity:.65}50%{opacity:.3}100%{opacity:.7}}
+.alb-cintas button.homenaje{background:linear-gradient(135deg,#ff3cac,#ffd24a 50%,#3cf2ff);color:#2a0a3a;font-size:15px;box-shadow:0 0 10px rgba(255,90,200,.7)}
+.alb-caps li.homenaje .cn{color:#d4148a}
+.alb-ficha-img.homenaje{box-shadow:0 0 0 4px #e9edf2,0 0 0 7px #ff3cac,0 0 34px rgba(255,90,200,.7);animation:alb-borde 3s linear infinite}
+@media (prefers-reduced-motion:reduce){.alb-pag.homenaje .alb-capcab h4,.alb-fig.homenaje .alb-marco,.alb-fig.homenaje .alb-marco::after,.alb-ficha-img.homenaje,.alb-fig.v-fluorescente .alb-marco,[class*="est-"]::after{animation:none}}

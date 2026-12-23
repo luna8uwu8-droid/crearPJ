@@ -19,9 +19,19 @@ const NUMEROS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 // Secciones aparte para las versiones especiales de cada carta (después de los capítulos comunes).
 const SECCION_SHINY = { id: 'shiny', titulo: 'Bóveda de los Destellos', sub: 'La versión Shiny de cada carta: brillan con luz propia', num: '✧', clase: 'shiny' };
 const SECCION_MITICA = { id: 'miticas', titulo: 'Salón de las Míticas', sub: 'Cartas llevadas a la rareza máxima por evolución · no hacen falta para la medalla', num: 'M', clase: 'mitica', extra: true };
-const VARIANTE = { normal: 'Versión normal', shiny: 'Versión Shiny', mitica: 'Versión Mítica' };
-// ¿Tiene esta figurita? Normal = tiene la carta en cualquier versión; Shiny y Mítica, esa versión.
-const tiene = (c) => (c.var === 'shiny' ? c.shiny > 0 : c.var === 'mitica' ? (c.mitica || 0) > 0 : c.normal > 0 || c.shiny > 0);
+// Estilos visuales especiales (23/12/2026): cada carta + estilo existe una sola vez en todo el juego.
+const SECCIONES_ESTILO = [
+  { id: 'est:metal', estilo: 'metal', titulo: 'La Forja de los Espejos', sub: 'Acabado metálico tipo espejo: plata, oro, azul o rojo · cada una existe una sola vez en el juego', num: 'Fe', clase: 'est-metal', extra: true, pref: 'Fe' },
+  { id: 'est:relieve', estilo: 'relieve', titulo: 'Galería del Relieve', sub: 'Marcos y figuras que se levantan al tacto · cada una existe una sola vez en el juego', num: 'R', clase: 'est-relieve', extra: true, pref: 'R' },
+  { id: 'est:fluorescente', estilo: 'fluorescente', titulo: 'La Cripta Fluorescente', sub: 'Absorben la luz y brillan en la oscuridad · cada una existe una sola vez en el juego', num: 'F', clase: 'est-fluorescente', extra: true, pref: 'F' },
+  { id: 'est:transparente', estilo: 'transparente', titulo: 'La Vitrina de Acetato', sub: 'Transparentes como el vidrio · cada una existe una sola vez en el juego', num: 'T', clase: 'est-transparente', extra: true, pref: 'T' },
+];
+const ESTILOS = SECCIONES_ESTILO.map((e) => e.estilo);
+const SECCION_HOMENAJE = { titulo: 'El Salón del Homenaje', sub: 'Cromos brillantes de los años 80 · Legendarias que salen con 0,02 % en cualquier sobre y se pueden repetir', num: '★', clase: 'homenaje', especial: true };
+const VARIANTE = { normal: 'Versión normal', shiny: 'Versión Shiny', mitica: 'Versión Mítica', metal: 'Versión Metal', relieve: 'Versión Relieve', fluorescente: 'Versión Fluorescente', transparente: 'Versión Transparente' };
+// ¿Tiene esta figurita? Normal = tiene la carta en cualquier versión; Shiny, Mítica y los estilos, esa versión.
+const tiene = (c) => (c.var === 'shiny' ? c.shiny > 0 : c.var === 'mitica' ? (c.mitica || 0) > 0
+  : ESTILOS.includes(c.var) ? (c.estilos?.[c.var] || 0) > 0 : c.normal > 0 || c.shiny > 0);
 const tieneCarta = (c) => c.normal > 0 || c.shiny > 0;
 
 let lc = null;
@@ -148,6 +158,10 @@ function cartasOrdenadas() {
   for (const c of normales) if (c.shiny_posible) out.push({ ...c, var: 'shiny', key: 'shiny:' + c.id, cap: 'shiny', n: ++n });
   let m = 0;
   for (const c of normales) if (c.mitica_posible ?? [0, 3].includes(+c.tipo)) out.push({ ...c, var: 'mitica', key: 'mitica:' + c.id, cap: 'miticas', n: null, m: ++m });
+  for (const sec of SECCIONES_ESTILO) {
+    let k = 0;
+    for (const c of normales) out.push({ ...c, var: sec.estilo, key: sec.estilo + ':' + c.id, cap: sec.id, n: null, pref: sec.pref, k: ++k });
+  }
   const eds = st.album?.ediciones || [];
   for (const e of eds) {
     const lista = todas.filter((c) => c.edicion === e.id).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
@@ -158,9 +172,10 @@ function cartasOrdenadas() {
 
 function capitulos() {
   const caps = CAPITULOS.map((c, i) => ({ ...c, num: NUMEROS[i] }));
-  caps.push(SECCION_SHINY, SECCION_MITICA);
+  caps.push(SECCION_SHINY, SECCION_MITICA, ...SECCIONES_ESTILO);
   for (const e of st.album?.ediciones || []) {
     if ((st.album?.cartas || []).some((c) => c.edicion === e.id)) {
+      if (e.id === 'homenaje') { caps.push({ id: 'ed:' + e.id, ...SECCION_HOMENAJE }); continue; }
       caps.push({ id: 'ed:' + e.id, titulo: `Páginas del ${e.nombre === 'Navidad' ? 'Solsticio' : e.nombre}`, sub: `Edición limitada ${e.nombre}: no hace falta para completar el álbum`, especial: true, num: '✦' });
     }
   }
@@ -206,7 +221,8 @@ function progreso() {
   const shinyTotal = base.filter((c) => c.shiny_posible).length;
   const mitBase = base.filter((c) => c.mitica_posible ?? [0, 3].includes(+c.tipo));
   const mitica = mitBase.filter((c) => (c.mitica || 0) > 0).length;
-  return { normal, shiny, total: base.length, shinyTotal, mitica, miticaTotal: mitBase.length, fig: normal + shiny, figTotal: base.length + shinyTotal };
+  const estilos = base.reduce((t, c) => t + ESTILOS.filter((e) => (c.estilos?.[e] || 0) > 0).length, 0);
+  return { normal, shiny, total: base.length, shinyTotal, mitica, miticaTotal: mitBase.length, estilos, estilosTotal: base.length * ESTILOS.length, fig: normal + shiny, figTotal: base.length + shinyTotal };
 }
 
 // --------------------------------------------------------------- dibujo de páginas
@@ -214,10 +230,14 @@ function htmlFigurita(c) {
   const tengo = tiene(c);
   const v = c.var || 'normal';
   // En los capítulos comunes la figurita es la carta; el brillo Shiny y el aura Mítica van en sus secciones.
-  const cls = ['alb-fig', `v-${v}`, tengo ? 'si' : 'no', v === 'shiny' && tengo ? 'shiny' : '', `r${v === 'mitica' ? 4 : c.rareza}`].join(' ');
-  const marca = c.n ? '#' + String(c.n).padStart(3, '0') : c.m ? 'M' + String(c.m).padStart(2, '0') : '✦';
+  const homenaje = c.edicion === 'homenaje';
+  const cls = ['alb-fig', `v-${v}`, tengo ? 'si' : 'no', v === 'shiny' && tengo ? 'shiny' : '', homenaje ? 'homenaje' : '', `r${v === 'mitica' ? 4 : c.rareza}`].join(' ');
+  const marca = c.n ? '#' + String(c.n).padStart(3, '0') : c.pref ? c.pref + String(c.k).padStart(3, '0') : c.m ? 'M' + String(c.m).padStart(2, '0') : homenaje ? '★' : '✦';
+  const sec = SECCIONES_ESTILO.find((x) => x.estilo === v);
   const sello = v === 'shiny' ? `<i class="sh ${tengo ? 'on' : ''}" title="${VARIANTE.shiny}">S</i>`
     : v === 'mitica' ? `<i class="mt ${tengo ? 'on' : ''}" title="${VARIANTE.mitica}">M</i>`
+    : sec ? `<i class="es ${tengo ? 'on' : ''}" title="${VARIANTE[v]}">${sec.pref}</i>`
+    : homenaje ? `<i class="hm ${tengo ? 'on' : ''}" title="Homenaje">★</i>`
     : `<i class="${tengo ? 'on' : ''}" title="${VARIANTE.normal}">N</i>`;
   return `<button type="button" class="${cls}" data-carta="${esc(c.key || 'normal:' + c.id)}" aria-label="${esc(c.nombre)} · ${VARIANTE[v]}${tengo ? '' : ' (te falta)'}">
     <span class="alb-marco">
@@ -246,7 +266,7 @@ function htmlPagina(p, lado) {
       <h4>Índice de las Crónicas</h4>
       <p class="alb-dueno">Grimorio de <b>${esc(st.album?.nombre || 'aventurero')}</b></p>
       <div class="alb-barras">
-        ${barra('Cartas', g.normal, g.total)}${barra('Shiny', g.shiny, g.shinyTotal, false, 'sh')}${barra('Míticas', g.mitica, g.miticaTotal, false, 'mt')}${barra('Figuritas', g.fig, g.figTotal, true)}
+        ${barra('Cartas', g.normal, g.total)}${barra('Shiny', g.shiny, g.shinyTotal, false, 'sh')}${barra('Míticas', g.mitica, g.miticaTotal, false, 'mt')}${barra('Estilos únicos', g.estilos, g.estilosTotal, false, 'es')}${barra('Figuritas', g.fig, g.figTotal, true)}
       </div>
       <ol class="alb-caps">${caps.map((c) => {
         const cs = todos.filter((x) => x.cap === c.id);
@@ -405,18 +425,23 @@ function abrirFicha(key) {
     ? (tengo ? '¡Brilla en tu colección!' : tieneCarta(c) ? 'Ya tenés la carta: te falta conseguirla en Shiny (sale en los sobres o por intercambio).' : 'Todavía no tenés esta carta en ninguna versión.')
     : v === 'mitica'
       ? (tengo ? '¡La llevaste a la rareza máxima!' : 'Se consigue en el juego: juntá copias iguales de esta carta y evolucionala hasta Mítica. No hace falta para la medalla de Coleccionista.')
-      : (tengo ? '¡Figurita pegada!' : 'Todavía no la tenés: puede salir en los sobres o conseguirla en un intercambio.');
+      : ESTILOS.includes(v)
+        ? (tengo ? '¡Es tuya! Esta versión existe una sola vez en todo el juego.' : 'Cada carta de un sobre tiene 0,02 % de salir con un estilo especial, y cada carta + estilo existe una sola vez en el juego. Si alguien ya la tiene, solo se consigue por intercambio. No hace falta para la medalla.')
+        : c.edicion === 'homenaje'
+          ? (tengo ? '¡Un cromo Homenaje brilla en tu colección!' : 'Las cartas Homenaje salen con 0,02 % de probabilidad en cualquier carta de cualquier sobre. Se pueden repetir.')
+          : (tengo ? '¡Figurita pegada!' : 'Todavía no la tenés: puede salir en los sobres o conseguirla en un intercambio.');
   modal.innerHTML = `<div class="alb-ficha v-${v}" role="dialog" aria-modal="true" aria-label="${esc(c.nombre)} · ${VARIANTE[v]}">
     <button type="button" class="alb-x" id="alb-x" aria-label="Cerrar">×</button>
-    <div class="alb-ficha-img ${tengo ? '' : 'no'} ${v === 'shiny' && tengo ? 'shiny' : ''} ${v === 'mitica' && tengo ? 'mitica' : ''}"><img src="${IMG(c.id)}" alt="${esc(c.nombre)}" onerror="this.style.display='none'" /></div>
+    <div class="alb-ficha-img ${tengo ? '' : 'no'} ${v === 'shiny' && tengo ? 'shiny' : ''} ${v === 'mitica' && tengo ? 'mitica' : ''} ${ESTILOS.includes(v) && tengo ? 'est-' + v : ''} ${c.edicion === 'homenaje' ? 'homenaje' : ''}"><img src="${IMG(c.id)}" alt="${esc(c.nombre)}" onerror="this.style.display='none'" /></div>
     <div class="alb-ficha-txt">
-      <p class="eyebrow">${c.n ? 'Figurita #' + String(c.n).padStart(3, '0') : c.m ? 'Mítica M' + String(c.m).padStart(2, '0') : 'Edición limitada'} · ${VARIANTE[v]}</p>
+      <p class="eyebrow">${c.n ? 'Figurita #' + String(c.n).padStart(3, '0') : c.pref ? 'Estilo único ' + c.pref + String(c.k).padStart(3, '0') : c.m ? 'Mítica M' + String(c.m).padStart(2, '0') : c.edicion === 'homenaje' ? 'Homenaje' : 'Edición limitada'} · ${VARIANTE[v]}</p>
       <h4>${esc(c.nombre)}</h4>
       <p class="alb-tags"><span class="r r${v === 'mitica' ? 4 : c.rareza}">${RAREZAS[v === 'mitica' ? 4 : c.rareza] || ''}</span><span>${TIPOS[c.tipo] || ''}</span></p>
       <ul class="alb-cuantas">
         <li class="${c.normal > 0 ? 'on' : ''}"><b>${num(c.normal)}</b> en versión normal</li>
         ${c.shiny_posible ? `<li class="sh ${c.shiny > 0 ? 'on' : ''}"><b>${num(c.shiny)}</b> en versión Shiny</li>` : '<li>Esta carta no tiene versión Shiny</li>'}
         ${(c.mitica_posible ?? [0, 3].includes(+c.tipo)) ? `<li class="mt ${(c.mitica || 0) > 0 ? 'on' : ''}"><b>${num(c.mitica || 0)}</b> en versión Mítica</li>` : ''}
+        ${ESTILOS.filter((e) => (c.estilos?.[e] || 0) > 0).map((e) => `<li class="es on"><b>${num(c.estilos[e])}</b> en ${VARIANTE[e].toLowerCase()}</li>`).join('')}
       </ul>
       <p class="alb-pista">${pista}</p>
     </div></div>`;
