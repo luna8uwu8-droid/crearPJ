@@ -4,24 +4,24 @@
 		{
 			"parts": [
 				{
-					"sha256": "8fcb86128821b8be78bae032b7bbe86dea34b500c1ed22db4da4dabdfd556f09",
+					"sha256": "937ab33aa96f06b37831067a990a681e6243e5e42a1ce5da850e5eeab2a3838e",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.4/MaledictaTCG-0.9.4.exe.001"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.5/MaledictaTCG-0.9.5.exe.001"
 				},
 				{
-					"sha256": "1bb21bc2765f9cfcafa3aed4bee6a92bd6f92308f0c0be0c17b4e031159f9ed2",
+					"sha256": "973e5c70b7e13979db49040c2fa6901e51134ecda97c2bd28592e328c209bd1b",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.4/MaledictaTCG-0.9.4.exe.002"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.5/MaledictaTCG-0.9.5.exe.002"
 				},
 				{
-					"sha256": "447797e9533d8c412d358f9b99ed728caf02c162bb8c9806c73d2ab5510ad6d9",
-					"size": 44071680,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.4/MaledictaTCG-0.9.4.exe.003"
+					"sha256": "8ecfea7ad215804ebffecbc5017e862556f9a15af03159c24fff9fa4865950cc",
+					"size": 44072480,
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.5/MaledictaTCG-0.9.5.exe.003"
 				}
 			],
 			"path": "MaledictaTCG.exe",
-			"sha256": "ecf58fc96e64707cf8b18582ba5559bed8ebd914b77373c667fd03830d80c27d",
-			"size": 243301120
+			"sha256": "deeecd238cd90f18089157d0a17ceac2520f883239399bddf259f4c81061d261",
+			"size": 243301920
 		}
 	],
 	"game": "Maledicta TCG",
@@ -48,9 +48,9 @@
 		"version": "0.1.0-beta.8"
 	},
 	"minimum_launcher_version": "0.1.0-beta.2",
-	"notes": "Versión 0.9.4: tablero de 6×7 en todos los combates (una columna más de cada lado), nueva barra de acciones en combate (habilidades, atacar y vender siempre a mano) y modo PRÁCTICA 2 VS 2 por código de sala, con chat.",
-	"published_at": "2026-12-23T10:55:21Z",
+	"notes": "Versión 0.9.5: menú principal más prolijo. Oro, Lunas y Llaves en columna (ya no tapan los botones), el ícono de la llave se ve, AMIGOS pasó arriba de tu usuario y el botón IR A LA TIENDA de la promo se lee mejor.",
+	"published_at": "2026-12-23T11:14:10Z",
 	"schema": 1,
-	"sequence": 1798023321,
-	"version": "0.9.4"
+	"sequence": 1798024450,
+	"version": "0.9.5"
 }
