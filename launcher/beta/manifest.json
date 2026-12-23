@@ -4,24 +4,24 @@
 		{
 			"parts": [
 				{
-					"sha256": "70945c2fe985ec691c077341c7c950c1b15468e1dc1c8059b6833e013c077fde",
+					"sha256": "a1fb76735412b3525324af4413ae601535c7c4374d88bbe6ea213338099e4aab",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.10/MaledictaTCG-0.9.10.exe.001"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.11/MaledictaTCG-0.9.11.exe.001"
 				},
 				{
-					"sha256": "f550c1481ee1d4375251e22f1bc498fe4d6d936656ae12734caefa90a7f13c3e",
+					"sha256": "c57e371ff1c84a76c5425797fc51ced1f11bec65be0b3452b1b5547eac2751c3",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.10/MaledictaTCG-0.9.10.exe.002"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.11/MaledictaTCG-0.9.11.exe.002"
 				},
 				{
-					"sha256": "13c9dae71528db20a0bf635be399ed2c7042deede27d7cdf3adb2151e646a962",
-					"size": 44102392,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.10/MaledictaTCG-0.9.10.exe.003"
+					"sha256": "9b784f5a99b1873c10f7cf557e2c5a48c3c3c215419b7a107d2c948ceb53794f",
+					"size": 44106648,
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.11/MaledictaTCG-0.9.11.exe.003"
 				}
 			],
 			"path": "MaledictaTCG.exe",
-			"sha256": "0105d4ac83fa33bbdc7ed7111df594156df20fce4c9ef76c8544a7df779fef74",
-			"size": 243331832
+			"sha256": "c0cb7632911b7cd00b0821e49134bbb54e76e1700c18166dfe5a8269acd8eb78",
+			"size": 243336088
 		}
 	],
 	"game": "Maledicta TCG",
@@ -48,9 +48,9 @@
 		"version": "0.1.0-beta.9"
 	},
 	"minimum_launcher_version": "0.1.0-beta.2",
-	"notes": "Versión 0.9.10: al terminar una partida Ranked (también contra el bot Ranked) volvés al Lobby en lugar de Combate contra bots.",
-	"published_at": "2026-12-23T13:29:17Z",
+	"notes": "Versión 0.9.11: desde AMIGOS ahora podés invitar a una partida amistosa, a intercambiar cartas o a un evento abierto. Y en todos los chats, después de mandar un mensaje con Enter seguís escribiendo sin hacer clic.",
+	"published_at": "2026-12-23T14:08:18Z",
 	"schema": 1,
-	"sequence": 1798032557,
-	"version": "0.9.10"
+	"sequence": 1798034898,
+	"version": "0.9.11"
 }
