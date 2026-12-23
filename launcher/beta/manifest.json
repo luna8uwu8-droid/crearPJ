@@ -4,24 +4,24 @@
 		{
 			"parts": [
 				{
-					"sha256": "1fe928b3a7dd38150720be986e5d385c96ae7bacf33c12c317150d1e346f7682",
+					"sha256": "a61efc9c54b26d06544e13b882b77d1e6d95313e7908226d5f773bd6e1746def",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.9/MaledictaTCG-0.8.9.exe.001"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.0/MaledictaTCG-0.9.0.exe.001"
 				},
 				{
-					"sha256": "3d3c2f3a74120bc351ebc5afab251b8b756d3e6bcd52e1933f2fb49faa498339",
+					"sha256": "0294778256b69fa10213633a347a0ddff64086d221bf690a75258b0ce1e40a4e",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.9/MaledictaTCG-0.8.9.exe.002"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.0/MaledictaTCG-0.9.0.exe.002"
 				},
 				{
-					"sha256": "53a7332681e37ba0aaefe94d27dd3993e4f4284160a4391c5012579425821dd0",
-					"size": 43421912,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.8.9/MaledictaTCG-0.8.9.exe.003"
+					"sha256": "beaa47cba2a0aa6e55f8c1189f6eb8ca59ba65aa941ef0fd2849a3593a339c60",
+					"size": 43494928,
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.0/MaledictaTCG-0.9.0.exe.003"
 				}
 			],
 			"path": "MaledictaTCG.exe",
-			"sha256": "829320a1cd097ccc75394b54c8e93b62a873705f10651e8c86e3b1164227191d",
-			"size": 242651352
+			"sha256": "e35be22384c7831fb3e2e2729766ff9c6914448f672ebe785cdfbc63b72dc4e5",
+			"size": 242724368
 		}
 	],
 	"game": "Maledicta TCG",
@@ -48,9 +48,9 @@
 		"version": "0.1.0-beta.8"
 	},
 	"minimum_launcher_version": "0.1.0-beta.2",
-	"notes": "Versión 0.8.9: nueva escala de coste. Las cartas con más de 750 de vida cuestan 6 de maná, más de 900 cuestan 7 y más de 1000 cuestan 8.",
-	"published_at": "2026-12-23T00:39:32Z",
+	"notes": "Versión 0.9.0: ¡llegan los AMIGOS! Agregá jugadores por su nombre, mirá quién está conectado y chateá en privado aunque estés en otra pantalla. Tocá el botón AMIGOS del menú.",
+	"published_at": "2026-12-23T02:34:05Z",
 	"schema": 1,
-	"sequence": 1797986372,
-	"version": "0.8.9"
+	"sequence": 1797993245,
+	"version": "0.9.0"
 }
