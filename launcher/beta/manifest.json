@@ -4,24 +4,24 @@
 		{
 			"parts": [
 				{
-					"sha256": "24eea51569d46a229756e8e9dd29319e23d075cc25fd4b48e5513a615af1649b",
+					"sha256": "8fcb86128821b8be78bae032b7bbe86dea34b500c1ed22db4da4dabdfd556f09",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.2/MaledictaTCG-0.9.2.exe.001"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.4/MaledictaTCG-0.9.4.exe.001"
 				},
 				{
-					"sha256": "c3e173c8d96d95ecf9f2d86f607f6a3d82c9c3c86804e7f47efe4e5ae246a26a",
+					"sha256": "1bb21bc2765f9cfcafa3aed4bee6a92bd6f92308f0c0be0c17b4e031159f9ed2",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.2/MaledictaTCG-0.9.2.exe.002"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.4/MaledictaTCG-0.9.4.exe.002"
 				},
 				{
-					"sha256": "9b03228c20957bba9c861032d4399eafeb57e9f82115d2c18e82c593d517ebcf",
-					"size": 44048432,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.2/MaledictaTCG-0.9.2.exe.003"
+					"sha256": "447797e9533d8c412d358f9b99ed728caf02c162bb8c9806c73d2ab5510ad6d9",
+					"size": 44071680,
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.4/MaledictaTCG-0.9.4.exe.003"
 				}
 			],
 			"path": "MaledictaTCG.exe",
-			"sha256": "0fb6814f7e588f1df2ca0f12aea018c0ea4d63e9a30df6e167dc8f734e7192e4",
-			"size": 243277872
+			"sha256": "ecf58fc96e64707cf8b18582ba5559bed8ebd914b77373c667fd03830d80c27d",
+			"size": 243301120
 		}
 	],
 	"game": "Maledicta TCG",
@@ -48,9 +48,9 @@
 		"version": "0.1.0-beta.8"
 	},
 	"minimum_launcher_version": "0.1.0-beta.2",
-	"notes": "Versión 0.9.2: intercambio renovado. Chat dentro del intercambio para negociar, arriba ves tus Lunas, sobres, cajas y cartas, poner o sacar cartas es instantáneo, y las invitaciones a intercambiar o combatir aparecen en cualquier pantalla.",
-	"published_at": "2026-12-23T03:27:45Z",
+	"notes": "Versión 0.9.4: tablero de 6×7 en todos los combates (una columna más de cada lado), nueva barra de acciones en combate (habilidades, atacar y vender siempre a mano) y modo PRÁCTICA 2 VS 2 por código de sala, con chat.",
+	"published_at": "2026-12-23T10:55:21Z",
 	"schema": 1,
-	"sequence": 1797996465,
-	"version": "0.9.2"
+	"sequence": 1798023321,
+	"version": "0.9.4"
 }
