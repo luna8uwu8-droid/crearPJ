@@ -4,24 +4,24 @@
 		{
 			"parts": [
 				{
-					"sha256": "28c7a76e7a2c7fd3348cd18574aaa449b23b945c5e88d02305430a14983b977d",
+					"sha256": "7fc5407b411ca6be6df47baf7f1233672bd4d94398a0c96fce562661da374e17",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.6/MaledictaTCG-0.9.6.exe.001"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.7/MaledictaTCG-0.9.7.exe.001"
 				},
 				{
-					"sha256": "b70419057e88ec91e41394f88608a56495e2bc63c1b24b6679c7124dc6d6e571",
+					"sha256": "66d6fe7d2a1aebae31bd77b58ac9259afa293c4dcd6b9d1612fca1893414bd02",
 					"size": 99614720,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.6/MaledictaTCG-0.9.6.exe.002"
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.7/MaledictaTCG-0.9.7.exe.002"
 				},
 				{
-					"sha256": "b17a0e2e07f706c8cd087b24e6c3c32499f62bdc4d86424265c7d7ce09642004",
-					"size": 44088464,
-					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.6/MaledictaTCG-0.9.6.exe.003"
+					"sha256": "f802b17aca95d86f6950178bc514ad2fecc82c4a911a000b5c2aebd17bfa5929",
+					"size": 44088368,
+					"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/juego/0.9.7/MaledictaTCG-0.9.7.exe.003"
 				}
 			],
 			"path": "MaledictaTCG.exe",
-			"sha256": "de0e8f11b0e4a530e3c397102c1a329446626f12284cc86c5a1ea69594ad5e07",
-			"size": 243317904
+			"sha256": "0db0f4296f46aeb801953a75c0caf18fa383636848f02ad8eee969db53a00558",
+			"size": 243317808
 		}
 	],
 	"game": "Maledicta TCG",
@@ -30,27 +30,27 @@
 			{
 				"parts": [
 					{
-						"sha256": "49f91f4d9d831776ead3b787064a263c4710286d55673f8ebe62e2d413b98ec0",
+						"sha256": "a1be1123dcdffa03b96ee95c5dc64c78dff54be03ef5492cd18df73dbe3b5384",
 						"size": 99614720,
-						"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/launcher/0.1.0-beta.8/MaledictaLauncher-0.1.0-beta.8.exe.001"
+						"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/launcher/0.1.0-beta.9/MaledictaLauncher-0.1.0-beta.9.exe.001"
 					},
 					{
-						"sha256": "c13c5a7de19ad963cd65f45be7d7bac8960e9abf03dfa2cecce4a8a29a863748",
-						"size": 10085728,
-						"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/launcher/0.1.0-beta.8/MaledictaLauncher-0.1.0-beta.8.exe.002"
+						"sha256": "14c9ef6380f615e2d7445cf4f7e06b519cde4b48cd469ba45b5869eddafbf920",
+						"size": 10086144,
+						"url": "https://raw.githubusercontent.com/luna8uwu8-droid/crearPJ/descargas-beta/launcher/0.1.0-beta.9/MaledictaLauncher-0.1.0-beta.9.exe.002"
 					}
 				],
 				"path": "MaledictaLauncher.exe",
-				"sha256": "033b51a91a8a6081229e00896392f7707708829f84beaa5c9f6eede85081ebad",
-				"size": 109700448
+				"sha256": "cd2b13f8ac0a52cbd2ec3cb657714b2a62e44bd821e8facf1211c7546e2eb2de",
+				"size": 109700864
 			}
 		],
-		"version": "0.1.0-beta.8"
+		"version": "0.1.0-beta.9"
 	},
 	"minimum_launcher_version": "0.1.0-beta.2",
-	"notes": "Versión 0.9.6: nuevo diseño del LOBBY. Panel JUGAR con modos por categoría, chat general con fotos, jugadores conectados a un toque, invitaciones, partidas en vivo para mirar y avisos de los eventos abiertos.",
-	"published_at": "2026-12-23T11:41:02Z",
+	"notes": "Versión 0.9.7: el tablero ahora es de 4 filas × 6 columnas por jugador, en la partida de práctica ya se pueden vender cartas por maná (el chat no tapa la mano) y el launcher se va a segundo plano mientras jugás y vuelve a aparecer al cerrar el juego.",
+	"published_at": "2026-12-23T12:09:28Z",
 	"schema": 1,
-	"sequence": 1798026062,
-	"version": "0.9.6"
+	"sequence": 1798027768,
+	"version": "0.9.7"
 }
