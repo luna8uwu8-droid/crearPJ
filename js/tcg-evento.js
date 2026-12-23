@@ -51,13 +51,12 @@ function dibujar() {
   const pct = Math.round((+e.prob || 0) * 1000) / 10;
   const cartas = CARTAS[e.id] || [];
   caja.dataset.edicion = e.id;
+  const detAbierto = !!caja.querySelector('.ev-detalles')?.open;
   caja.innerHTML = `
     <div class="te-nieve" aria-hidden="true"></div>
     <div class="te-texto">
       <p class="eyebrow">Edición especial · por tiempo limitado</p>
       <h3>Edición ${esc(e.nombre)}</h3>
-      <p>Llegaron ${cartas.length ? `<b>${cartas.length} cartas Épicas</b>` : 'cartas especiales'} con marco navideño y nieve animada.
-        Cada carta de <b>cualquier sobre</b> tiene <b>${String(pct).replace('.', ',')} %</b> de probabilidad de ser una de ellas.</p>
       <div class="te-contador" role="timer" aria-label="Tiempo restante">
         <span class="te-lbl">Termina en</span>
         <span class="te-num"><b id="te-d">–</b><small>días</small></span>
@@ -65,11 +64,16 @@ function dibujar() {
         <span class="te-num"><b id="te-m">–</b><small>min</small></span>
         <span class="te-num"><b id="te-s">–</b><small>seg</small></span>
       </div>
+      <details class="ev-detalles"><summary><span>Ver qué trae la edición</span><i aria-hidden="true">▾</i></summary>
+      <p>Llegaron ${cartas.length ? `<b>${cartas.length} cartas Épicas</b>` : 'cartas especiales'} con marco navideño y nieve animada.
+        Cada carta de <b>cualquier sobre</b> tiene <b>${String(pct).replace('.', ',')} %</b> de probabilidad de ser una de ellas.</p>
       <p class="te-fin">Hasta el ${esc(fechaLarga(fin))} (hora de Argentina). Después ya no salen en los sobres; las que tengas son tuyas para siempre.</p>
+      </details>
     </div>
     ${cartas.length ? `<div class="te-cartas">${cartas.map(([id, nombre], i) => `
       <img src="./tcg-navidad/${id}.webp" alt="${esc(nombre)}" title="${esc(nombre)}" loading="lazy" style="--r:${(i - 2) * 6}deg;--y:${Math.abs(i - 2) * 10}px;--z:${5 - Math.abs(i - 2)}" />`).join('')}</div>` : ''}
   `;
+  if (detAbierto) caja.querySelector('.ev-detalles').open = true;
   caja.hidden = false;
   tick();
 }

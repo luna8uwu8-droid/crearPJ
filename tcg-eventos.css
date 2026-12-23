@@ -1,0 +1,159 @@
+/* Maledicta TCG · cartelera compacta de eventos (22/12/2026).
+   Cada evento es una tarjeta corta (título, estado y contador); la historia, los horarios y los premios
+   quedan dentro de "Ver historia…". Al abrirla, la tarjeta ocupa todo el ancho para leer cómodo. */
+
+.tcg-eventos { margin: 18px 0 10px; }
+.tcg-eventos:not(:has(.tcg-eventos-grilla > section:not([hidden]))) { display: none; }
+
+.tcg-eventos-cab {
+  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  margin: 0 2px 10px;
+}
+.tcg-eventos-cab .eyebrow { margin: 0; }
+.tcg-eventos-cab span { font-size: 13px; color: var(--soft, #a1828e); }
+
+.tcg-eventos-grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 12px;
+  align-items: start;
+  grid-auto-flow: row dense;
+}
+
+/* --- Tarjeta compacta (vale para los tres carteles) --- */
+.tcg-eventos .tcg-liche,
+.tcg-eventos .tcg-tierra,
+.tcg-eventos .tcg-evento {
+  margin: 0;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  gap: 10px;
+  align-items: start;
+  padding: 16px 16px 14px 18px;
+  border-radius: var(--radius-md, 18px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+.tcg-eventos .tcg-liche:hover,
+.tcg-eventos .tcg-tierra:hover,
+.tcg-eventos .tcg-evento:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+}
+
+/* Al abrir los detalles, la tarjeta se estira a todo el ancho de la grilla. */
+.tcg-eventos-grilla > section:has(.ev-detalles[open]) {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) 170px;
+}
+
+.tcg-eventos .tl-texto,
+.tcg-eventos .tt-texto,
+.tcg-eventos .te-texto { padding-bottom: 0; }
+
+.tcg-eventos .tcg-liche .eyebrow,
+.tcg-eventos .tcg-tierra .eyebrow,
+.tcg-eventos .tcg-evento .eyebrow {
+  margin: 0 0 4px; font-size: 10.5px; letter-spacing: 0.14em; line-height: 1.35;
+}
+.tcg-eventos .tcg-liche h3,
+.tcg-eventos .tcg-tierra h3,
+.tcg-eventos .tcg-evento h3 {
+  margin: 0 0 2px; font-size: clamp(21px, 2vw, 25px); letter-spacing: 0.06em;
+}
+.tcg-eventos .tl-sub,
+.tcg-eventos .tt-sub {
+  margin: 0 0 8px; font-size: 15.5px; line-height: 1.3;
+}
+
+/* Contador compacto */
+.tcg-eventos .tl-contador,
+.tcg-eventos .tt-contador,
+.tcg-eventos .te-contador {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 52px));
+  gap: 5px;
+  margin: 6px 0 8px;
+}
+.tcg-eventos .tl-lbl,
+.tcg-eventos .tt-lbl,
+.tcg-eventos .te-lbl {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 10.5px; letter-spacing: 0.14em;
+}
+.tcg-eventos .tl-num,
+.tcg-eventos .tt-num,
+.tcg-eventos .te-num {
+  min-width: 0; padding: 4px 2px; border-radius: 9px;
+}
+.tcg-eventos .tl-num b,
+.tcg-eventos .tt-num b,
+.tcg-eventos .te-num b { font-size: 18px; }
+.tcg-eventos .tl-num small,
+.tcg-eventos .tt-num small,
+.tcg-eventos .te-num small { font-size: 9px; }
+
+/* Botón "Ver historia, horarios y premios" */
+.tcg-eventos .ev-detalles { margin: 0; }
+.tcg-eventos .ev-detalles > summary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-family: Cinzel, serif; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+  cursor: pointer; list-style: none; user-select: none;
+  opacity: 0.85;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+.tcg-eventos .ev-detalles > summary::-webkit-details-marker { display: none; }
+.tcg-eventos .ev-detalles > summary:hover { opacity: 1; background: rgba(255, 255, 255, 0.06); }
+.tcg-eventos .ev-detalles > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.tcg-eventos .ev-detalles > summary i { font-style: normal; transition: transform 0.25s ease; }
+.tcg-eventos .ev-detalles[open] > summary i { transform: rotate(180deg); }
+.tcg-eventos .ev-detalles[open] > summary span { display: none; }
+.tcg-eventos .ev-detalles[open] > summary::before { content: 'Ocultar detalles'; }
+.tcg-eventos .ev-detalles[open] > :not(summary) { animation: ev-abrir 0.3s ease-out; }
+.tcg-eventos .ev-detalles > p:first-of-type { margin-top: 12px; }
+@keyframes ev-abrir { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+.tcg-eventos .tcg-liche .ev-detalles > summary { color: #8ff0b0; }
+.tcg-eventos .tcg-tierra .ev-detalles > summary { color: #f0c66a; }
+.tcg-eventos .tcg-evento .ev-detalles > summary { color: #bcd2f2; }
+
+/* Retratos chicos a la derecha */
+.tcg-eventos .tl-kaiser,
+.tcg-eventos .tt-rey {
+  min-height: 0; align-self: center; order: 0; padding-bottom: 0;
+}
+.tcg-eventos .tl-kaiser img,
+.tcg-eventos .tt-rey img { width: 100%; max-height: 150px; object-fit: contain; }
+.tcg-eventos .tl-texto, .tcg-eventos .tt-texto { padding-bottom: 0; }
+.tcg-eventos-grilla > section:has(.ev-detalles[open]) .tl-kaiser img,
+.tcg-eventos-grilla > section:has(.ev-detalles[open]) .tt-rey img { max-height: 240px; }
+
+/* Abanico chico de cartas de la edición especial */
+.tcg-eventos .te-cartas { min-height: 0; align-self: center; padding-top: 10px; }
+.tcg-eventos .te-cartas img { width: 48px; margin: 0 -17px; border-radius: 5px; }
+.tcg-eventos-grilla > section:has(.ev-detalles[open]) .te-cartas img { width: 62px; margin: 0 -16px; }
+
+/* Partículas: menos recorrido en tarjetas bajas */
+.tcg-eventos .tl-almas i,
+.tcg-eventos .tt-chispas i { width: 4px; height: 4px; }
+
+@media (max-width: 560px) {
+  .tcg-eventos .tcg-liche,
+  .tcg-eventos .tcg-tierra,
+  .tcg-eventos .tcg-evento,
+  .tcg-eventos-grilla > section:has(.ev-detalles[open]) {
+    grid-template-columns: minmax(0, 1fr) 84px;
+    padding: 14px 12px 12px 14px;
+  }
+  .tcg-eventos .tl-contador,
+  .tcg-eventos .tt-contador,
+  .tcg-eventos .te-contador { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tcg-eventos .ev-detalles[open] > :not(summary) { animation: none; }
+  .tcg-eventos .tcg-liche, .tcg-eventos .tcg-tierra, .tcg-eventos .tcg-evento { transition: none; }
+}

@@ -42,6 +42,7 @@ function dibujar() {
   const abierto = !!ev.abierto;
   const objetivo = abierto ? ev.cierra : ev.abre;
   caja.classList.toggle('abierto', abierto);
+  const detAbierto = !!caja.querySelector('.ev-detalles')?.open;
   caja.innerHTML = `
     <div class="tt-niebla" aria-hidden="true"></div>
     <div class="tt-chispas" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
@@ -49,6 +50,14 @@ function dibujar() {
       <p class="eyebrow">Evento especial · todos contra todos · de 1 a 6 jugadores${ev.prueba ? ' · <span class="tt-prueba">prueba privada</span>' : ''}</p>
       <h3>Tierra de Nadie</h3>
       <p class="tt-sub">Un trono vacío. Un territorio sin ley. Solo uno puede reinar.</p>
+      <div class="tt-contador ${abierto ? 'on' : ''}" role="timer">
+        <span class="tt-lbl">${abierto ? 'Abierto · cierra en' : 'Abre en'}</span>
+        <span class="tt-num"><b id="tt-d">–</b><small>días</small></span>
+        <span class="tt-num"><b id="tt-h">–</b><small>horas</small></span>
+        <span class="tt-num"><b id="tt-m">–</b><small>min</small></span>
+        <span class="tt-num"><b id="tt-s">–</b><small>seg</small></span>
+      </div>
+      <details class="ev-detalles"><summary><span>Ver detalles y premios</span><i aria-hidden="true">▾</i></summary>
       <p>Hace mil años el Dominio se partió en pedazos y nadie volvió a reclamarlo. Cada partida crea un mapa nuevo de bosques arcanos, ruinas,
         pantanos y abismos cubierto por la niebla: solo ves lo que tenés al lado. Explorá, derrotá a los <b>trasgos del Dominio</b>, juntá burbujas
         de poder y escapá de la <b>nube verde</b> que devora los bordes. Derrotá al guardián del <b>Trono del centro</b> y completá la
@@ -60,17 +69,12 @@ function dibujar() {
         <li><b>Premio</b> un cofre para el ganador: cuantos más jugadores, mejor</li>
       </ul>
       ${premiosHtml()}
-      <div class="tt-contador ${abierto ? 'on' : ''}" role="timer">
-        <span class="tt-lbl">${abierto ? 'El Dominio está abierto · cierra en' : 'El Dominio abre en'}</span>
-        <span class="tt-num"><b id="tt-d">–</b><small>días</small></span>
-        <span class="tt-num"><b id="tt-h">–</b><small>horas</small></span>
-        <span class="tt-num"><b id="tt-m">–</b><small>min</small></span>
-        <span class="tt-num"><b id="tt-s">–</b><small>seg</small></span>
-      </div>
       <p class="tt-fin">${objetivo ? (abierto ? 'Cierra el ' : 'Abre el ') + fechaLarga(objetivo) + '.' : ''} Entrá al juego, tocá <b>Jugar</b> y elegí el cartel del evento.</p>
+      </details>
     </div>
     <div class="tt-rey"><img src="./tcg-tierra-rey.webp" alt="El Rey Trasgo Dorado, guardián del Trono del Dominio" loading="lazy" /></div>
   `;
+  if (detAbierto) caja.querySelector('.ev-detalles').open = true;
   caja.hidden = false;
   tick();
 }

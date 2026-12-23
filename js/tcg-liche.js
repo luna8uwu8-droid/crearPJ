@@ -26,6 +26,7 @@ function dibujar() {
   const abierto = !!ev.abierto;
   const objetivo = abierto ? ev.cierra : ev.abre;
   caja.classList.toggle('abierto', abierto);
+  const detAbierto = !!caja.querySelector('.ev-detalles')?.open;
   caja.innerHTML = `
     <div class="tl-niebla" aria-hidden="true"></div>
     <div class="tl-almas" aria-hidden="true">${Array.from({ length: 9 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
@@ -33,6 +34,14 @@ function dibujar() {
       <p class="eyebrow">Evento cooperativo · de 2 a 6 jugadores</p>
       <h3>La Resurrección del Liche</h3>
       <p class="tl-sub">Kaiser el Liche, el Emperador de los Muertos, ha despertado.</p>
+      <div class="tl-contador ${abierto ? 'on' : ''}" role="timer">
+        <span class="tl-lbl">${abierto ? 'Abierto · cierra en' : 'Abre en'}</span>
+        <span class="tl-num"><b id="tl-d">–</b><small>días</small></span>
+        <span class="tl-num"><b id="tl-h">–</b><small>horas</small></span>
+        <span class="tl-num"><b id="tl-m">–</b><small>min</small></span>
+        <span class="tl-num"><b id="tl-s">–</b><small>seg</small></span>
+      </div>
+      <details class="ev-detalles"><summary><span>Ver detalles y premios</span><i aria-hidden="true">▾</i></summary>
       <p>Durante siglos durmió bajo las criptas selladas del reino, esperando que la última vela se apagara. Ahora su corona de hueso vuelve a brillar
         y sus legiones de esqueletos, caballeros malditos y espectros marchan sobre los vivos. <b>Ningún héroe puede vencerlo solo</b>:
         reuní de 2 a 6 aventureros, cada uno con su propio mazo, y enfrenten juntos su tablero de 7 × 7. Cuantos más sean, más poderoso se vuelve el Liche.</p>
@@ -41,17 +50,12 @@ function dibujar() {
         <li><b>Cuánto</b> una batalla cada 12 horas</li>
         <li><b>Premio</b> secreto para cada vencedor, y una Tirada del Destino con dado de 20 caras</li>
       </ul>
-      <div class="tl-contador ${abierto ? 'on' : ''}" role="timer">
-        <span class="tl-lbl">${abierto ? 'Las criptas están abiertas · cierran en' : 'Las criptas abren en'}</span>
-        <span class="tl-num"><b id="tl-d">–</b><small>días</small></span>
-        <span class="tl-num"><b id="tl-h">–</b><small>horas</small></span>
-        <span class="tl-num"><b id="tl-m">–</b><small>min</small></span>
-        <span class="tl-num"><b id="tl-s">–</b><small>seg</small></span>
-      </div>
       <p class="tl-fin">${objetivo ? (abierto ? 'Cierra el ' : 'Abre el ') + fechaLarga(objetivo) + '.' : ''} Entrá al juego, tocá <b>Jugar</b> y elegí el cartel del evento.</p>
+      </details>
     </div>
     <div class="tl-kaiser"><img src="./tcg-kaiser.webp" alt="Kaiser el Liche, un esqueleto gigante con corona dorada y ojos de fuego verde" loading="lazy" /></div>
   `;
+  if (detAbierto) caja.querySelector('.ev-detalles').open = true;
   caja.hidden = false;
   tick();
 }
