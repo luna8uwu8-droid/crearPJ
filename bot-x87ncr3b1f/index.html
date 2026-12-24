@@ -486,7 +486,7 @@ function htmlCampo(h, c, v) {
 	const ayuda = c.ayuda ? `<div class="soft small">${esc(c.ayuda)}</div>` : '';
 	switch (c.tipo) {
 		case 'si_no': return `<label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" name="${n}" style="width:auto;min-height:0" ${v ? 'checked' : ''}> ${esc(c.etiqueta)}</label>${ayuda}`;
-		case 'numero': return `<div><label>${esc(c.etiqueta)}</label><input name="${n}" type="number" ${c.min !== undefined ? `min="${c.min}"` : ''} ${c.max !== undefined ? `max="${c.max}"` : ''} value="${esc(v ?? '')}">${ayuda}</div>`;
+		case 'numero': return `<div><label>${esc(c.etiqueta)}</label><input name="${n}" type="number" step="any" ${c.min !== undefined ? `min="${c.min}"` : ''} ${c.max !== undefined ? `max="${c.max}"` : ''} value="${esc(v ?? '')}">${ayuda}</div>`;
 		case 'canal': return `<div><label>${esc(c.etiqueta)}</label><select name="${n}">${opcCanales(v || '')}</select>${ayuda}</div>`;
 		case 'rol': return `<div><label>${esc(c.etiqueta)}</label><select name="${n}">${opcRoles(v || '')}</select>${ayuda}</div>`;
 		case 'roles': return `<div><label>${esc(c.etiqueta)}</label><div class="checks" data-roles="${n}">${(guild.roles || []).map((r) => `<label><input type="checkbox" value="${r.id}" ${(v || []).includes(r.id) ? 'checked' : ''}> @${esc(r.nombre)}</label>`).join('')}</div>${ayuda}</div>`;
