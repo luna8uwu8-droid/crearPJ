@@ -55,6 +55,14 @@ details>summary{cursor:pointer}
 .dc-spoiler{background:#1e1f22;border-radius:3px;padding:0 2px}.dc code{background:#1e1f22}.dc-code{background:#1e1f22;padding:8px;border-radius:6px;white-space:pre-wrap}
 .dc-bots{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.dc-bot{background:#4e5058;color:#fff;border-radius:4px;padding:6px 14px;font-size:14px;font-weight:500}
 pre.res{white-space:pre-wrap;font-size:13px;background:rgba(0,0,0,.3);padding:10px;border-radius:8px;max-height:280px;overflow:auto}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.subtabs button{min-height:34px;padding:0 12px;background:transparent}.subtabs button.on{border-color:var(--gold);color:var(--gold);background:var(--card2)}
+.est{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid;white-space:nowrap}
+.perm{border-top:1px solid var(--line);padding:10px 0}.perm summary{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.perm .checks{margin-top:8px;max-height:220px;overflow:auto}
+.sugdet{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}@media(max-width:900px){.sugdet{grid-template-columns:1fr}}
+.acc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:rgba(0,0,0,.18)}.acc h4{margin:0 0 6px;font-size:14px;color:var(--gold)}
+.hist{max-height:340px;overflow:auto;font-size:13px}.hist div{padding:6px 0;border-bottom:1px solid rgba(244,220,224,.07)}
+tr.clic{cursor:pointer}tr.clic:hover td{background:rgba(231,189,131,.05)}
 </style>
 </head>
 <body>
@@ -155,7 +163,7 @@ async function volverDeDiscord() {
 	return true;
 }
 
-const TABS = { inicio: 'Inicio', anuncios: 'Anuncios', herramientas: 'Herramientas', comandos: 'Comandos', tareas: 'Tareas', registro: 'Registro', tickets: 'Tickets', donaciones: 'Donaciones', conan: 'Conan Exiles', ajustes: 'Ajustes', conexiones: 'Conexiones', cuenta: 'Cuenta' };
+const TABS = { inicio: 'Inicio', anuncios: 'Anuncios', herramientas: 'Herramientas', comandos: 'Comandos', tareas: 'Tareas', registro: 'Registro', sugerencias: 'Sugerencias', tickets: 'Tickets', donaciones: 'Donaciones', conan: 'Conan Exiles', ajustes: 'Ajustes', conexiones: 'Conexiones', cuenta: 'Cuenta' };
 async function entrar() {
 	$('#login').classList.add('oculto'); $('#app').classList.remove('oculto');
 	await cargarEstado();
@@ -881,6 +889,197 @@ function editarAnuncio(an) {
 	});
 	refrescar();
 	$('#editor').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+<script>
+// ============================================================================================ sugerencias
+let sug = { sub: 'lista', datos: null, filtro: { estado: '', q: '', orden: '' }, pagina: 0 };
+const estChip = (k) => { const e = sug.datos?.estados?.[k] || { n: k, e: '', c: 0x888888 }; const c = '#' + e.c.toString(16).padStart(6, '0'); return `<span class="est" style="color:${c};border-color:${c}55;background:${c}14">${e.e} ${esc(e.n)}</span>`; };
+const puedo = (p) => sug.datos?.yo?.includes(p);
+const linkHilo = (h) => h && estado?.ajustes?.guild_id ? `https://discord.com/channels/${estado.ajustes.guild_id}/${h}` : '';
+
+VISTAS.sugerencias = async function () {
+	await cargarGuild();
+	sug.datos = await api('/sugerencias');
+	const t = sug.datos.totales, pe = sug.datos.porEstado;
+	const subs = { lista: 'Sugerencias', permisos: 'Permisos', registro: 'Registro', herramientas: 'Herramientas' };
+	const misPerms = sug.datos.permisos.filter((p) => puedo(p.id) && p.grupo === 'equipo').map((p) => p.nombre);
+	$('#vista').innerHTML = `
+	<div class="kpis" style="margin-bottom:14px">
+		<div class="kpi"><b>${t.ideas}</b>sugerencias</div>
+		<div class="kpi"><b>${(pe.nueva || 0) + (pe.evaluacion || 0)}</b>por revisar</div>
+		<div class="kpi"><b>${(pe.aprobada || 0) + (pe.desarrollo || 0) + (pe.implementada || 0)}</b>aprobadas o hechas</div>
+		<div class="kpi"><b>${t.votos}</b>votos</div>
+		<div class="kpi"><b>${t.comentarios}</b>comentarios${t.reportados ? ` · <span class="bad">${t.reportados} reportados</span>` : ''}</div>
+	</div>
+	<div class="soft small" style="margin-bottom:10px">Tus permisos de equipo: ${misPerms.length === sug.datos.permisos.filter((p) => p.grupo === 'equipo').length ? '<b>todos</b>' : misPerms.length ? esc(misPerms.join(', ')) : '<b>ninguno</b> (solo podés mirar)'}.</div>
+	<div class="subtabs" id="sugSubs">${Object.entries(subs).map(([k, v]) => `<button data-sub="${k}" class="${sug.sub === k ? 'on' : ''}">${v}</button>`).join('')}</div>
+	<div id="sugCont"></div>`;
+	$('#sugSubs').onclick = (e) => { const b = e.target.closest('[data-sub]'); if (!b) return; sug.sub = b.dataset.sub; $('#sugSubs').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); pintarSub(); };
+	pintarSub();
+};
+function pintarSub() {
+	const f = { lista: sugLista, permisos: sugPermisos, registro: sugRegistro, herramientas: sugHerramientas }[sug.sub];
+	f().catch((e) => ($('#sugCont').innerHTML = `<div class="aviso error">${esc(e.message)}</div>`));
+}
+
+// ---------------------------------------------------------------------------------------------- lista
+async function sugLista() {
+	const fl = sug.filtro, E = sug.datos.estados, pe = sug.datos.porEstado;
+	$('#sugCont').innerHTML = `<div class="card">
+		<form id="fSug" class="fila">
+			<select name="estado" style="max-width:220px"><option value="">Todos los estados</option>${Object.entries(E).map(([k, e]) => `<option value="${k}" ${fl.estado === k ? 'selected' : ''}>${e.e} ${esc(e.n)} (${pe[k] || 0})</option>`).join('')}<option value="cerradas" ${fl.estado === 'cerradas' ? 'selected' : ''}>🔒 Cerradas (${sug.datos.totales.cerradas})</option></select>
+			<select name="orden" style="max-width:180px"><option value="">Más nuevas</option><option value="votos" ${fl.orden === 'votos' ? 'selected' : ''}>Más votadas</option><option value="comentarios" ${fl.orden === 'comentarios' ? 'selected' : ''}>Más comentadas</option><option value="viejas" ${fl.orden === 'viejas' ? 'selected' : ''}>Más viejas</option></select>
+			<input name="q" value="${esc(fl.q)}" placeholder="Buscar por número, título, texto o autor" style="flex:1;min-width:200px"><button class="prim">Buscar</button>
+		</form>
+		<div class="scroll" style="margin-top:10px"><table><thead><tr><th>#</th><th>Sugerencia</th><th>Estado</th><th>Votos</th><th>💬</th><th>Autor</th></tr></thead><tbody id="tSug"><tr><td colspan="6" class="muted">Cargando…</td></tr></tbody></table></div>
+		<div class="fila" style="margin-top:8px"><button id="sugAnt">← Anteriores</button><span class="soft small" id="sugPag"></span><button id="sugSig">Siguientes →</button></div>
+	</div><div id="sugDet"></div>`;
+	$('#fSug').onsubmit = (e) => { e.preventDefault(); const f = e.target; sug.filtro = { estado: f.estado.value, orden: f.orden.value, q: f.q.value }; sug.pagina = 0; cargarListaSug(); };
+	$('#sugAnt').onclick = () => { if (sug.pagina > 0) { sug.pagina--; cargarListaSug(); } };
+	$('#sugSig').onclick = () => { sug.pagina++; cargarListaSug(); };
+	await cargarListaSug();
+}
+async function cargarListaSug() {
+	const r = await api('/sugerencias/lista', { ...sug.filtro, pagina: sug.pagina });
+	$('#tSug').innerHTML = r.sugerencias.map((s) => `<tr class="clic" data-sug="${s.id}">
+		<td class="small" style="white-space:nowrap">${esc(s.codigo)}</td>
+		<td><b>${esc(s.titulo)}</b> ${s.fijada ? '📌' : ''}${s.bloqueada ? '🔒' : ''}${s.respondida ? ' <span class="chip ok" title="Tiene respuesta oficial">📣</span>' : ''}${s.reportes ? ` <span class="chip bad">🚩 ${s.reportes}</span>` : ''}<div class="soft small">${esc(s.categoria || '')} · ${fecha(s.creado)}</div></td>
+		<td>${estChip(s.estado)}</td>
+		<td style="white-space:nowrap">👍 ${s.a} · 👎 ${s.d}</td><td>${s.nc}</td>
+		<td class="small">${s.anonima ? (s.autor_nombre ? `🎭 ${esc(s.autor_nombre)}` : '🎭 Anónima') : esc(s.autor_nombre || s.autor)}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No hay sugerencias con ese filtro.</td></tr>';
+	$('#sugPag').textContent = `Página ${sug.pagina + 1}`;
+	$('#sugAnt').disabled = sug.pagina === 0; $('#sugSig').disabled = !r.hay_mas;
+	$('#tSug').querySelectorAll('[data-sug]').forEach((tr) => (tr.onclick = () => abrirSug(tr.dataset.sug)));
+}
+
+async function abrirSug(id) {
+	const cont = $('#sugDet');
+	cont.innerHTML = '<div class="card"><p class="muted">Cargando…</p></div>';
+	const { sugerencia: s, conteo: k, historial, comentarios } = await api('/sugerencias/detalle', { id });
+	const E = sug.datos.estados, url = linkHilo(s.hilo);
+	const autor = !s.anonima ? esc(s.autor_nombre || s.autor) : s.autor_nombre ? `🎭 ${esc(s.autor_nombre)} <span class="soft small">(anónima · ${esc(s.autor)})</span>` : `🎭 Anónima ${puedo('anonimos') ? '<button id="verAutor" style="min-height:30px">Ver autor</button>' : ''}`;
+	const bloque = (perm, titulo, html) => (puedo(perm) ? `<div class="acc"><h4>${titulo}</h4>${html}</div>` : '');
+	cont.innerHTML = `<div class="card">
+		<div class="serv"><h2 style="margin:0">${esc(s.codigo)} · ${esc(s.titulo)}</h2><div class="fila">${url ? `<a class="btn" href="${url}" target="_blank" rel="noopener">Ver en Discord</a>` : ''}<button id="cerrarDet">Cerrar</button></div></div>
+		<p>${estChip(s.estado)} ${s.bloqueada ? '<span class="chip">🔒 cerrada</span>' : '<span class="chip ok">abierta</span>'} ${s.fijada ? '<span class="chip">📌 fijada</span>' : ''} <span class="soft small">· ${esc(s.categoria || '')} · creada ${fecha(s.creado)}</span></p>
+		<div class="sugdet"><div>
+			<p><b>Autor:</b> ${autor}<br><b>Responsable:</b> ${s.responsable ? esc(s.responsable) : '—'}<br><b>Votos:</b> 👍 ${k.a} · 👎 ${k.d} · 💬 ${k.c}${s.fusionada_en ? `<br><b>Fusionada en:</b> #SUG-${String(s.fusionada_en).padStart(4, '0')}` : ''}</p>
+			<h3>Descripción</h3><div class="dc-txt" style="white-space:pre-wrap">${esc(s.descripcion)}</div>
+			${s.beneficio ? `<h3 style="margin-top:12px">Beneficio</h3><div style="white-space:pre-wrap">${esc(s.beneficio)}</div>` : ''}
+			${s.imagen ? `<p><a href="${esc(s.imagen)}" target="_blank" rel="noopener">Ver imagen adjunta</a></p>` : ''}
+			${s.respuesta ? `<div class="aviso bien" style="margin-top:12px"><b>📣 Respuesta oficial:</b><br><span style="white-space:pre-wrap">${esc(s.respuesta)}</span></div>` : ''}
+			<h3 style="margin-top:14px">Comentarios (${comentarios.length})</h3>
+			<div class="hist">${comentarios.map((c) => `<div>${c.destacado ? '⭐ ' : ''}<b>${esc(c.nombre || '?')}</b> <span class="soft">${fecha(c.creado)}</span>${c.reportes ? ` <span class="chip bad">🚩 ${c.reportes}</span>` : ''}<br>${esc(c.texto)}</div>`).join('') || '<div class="muted">Sin comentarios.</div>'}</div>
+			<h3 style="margin-top:14px">Historial</h3>
+			<div class="hist">${historial.map((h) => `<div>${h.privado ? '🔒 ' : ''}<span class="soft">${fecha(h.creado)}</span> <b>${esc(h.accion)}</b>${h.detalle ? `: ${esc(h.detalle)}` : ''}${h.por_nombre ? ` <span class="soft">— ${esc(h.por_nombre)}</span>` : ''}</div>`).join('') || '<div class="muted">Sin movimientos.</div>'}</div>
+		</div><div>
+			${bloque('estado', 'Estado', `<div class="fila"><select id="aEst" style="flex:1">${Object.entries(E).map(([x, e]) => `<option value="${x}" ${x === s.estado ? 'selected' : ''}>${e.e} ${esc(e.n)}</option>`).join('')}</select><button data-acc="estado" class="prim">Cambiar</button></div><div class="soft small">Se avisa en el post y por privado a quienes la siguen.</div>`)}
+			${bloque('cerrar', 'Abrir o cerrar', `<button data-acc="cerrar">${s.bloqueada ? '🔓 Abrir votos y comentarios' : '🔒 Cerrar votos y comentarios'}</button>`)}
+			${bloque('archivar', 'Archivo', `<button data-acc="archivar">${s.estado === 'archivada' ? '♻️ Reabrir (pasa a En evaluación)' : '📦 Archivar'}</button>`)}
+			${bloque('fijar', 'Fijar', `<button data-acc="fijar">${s.fijada ? 'Desfijar' : '📌 Fijar arriba en Explorar'}</button>`)}
+			${bloque('responsable', 'Responsable', `<div class="fila"><input id="aResp" placeholder="ID de Discord de la persona" value="${esc(s.responsable || '')}" style="flex:1"><button data-acc="responsable">Guardar</button></div><div class="soft small">En Discord: clic derecho en la persona → Copiar ID. Vacío = sin responsable.</div>`)}
+			${bloque('responder', 'Respuesta oficial', `<textarea id="aResp2" maxlength="1000" placeholder="Se publica en el post y se avisa a quienes la siguen">${esc(s.respuesta || '')}</textarea><div class="fila"><button data-acc="responder" class="prim">Publicar respuesta</button><button data-acc="ajustes">📝 Pedir cambios al autor</button></div><div class="soft small">«Pedir cambios» le manda el texto por privado al autor y la pasa a «Necesita ajustes».</div>`)}
+			${bloque('notas', 'Nota interna', `<textarea id="aNota" maxlength="800" placeholder="Solo la ve el equipo, en el historial"></textarea><button data-acc="nota">Guardar nota</button>`)}
+			${bloque('fusionar', 'Fusionar con otra', `<div class="fila"><input id="aFus" placeholder="Número de la principal, ej. 42" style="flex:1"><button data-acc="fusionar">Fusionar</button></div><div class="soft small">Esta se archiva y sus votos y seguidores pasan a la otra.</div>`)}
+			${bloque('eliminar', 'Eliminar', `<button data-acc="eliminar" class="peligro">🗑️ Eliminar sugerencia y su post</button>`)}
+			${!sug.datos.permisos.some((p) => p.grupo === 'equipo' && puedo(p.id)) ? '<div class="aviso">Tus roles de Discord no tienen permisos de equipo: solo podés mirar.</div>' : ''}
+		</div></div></div>`;
+	$('#cerrarDet').onclick = () => (cont.innerHTML = '');
+	$('#verAutor') && ($('#verAutor').onclick = (e) => accion(e.target, async () => {
+		const r = await api('/sugerencias/autor', { id: s.id });
+		e.target.outerHTML = `<b>${esc(r.autor_nombre || '?')}</b> <span class="soft small">(ID ${esc(r.autor)} · la consulta quedó registrada)</span>`;
+	}));
+	cont.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = () => {
+		const acc = b.dataset.acc;
+		const valor = { estado: () => $('#aEst').value, responsable: () => $('#aResp').value.trim() || null, responder: () => $('#aResp2').value, ajustes: () => $('#aResp2').value, nota: () => $('#aNota').value, fusionar: () => $('#aFus').value }[acc]?.();
+		if (acc === 'eliminar' && !confirm(`¿Eliminar ${s.codigo} · ${s.titulo}? Se borra el post del foro con todos sus comentarios. No se puede deshacer.`)) return;
+		if (acc === 'fusionar' && !confirm(`¿Fusionar ${s.codigo} con #${valor}? Esta se archiva.`)) return;
+		if (acc === 'ajustes' && !confirm('¿Mandarle este pedido de cambios al autor por privado?')) return;
+		accion(b, async () => {
+			const r = await api('/sugerencias/accion', { id: s.id, accion: acc, valor });
+			toast(r.aviso || r.mensaje, Boolean(r.aviso));
+			if (acc === 'eliminar') cont.innerHTML = ''; else await abrirSug(s.id);
+			cargarListaSug();
+		});
+	}));
+	cont.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ---------------------------------------------------------------------------------------------- permisos
+async function sugPermisos() {
+	const { permisos, asignados, admin } = sug.datos;
+	const roles = guild.roles || [];
+	const fila = (p) => {
+		const v = asignados[p.id] || [];
+		const vacio = p.grupo === 'comunidad' ? '<span class="ok">todos</span>' : '<span class="warn">solo administradores</span>';
+		return `<details class="perm" data-perm="${p.id}"><summary><span><b>${esc(p.nombre)}</b><div class="soft small">${esc(p.ayuda)}</div></span><span class="small" data-res>${v.length ? v.map(nombreRol).map(esc).join(', ') : vacio}</span></summary>
+			<div class="checks">${roles.map((r) => `<label><input type="checkbox" value="${r.id}" ${v.includes(r.id) ? 'checked' : ''} ${admin ? '' : 'disabled'}> @${esc(r.nombre)}</label>`).join('')}</div></details>`;
+	};
+	$('#sugCont').innerHTML = `<div class="card">
+		<div class="aviso">Elegí qué roles de Discord pueden hacer cada cosa. Los <b>administradores</b> del servidor (y quien gestiona canales) pueden todo siempre.
+		En <b>Comunidad</b>, sin roles elegidos lo puede hacer cualquiera; en <b>Equipo</b>, sin roles elegidos solo los administradores. Los cambios se aplican en menos de un minuto.</div>
+		${admin ? '' : '<div class="aviso error">Solo quien administra el servidor (o tiene acceso completo al panel) puede cambiar estos permisos.</div>'}
+		<h3>Comunidad</h3>${permisos.filter((p) => p.grupo === 'comunidad').map(fila).join('')}
+		<h3 style="margin-top:18px">Equipo</h3>${permisos.filter((p) => p.grupo === 'equipo').map(fila).join('')}
+		${admin ? `<div class="fila" style="margin-top:14px"><button id="guaPerm" class="prim">Guardar permisos</button>
+			<select id="copRol" style="max-width:260px"><option value="">Dar todo el equipo a un rol…</option>${roles.map((r) => `<option value="${r.id}">@${esc(r.nombre)}</option>`).join('')}</select></div>
+			<p class="soft small">Para que alguien del equipo entre a esta sección del panel, dale acceso a su rol en Cuenta → Accesos por sección → Sugerencias. Lo que puede hacer acá depende de estos mismos permisos.</p>` : ''}
+	</div>`;
+	if (!admin) return;
+	const resumen = (d) => { const v = [...d.querySelectorAll('input:checked')].map((x) => x.value); const p = permisos.find((x) => x.id === d.dataset.perm); d.querySelector('[data-res]').innerHTML = v.length ? v.map(nombreRol).map(esc).join(', ') : p.grupo === 'comunidad' ? '<span class="ok">todos</span>' : '<span class="warn">solo administradores</span>'; };
+	$('#sugCont').querySelectorAll('details[data-perm]').forEach((d) => d.addEventListener('change', () => resumen(d)));
+	$('#copRol').onchange = (e) => {
+		const r = e.target.value; if (!r) return;
+		$('#sugCont').querySelectorAll('details[data-perm]').forEach((d) => { if (permisos.find((x) => x.id === d.dataset.perm).grupo !== 'equipo') return; const c = d.querySelector(`input[value="${r}"]`); if (c) c.checked = true; resumen(d); });
+		toast(`${nombreRol(r)} marcado en todos los permisos del equipo. Revisá y guardá.`); e.target.value = '';
+	};
+	$('#guaPerm').onclick = (e) => accion(e.target, async () => {
+		const out = {};
+		$('#sugCont').querySelectorAll('details[data-perm]').forEach((d) => (out[d.dataset.perm] = [...d.querySelectorAll('input:checked')].map((x) => x.value)));
+		await api('/sugerencias/permisos/guardar', { asignados: out });
+		sug.datos.asignados = out;
+	}, 'Permisos guardados. Se aplican en menos de un minuto.');
+}
+
+// ---------------------------------------------------------------------------------------------- registro
+async function sugRegistro() {
+	$('#sugCont').innerHTML = `<div class="card"><form id="fSugReg" class="fila">
+		<select name="tipo" style="max-width:220px"><option value="">Todo</option><option value="equipo">Acciones del equipo</option>${puedo('notas') ? '<option value="privado">Solo privado (notas, consultas)</option>' : ''}<option value="reportes">Comentarios reportados</option></select>
+		<input name="q" placeholder="Buscar (acción, texto, persona, título…)" style="flex:1;min-width:200px"><button class="prim">Filtrar</button></form>
+		<div class="scroll" style="margin-top:10px"><table class="reg"><tbody id="tSugReg"></tbody></table></div><p><button id="masSugReg" class="oculto">Ver más viejos</button></p>
+		${puedo('notas') ? '' : '<p class="soft small">Lo privado (notas internas y consultas de autores anónimos) solo lo ve quien tiene el permiso «Notas internas».</p>'}</div>`;
+	let ultimo = null;
+	const cargar = async (mas) => {
+		const f = $('#fSugReg');
+		const { registro } = await api('/sugerencias/registro', { tipo: f.tipo.value, q: f.q.value, antes: mas ? ultimo : null });
+		const html = registro.map((r) => `<tr><td>${fecha(r.creado)}</td><td><a href="#" data-sugid="${r.sugerencia}">${esc(r.codigo)}</a><div class="soft small">${esc(r.titulo.slice(0, 50))}</div></td><td>${r.privado ? '🔒 ' : ''}<b>${esc(r.accion)}</b>${r.detalle ? `<div class="small">${esc(r.detalle)}</div>` : ''}</td><td class="small">${esc(r.por_nombre || '—')}</td></tr>`).join('');
+		if (mas) $('#tSugReg').insertAdjacentHTML('beforeend', html); else $('#tSugReg').innerHTML = html || '<tr><td class="muted">Sin movimientos.</td></tr>';
+		ultimo = registro.length ? registro[registro.length - 1].id : ultimo;
+		$('#masSugReg').classList.toggle('oculto', registro.length < 60);
+	};
+	$('#fSugReg').onsubmit = (e) => { e.preventDefault(); cargar(false).catch((x) => toast(x.message, true)); };
+	$('#masSugReg').onclick = (e) => accion(e.target, () => cargar(true));
+	$('#tSugReg').onclick = (e) => { const a = e.target.closest('[data-sugid]'); if (!a) return; e.preventDefault(); sug.sub = 'lista'; sug.filtro = { estado: '', orden: '', q: a.dataset.sugid }; sug.pagina = 0; VISTAS.sugerencias().then(() => abrirSug(a.dataset.sugid)); };
+	await cargar(false);
+}
+
+// ---------------------------------------------------------------------------------------------- herramientas
+async function sugHerramientas() {
+	const d = sug.datos, foro = d.foro;
+	$('#sugCont').innerHTML = `<div class="card"><h3>Mantenimiento</h3>
+		<div class="fila"><button id="hTarea" class="prim">Revisar foro ahora</button><span class="soft small">Crea las etiquetas de estado, actualiza la guía fijada y elige la Idea del mes si corresponde (también corre sola cada hora).</span></div>
+		<div class="fila" style="margin-top:10px"><button id="hTarj">Actualizar tarjetas</button><span class="soft small">Vuelve a dibujar las últimas 40 tarjetas del foro (votos, estado y título). Útil después de cambiar colores o textos.</span></div>
+		<h3 style="margin-top:18px">Dónde está cada cosa</h3>
+		<ul class="small">
+			<li>Foro de sugerencias: ${foro ? `<b>${esc(nombreCanal(foro))}</b>${estado?.ajustes?.guild_id ? ` · <a href="https://discord.com/channels/${estado.ajustes.guild_id}/${foro}" target="_blank" rel="noopener">abrir en Discord</a>` : ''}` : '<span class="bad">sin configurar</span>'}${d.guia && estado?.ajustes?.guild_id ? ` · <a href="https://discord.com/channels/${estado.ajustes.guild_id}/${d.guia}" target="_blank" rel="noopener">guía fijada</a>` : ''}</li>
+			<li>Canal del foro, categorías, ideas anónimas, detector de duplicados, desafío del mes, color y todos los textos: <a href="#" data-ir="herramientas">Herramientas → Sistema de sugerencias</a>.</li>
+			<li>El comando <b>/sugerencia</b> (activarlo o desactivarlo): <a href="#" data-ir="comandos">Comandos</a>.</li>
+			<li>Quién puede entrar a esta sección del panel: <a href="#" data-ir="cuenta">Cuenta → Accesos por sección</a>.</li>
+			<li>Errores y avisos del bot (incluye publicaciones fallidas y comentarios reportados): <a href="#" data-ir="registro">Registro</a>.</li>
+		</ul></div>`;
+	$('#hTarea').onclick = (e) => accion(e.target, async () => toast((await api('/sugerencias/herramienta', { que: 'tarea' })).mensaje));
+	$('#hTarj').onclick = (e) => accion(e.target, async () => toast((await api('/sugerencias/herramienta', { que: 'tarjetas' })).mensaje));
 }
 </script>
 </body>
