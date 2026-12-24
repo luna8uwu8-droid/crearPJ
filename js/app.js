@@ -48,6 +48,7 @@ import { initializeMascot, setMascotSection } from './mascota.js?v=20261213c';
 import { renderRankingSection, syncRanking } from './tcg-ranking.js?v=20261214c';
 import { renderEventoSection, syncEvento } from './tcg-evento.js?v=20261222b';
 import { renderAlbumSection, renderLogrosSection, syncAlbum } from './tcg-album.js?v=20261223a';
+import { renderSengokuSection, syncSengoku } from './sengoku.js?v=20261224a';
 import { renderLicheSection, syncLiche } from './tcg-liche.js?v=20261223a';
 import { renderTierraSection, syncTierra } from './tcg-tierra.js?v=20261222a';
 import { renderBazarSection, syncBazar } from './tcg-bazar.js?v=20261220p';
@@ -1524,7 +1525,7 @@ const renderHubSection = () => {
     return entry ? renderRacePage(entry) : renderRaceIndex();
   }
   if (id === 'historia') return renderHistorySection();
-  if (id === 'eventos') return `${renderCatalogSection(FANDOM.eventos)}${renderCatalogSection(FANDOM.actualizaciones)}`;
+  if (id === 'eventos') return `${renderSengokuSection()}${renderCatalogSection(FANDOM.actualizaciones)}`;
   if (id === 'jefes-del-mapa') return renderBossesSection();
   if (id === 'noticias') return renderNews();
   if (id.startsWith('noticias/')) {
@@ -1622,6 +1623,7 @@ const render = () => {
   syncRanking(state.phase === 'hub' && state.hubSection === 'tcg');
   syncEvento(state.phase === 'hub' && state.hubSection === 'tcg');
   syncAlbum(state.phase === 'hub' && state.hubSection === 'tcg');
+  syncSengoku(state.phase === 'hub' && state.hubSection === 'eventos');
   syncLiche(state.phase === 'hub' && state.hubSection === 'tcg');
   syncTierra(state.phase === 'hub' && state.hubSection === 'tcg');
   syncBazar(state.phase === 'hub' && state.hubSection === 'tcg');

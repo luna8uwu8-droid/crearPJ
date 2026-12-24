@@ -1,0 +1,299 @@
+/* Maledicta · Evento "Pergaminos Sengoku" (24/12/2026): libro japonés antiguo con lluvia en las ilustraciones. */
+@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&display=swap&text=%E6%88%A6%E5%9B%BD%E7%B5%B5%E5%B7%BB%E9%AC%BC%E7%A5%9E%E5%BA%8F%E7%B5%82%E4%B8%80%E4%BA%8C%E4%B8%89%E5%9B%9B%E4%BA%94%E5%85%AD%E4%B8%83%E5%85%AB');
+:root {
+  --sg-lluvia-lejos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='220'%3E%3Cline x1='51.8' y1='33.2' x2='50.2' y2='46.4' stroke='rgba(220,230,245,0.29)' stroke-width='0.66' stroke-linecap='round'/%3E%3Cline x1='51.8' y1='-186.8' x2='50.2' y2='-173.6' stroke='rgba(220,230,245,0.29)' stroke-width='0.66' stroke-linecap='round'/%3E%3Cline x1='58.5' y1='12.8' x2='57.1' y2='24.8' stroke='rgba(220,230,245,0.29)' stroke-width='0.63' stroke-linecap='round'/%3E%3Cline x1='58.5' y1='-207.2' x2='57.1' y2='-195.2' stroke='rgba(220,230,245,0.29)' stroke-width='0.63' stroke-linecap='round'/%3E%3Cline x1='11.2' y1='20.0' x2='9.8' y2='31.4' stroke='rgba(220,230,245,0.50)' stroke-width='0.54' stroke-linecap='round'/%3E%3Cline x1='11.2' y1='-200.0' x2='9.8' y2='-188.6' stroke='rgba(220,230,245,0.50)' stroke-width='0.54' stroke-linecap='round'/%3E%3Cline x1='35.7' y1='138.0' x2='33.8' y2='153.6' stroke='rgba(220,230,245,0.43)' stroke-width='0.62' stroke-linecap='round'/%3E%3Cline x1='35.7' y1='-82.0' x2='33.8' y2='-66.4' stroke='rgba(220,230,245,0.43)' stroke-width='0.62' stroke-linecap='round'/%3E%3Cline x1='156.2' y1='10.2' x2='154.4' y2='25.1' stroke='rgba(220,230,245,0.35)' stroke-width='0.54' stroke-linecap='round'/%3E%3Cline x1='156.2' y1='-209.8' x2='154.4' y2='-194.9' stroke='rgba(220,230,245,0.35)' stroke-width='0.54' stroke-linecap='round'/%3E%3Cline x1='18.8' y1='67.9' x2='17.1' y2='82.4' stroke='rgba(220,230,245,0.32)' stroke-width='0.67' stroke-linecap='round'/%3E%3Cline x1='18.8' y1='-152.1' x2='17.1' y2='-137.6' stroke='rgba(220,230,245,0.32)' stroke-width='0.67' stroke-linecap='round'/%3E%3Cline x1='102.2' y1='81.9' x2='100.7' y2='94.3' stroke='rgba(220,230,245,0.29)' stroke-width='0.52' stroke-linecap='round'/%3E%3Cline x1='102.2' y1='-138.1' x2='100.7' y2='-125.7' stroke='rgba(220,230,245,0.29)' stroke-width='0.52' stroke-linecap='round'/%3E%3Cline x1='33.0' y1='149.7' x2='31.6' y2='161.1' stroke='rgba(220,230,245,0.36)' stroke-width='0.68' stroke-linecap='round'/%3E%3Cline x1='33.0' y1='-70.3' x2='31.6' y2='-58.9' stroke='rgba(220,230,245,0.36)' stroke-width='0.68' stroke-linecap='round'/%3E%3Cline x1='72.5' y1='65.9' x2='70.8' y2='80.3' stroke='rgba(220,230,245,0.47)' stroke-width='0.57' stroke-linecap='round'/%3E%3Cline x1='72.5' y1='-154.1' x2='70.8' y2='-139.7' stroke='rgba(220,230,245,0.47)' stroke-width='0.57' stroke-linecap='round'/%3E%3Cline x1='91.9' y1='115.5' x2='90.1' y2='130.5' stroke='rgba(220,230,245,0.48)' stroke-width='0.59' stroke-linecap='round'/%3E%3Cline x1='91.9' y1='-104.5' x2='90.1' y2='-89.5' stroke='rgba(220,230,245,0.48)' stroke-width='0.59' stroke-linecap='round'/%3E%3Cline x1='156.8' y1='26.0' x2='155.5' y2='37.3' stroke='rgba(220,230,245,0.48)' stroke-width='0.55' stroke-linecap='round'/%3E%3Cline x1='156.8' y1='-194.0' x2='155.5' y2='-182.7' stroke='rgba(220,230,245,0.48)' stroke-width='0.55' stroke-linecap='round'/%3E%3Cline x1='78.2' y1='8.6' x2='76.6' y2='22.0' stroke='rgba(220,230,245,0.49)' stroke-width='0.67' stroke-linecap='round'/%3E%3Cline x1='78.2' y1='-211.4' x2='76.6' y2='-198.0' stroke='rgba(220,230,245,0.49)' stroke-width='0.67' stroke-linecap='round'/%3E%3Cline x1='140.1' y1='69.0' x2='138.4' y2='82.6' stroke='rgba(220,230,245,0.44)' stroke-width='0.67' stroke-linecap='round'/%3E%3Cline x1='140.1' y1='-151.0' x2='138.4' y2='-137.4' stroke='rgba(220,230,245,0.44)' stroke-width='0.67' stroke-linecap='round'/%3E%3Cline x1='73.0' y1='184.8' x2='71.1' y2='200.4' stroke='rgba(220,230,245,0.41)' stroke-width='0.70' stroke-linecap='round'/%3E%3Cline x1='73.0' y1='-35.2' x2='71.1' y2='-19.6' stroke='rgba(220,230,245,0.41)' stroke-width='0.70' stroke-linecap='round'/%3E%3Cline x1='9.7' y1='154.3' x2='8.1' y2='167.5' stroke='rgba(220,230,245,0.55)' stroke-width='0.75' stroke-linecap='round'/%3E%3Cline x1='9.7' y1='-65.7' x2='8.1' y2='-52.5' stroke='rgba(220,230,245,0.55)' stroke-width='0.75' stroke-linecap='round'/%3E%3Cline x1='45.5' y1='84.9' x2='43.9' y2='98.2' stroke='rgba(220,230,245,0.28)' stroke-width='0.64' stroke-linecap='round'/%3E%3Cline x1='45.5' y1='-135.1' x2='43.9' y2='-121.8' stroke='rgba(220,230,245,0.28)' stroke-width='0.64' stroke-linecap='round'/%3E%3Cline x1='26.9' y1='25.8' x2='25.9' y2='34.2' stroke='rgba(220,230,245,0.49)' stroke-width='0.54' stroke-linecap='round'/%3E%3Cline x1='26.9' y1='-194.2' x2='25.9' y2='-185.8' stroke='rgba(220,230,245,0.49)' stroke-width='0.54' stroke-linecap='round'/%3E%3Cline x1='39.6' y1='86.0' x2='37.8' y2='101.0' stroke='rgba(220,230,245,0.30)' stroke-width='0.63' stroke-linecap='round'/%3E%3Cline x1='39.6' y1='-134.0' x2='37.8' y2='-119.0' stroke='rgba(220,230,245,0.30)' stroke-width='0.63' stroke-linecap='round'/%3E%3Cline x1='87.9' y1='194.3' x2='86.2' y2='208.9' stroke='rgba(220,230,245,0.51)' stroke-width='0.58' stroke-linecap='round'/%3E%3Cline x1='87.9' y1='-25.7' x2='86.2' y2='-11.1' stroke='rgba(220,230,245,0.51)' stroke-width='0.58' stroke-linecap='round'/%3E%3Cline x1='66.4' y1='78.9' x2='64.6' y2='94.0' stroke='rgba(220,230,245,0.54)' stroke-width='0.55' stroke-linecap='round'/%3E%3Cline x1='66.4' y1='-141.1' x2='64.6' y2='-126.0' stroke='rgba(220,230,245,0.54)' stroke-width='0.55' stroke-linecap='round'/%3E%3Cline x1='28.2' y1='51.0' x2='27.0' y2='60.9' stroke='rgba(220,230,245,0.41)' stroke-width='0.68' stroke-linecap='round'/%3E%3Cline x1='28.2' y1='-169.0' x2='27.0' y2='-159.1' stroke='rgba(220,230,245,0.41)' stroke-width='0.68' stroke-linecap='round'/%3E%3Cline x1='42.0' y1='0.9' x2='40.7' y2='12.3' stroke='rgba(220,230,245,0.38)' stroke-width='0.67' stroke-linecap='round'/%3E%3Cline x1='42.0' y1='-219.1' x2='40.7' y2='-207.7' stroke='rgba(220,230,245,0.38)' stroke-width='0.67' stroke-linecap='round'/%3E%3Cline x1='152.5' y1='151.9' x2='151.0' y2='164.0' stroke='rgba(220,230,245,0.44)' stroke-width='0.70' stroke-linecap='round'/%3E%3Cline x1='152.5' y1='-68.1' x2='151.0' y2='-56.0' stroke='rgba(220,230,245,0.44)' stroke-width='0.70' stroke-linecap='round'/%3E%3Cline x1='8.6' y1='197.9' x2='6.9' y2='212.1' stroke='rgba(220,230,245,0.52)' stroke-width='0.74' stroke-linecap='round'/%3E%3Cline x1='8.6' y1='-22.1' x2='6.9' y2='-7.9' stroke='rgba(220,230,245,0.52)' stroke-width='0.74' stroke-linecap='round'/%3E%3Cline x1='62.8' y1='87.8' x2='61.7' y2='96.6' stroke='rgba(220,230,245,0.45)' stroke-width='0.52' stroke-linecap='round'/%3E%3Cline x1='62.8' y1='-132.2' x2='61.7' y2='-123.4' stroke='rgba(220,230,245,0.45)' stroke-width='0.52' stroke-linecap='round'/%3E%3Cline x1='10.8' y1='45.9' x2='9.7' y2='55.2' stroke='rgba(220,230,245,0.37)' stroke-width='0.52' stroke-linecap='round'/%3E%3Cline x1='10.8' y1='-174.1' x2='9.7' y2='-164.8' stroke='rgba(220,230,245,0.37)' stroke-width='0.52' stroke-linecap='round'/%3E%3C/svg%3E");
+  --sg-lluvia-cerca: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='320'%3E%3Cline x1='108.6' y1='179.1' x2='105.1' y2='208.1' stroke='rgba(220,230,245,0.51)' stroke-width='1.00' stroke-linecap='round'/%3E%3Cline x1='108.6' y1='-140.9' x2='105.1' y2='-111.9' stroke='rgba(220,230,245,0.51)' stroke-width='1.00' stroke-linecap='round'/%3E%3Cline x1='141.0' y1='59.1' x2='138.2' y2='82.3' stroke='rgba(220,230,245,0.57)' stroke-width='1.12' stroke-linecap='round'/%3E%3Cline x1='141.0' y1='-260.9' x2='138.2' y2='-237.7' stroke='rgba(220,230,245,0.57)' stroke-width='1.12' stroke-linecap='round'/%3E%3Cline x1='22.6' y1='97.1' x2='20.5' y2='114.4' stroke='rgba(220,230,245,0.63)' stroke-width='1.08' stroke-linecap='round'/%3E%3Cline x1='22.6' y1='-222.9' x2='20.5' y2='-205.6' stroke='rgba(220,230,245,0.63)' stroke-width='1.08' stroke-linecap='round'/%3E%3Cline x1='10.1' y1='314.3' x2='6.5' y2='343.8' stroke='rgba(220,230,245,0.58)' stroke-width='1.05' stroke-linecap='round'/%3E%3Cline x1='10.1' y1='-5.7' x2='6.5' y2='23.8' stroke='rgba(220,230,245,0.58)' stroke-width='1.05' stroke-linecap='round'/%3E%3Cline x1='37.8' y1='4.8' x2='35.0' y2='28.2' stroke='rgba(220,230,245,0.37)' stroke-width='0.88' stroke-linecap='round'/%3E%3Cline x1='37.8' y1='-315.2' x2='35.0' y2='-291.8' stroke='rgba(220,230,245,0.37)' stroke-width='0.88' stroke-linecap='round'/%3E%3Cline x1='58.1' y1='9.6' x2='55.4' y2='32.1' stroke='rgba(220,230,245,0.50)' stroke-width='1.14' stroke-linecap='round'/%3E%3Cline x1='58.1' y1='-310.4' x2='55.4' y2='-287.9' stroke='rgba(220,230,245,0.50)' stroke-width='1.14' stroke-linecap='round'/%3E%3Cline x1='124.6' y1='204.9' x2='121.8' y2='227.9' stroke='rgba(220,230,245,0.58)' stroke-width='0.98' stroke-linecap='round'/%3E%3Cline x1='124.6' y1='-115.1' x2='121.8' y2='-92.1' stroke='rgba(220,230,245,0.58)' stroke-width='0.98' stroke-linecap='round'/%3E%3Cline x1='66.8' y1='319.2' x2='63.2' y2='349.2' stroke='rgba(220,230,245,0.64)' stroke-width='1.08' stroke-linecap='round'/%3E%3Cline x1='66.8' y1='-0.8' x2='63.2' y2='29.2' stroke='rgba(220,230,245,0.64)' stroke-width='1.08' stroke-linecap='round'/%3E%3Cline x1='75.7' y1='73.5' x2='73.3' y2='93.5' stroke='rgba(220,230,245,0.37)' stroke-width='1.11' stroke-linecap='round'/%3E%3Cline x1='75.7' y1='-246.5' x2='73.3' y2='-226.5' stroke='rgba(220,230,245,0.37)' stroke-width='1.11' stroke-linecap='round'/%3E%3Cline x1='96.1' y1='270.9' x2='93.5' y2='292.3' stroke='rgba(220,230,245,0.69)' stroke-width='1.14' stroke-linecap='round'/%3E%3Cline x1='96.1' y1='-49.1' x2='93.5' y2='-27.7' stroke='rgba(220,230,245,0.69)' stroke-width='1.14' stroke-linecap='round'/%3E%3Cline x1='0.1' y1='67.1' x2='-3.3' y2='95.9' stroke='rgba(220,230,245,0.51)' stroke-width='1.19' stroke-linecap='round'/%3E%3Cline x1='0.1' y1='-252.9' x2='-3.3' y2='-224.1' stroke='rgba(220,230,245,0.51)' stroke-width='1.19' stroke-linecap='round'/%3E%3Cline x1='95.4' y1='23.4' x2='92.4' y2='48.2' stroke='rgba(220,230,245,0.62)' stroke-width='0.91' stroke-linecap='round'/%3E%3Cline x1='95.4' y1='-296.6' x2='92.4' y2='-271.8' stroke='rgba(220,230,245,0.62)' stroke-width='0.91' stroke-linecap='round'/%3E%3Cline x1='20.9' y1='106.4' x2='17.4' y2='135.9' stroke='rgba(220,230,245,0.62)' stroke-width='0.85' stroke-linecap='round'/%3E%3Cline x1='20.9' y1='-213.6' x2='17.4' y2='-184.1' stroke='rgba(220,230,245,0.62)' stroke-width='0.85' stroke-linecap='round'/%3E%3Cline x1='59.1' y1='32.3' x2='57.1' y2='49.2' stroke='rgba(220,230,245,0.63)' stroke-width='0.87' stroke-linecap='round'/%3E%3Cline x1='59.1' y1='-287.7' x2='57.1' y2='-270.8' stroke='rgba(220,230,245,0.63)' stroke-width='0.87' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.sg-evento, .sala-sengoku {
+  --sg-tinta: #26170f;
+  --sg-tinta2: #4a3222;
+  --sg-rojo: #9b2017;
+  --sg-oro: #c9a15b;
+  --sg-laca: #17120f;
+  --sg-kanji: 'Shippori Mincho', 'Noto Serif JP', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+}
+
+/* ============================================================ tarjeta en la sección Eventos */
+.sg-evento { margin: 6px 0 26px; }
+.sg-tile {
+  all: unset; box-sizing: border-box; cursor: pointer; width: 100%;
+  display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 28px; align-items: center;
+  padding: 24px 28px; border-radius: 20px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(155, 32, 23, .22), transparent 55%),
+    linear-gradient(135deg, #1b1310, #0d0a09);
+  border: 1px solid rgba(201, 161, 91, .32);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, .45);
+  transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+.sg-tile:hover, .sg-tile:focus-visible { transform: translateY(-3px); border-color: rgba(201, 161, 91, .65); box-shadow: 0 20px 42px rgba(0, 0, 0, .55), 0 0 0 1px rgba(155, 32, 23, .3); }
+.sg-tile:focus-visible { outline: 2px solid var(--sg-oro); outline-offset: 3px; }
+.sg-tile-libro { display: block; perspective: 900px; }
+.sg-tile-txt { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.sg-tile-eye { font: 600 12px/1 Manrope, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #d88c7a; }
+.sg-tile-tit { font: 700 clamp(28px, 3.4vw, 40px)/1.05 'Cormorant Garamond', serif; color: #f3e6cc; letter-spacing: .01em; }
+.sg-tile-sub { font: 500 15px/1.55 Manrope, sans-serif; color: #cdb9a3; max-width: 62ch; }
+.sg-tile-sub b { color: #f0d9b0; font-weight: 600; }
+.sg-tile-cta {
+  align-self: flex-start; margin-top: 6px; padding: 10px 18px; border-radius: 999px;
+  font: 700 13px/1 Manrope, sans-serif; letter-spacing: .06em; color: #fff3e6;
+  background: linear-gradient(180deg, #b52a1e, #7d140e); border: 1px solid #d9604c;
+  box-shadow: 0 6px 16px rgba(125, 20, 14, .45);
+}
+
+/* Tapa cerrada: tela índigo casi negra, cosido yotsume a la izquierda y etiqueta de título (daisen). */
+.sg-tapa {
+  position: relative; display: block; width: 100%; aspect-ratio: 7 / 10; border-radius: 3px 6px 6px 3px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 1px, transparent 1px 4px),
+    radial-gradient(130% 90% at 70% 20%, #2a2c3d, #14151f 60%, #0b0b11);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), inset 14px 0 18px -10px rgba(0,0,0,.8), 8px 10px 22px rgba(0,0,0,.6), 2px 2px 0 #e9dcc0, 4px 4px 0 #d8c8a6, 5px 5px 0 #1a1410;
+  transform: rotateY(-14deg) rotateX(4deg); transform-origin: left center; transition: transform .5s ease;
+}
+.sg-tile:hover .sg-tapa { transform: rotateY(-24deg) rotateX(4deg); }
+.sg-costura { position: absolute; left: 9%; top: 6%; bottom: 6%; width: 2px; display: flex; flex-direction: column; justify-content: space-between; }
+.sg-costura::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: #a8231a; box-shadow: 0 0 2px rgba(0,0,0,.7); }
+.sg-costura b { position: relative; display: block; width: 14px; height: 2px; margin-left: -12px; background: #a8231a; border-radius: 2px; box-shadow: 0 0 2px rgba(0,0,0,.6); }
+.sg-costura b::after { content: ''; position: absolute; right: -3px; top: -2px; width: 5px; height: 5px; border-radius: 50%; background: #07070b; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.sg-daisen {
+  position: absolute; right: 12%; top: 8%; width: 28%; height: 62%; padding: 8% 0; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; gap: 8%;
+  background: linear-gradient(180deg, #efe3c8, #ddcba5); border: 1px solid #9c835a; outline: 2px solid rgba(239,227,200,.35); outline-offset: 2px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.5);
+}
+.sg-daisen span { writing-mode: vertical-rl; font: 800 clamp(16px, 2.1vw, 24px)/1 var(--sg-kanji); color: var(--sg-tinta); letter-spacing: .08em; }
+.sg-daisen small { writing-mode: vertical-rl; font: 600 9px/1 'Cormorant Garamond', serif; letter-spacing: .12em; color: var(--sg-tinta2); text-transform: uppercase; }
+.sg-tapa-sello { position: absolute; left: 22%; bottom: 9%; }
+
+/* Sello rojo (hanko) */
+.sg-sello, .sg-tapa-sello {
+  display: inline-grid; place-items: center; flex: none; width: 1.7em; height: 1.7em; border-radius: 3px;
+  font: 800 1em/1 var(--sg-kanji); color: #f7e4d6; background: var(--sg-rojo);
+  box-shadow: inset 0 0 0 2px rgba(247,228,214,.55), inset 0 0 6px rgba(0,0,0,.35);
+  transform: rotate(-3deg);
+  -webkit-mask: radial-gradient(circle at 30% 20%, #000 60%, rgba(0,0,0,.82) 61%) ;
+}
+.sg-tapa-sello { font-size: clamp(14px, 1.6vw, 20px); }
+.sg-sello.mini { width: 1.5em; height: 1.5em; font-size: 10px; }
+.sg-sello.grande { width: auto; height: auto; padding: .35em .3em; writing-mode: vertical-rl; font-size: clamp(18px, 2.2vw, 26px); letter-spacing: .1em; }
+
+/* ============================================================ sala a pantalla completa */
+.sala-sengoku { background: radial-gradient(120% 90% at 50% 0%, #1d1512, #070505 70%); }
+.sala-sengoku .sala-caja { background: transparent; border: 0; box-shadow: none; }
+.sala-sengoku.sala-completa .sala-caja { padding: 14px 18px 10px; }
+.sala-sengoku .sala-x { color: #f0d9b0; background: rgba(20, 12, 10, .7); }
+.sg { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.sg-cuerpo { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+.sg-libro {
+  position: relative; flex: none; display: flex; justify-content: center;
+  width: calc(var(--pw) * 2 + 36px); height: calc(var(--ph) + 28px);
+  padding: 14px 18px; box-sizing: border-box; border-radius: 6px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.02) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #221a18, #120d0c);
+  box-shadow: 0 30px 60px rgba(0,0,0,.7), inset 0 0 0 1px rgba(201,161,91,.25), inset 0 0 0 5px #0d0908, inset 0 0 0 6px rgba(155,32,23,.55);
+}
+.sg-libro.uno { width: calc(var(--pw) + 20px); height: calc(var(--ph) + 20px); padding: 10px; }
+.sg-hojas { position: relative; flex: none; display: grid; grid-template-columns: var(--pw) var(--pw); grid-template-rows: var(--ph); perspective: 2400px; min-width: 0; }
+.sg-libro.uno .sg-hojas { grid-template-columns: var(--pw); }
+/* Lomo: sombra del pliegue en el centro */
+.sg-libro:not(.uno) .sg-hojas::after {
+  content: ''; position: absolute; z-index: 3; left: 50%; top: 0; bottom: 0; width: 70px; transform: translateX(-50%); pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(40,24,10,.16) 35%, rgba(20,10,4,.42) 50%, rgba(40,24,10,.16) 65%, transparent);
+}
+
+/* ============================================================ página */
+.sg-pag {
+  position: relative; overflow: hidden; box-sizing: border-box; container-type: size;
+  display: flex; flex-direction: column;
+  padding: calc(var(--ph) * 0.075) calc(var(--pw) * 0.115) calc(var(--ph) * 0.095);
+  background-color: #e8d9b8; background-image: var(--fondo); background-size: 100% 100%;
+  color: var(--sg-tinta); font: 500 calc(var(--ph) * 0.0205)/1.62 'Cormorant Garamond', Georgia, serif;
+  box-shadow: inset 0 0 40px rgba(110, 70, 30, .28);
+}
+.sg-pag.izq { border-radius: 4px 0 0 4px; }
+.sg-pag.der { border-radius: 0 4px 4px 0; }
+.sg-pag.uno { border-radius: 4px; }
+/* Pequeñas manchas de humedad y fibras del papel, encima del fondo del PDF */
+.sg-pag::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0; mix-blend-mode: multiply; opacity: .55;
+  background:
+    radial-gradient(18% 12% at 82% 14%, rgba(120,80,30,.16), transparent 70%),
+    radial-gradient(14% 10% at 16% 78%, rgba(120,80,30,.13), transparent 70%),
+    radial-gradient(30% 18% at 60% 92%, rgba(90,60,20,.10), transparent 70%);
+}
+.sg-pag > * { position: relative; z-index: 1; }
+.sg-pag.vacia { background: #e2d2ae; }
+
+.sg-cab {
+  flex: none; display: flex; align-items: center; gap: .6em; margin: -1.6cqh 0 2cqh; padding-bottom: .6cqh;
+  font: 700 1.25cqh/1 'Cormorant Garamond', serif; letter-spacing: .14em; text-transform: uppercase; color: #6d2418;
+}
+.sg-cab-sec { margin-left: auto; color: var(--sg-tinta2); font-weight: 600; }
+.sg-tit {
+  flex: none; display: flex; align-items: center; gap: .55em; margin: 0 0 1.6cqh;
+  font: 700 3.5cqh/1.1 'Cormorant Garamond', serif; color: #5a170f;
+}
+.sg-tit small { font-size: .8em; color: var(--sg-rojo); }
+.sg-tit .sg-sello { font-size: .62em; }
+.sg-texto { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.sg-texto p.sigue { text-indent: 0; }
+.sg-pag.sigue .sg-cab { margin-bottom: 2.4cqh; }
+.sg-texto p { margin: 0 0 .75em; text-wrap: pretty; }
+.sg-texto p.voz { font-style: italic; color: #4b130c; }
+.sg-pag > .sg-folio { position: absolute; left: 0; right: 0; bottom: 4.7cqh; text-align: center; font: 600 1.3cqh/1 'Cormorant Garamond', serif; letter-spacing: .2em; color: #7b5a3a; }
+.sg-leyenda { flex: none; margin: -.6cqh 0 1.2cqh; font-style: italic; font-size: .9em; color: #5a3a22; text-align: center; }
+
+/* ============================================================ ilustración con lluvia */
+.sg-lienzo {
+  position: relative; flex: none; margin: 0 0 1.6cqh; overflow: hidden; isolation: isolate;
+  border: 1px solid #7a5a36; outline: 3px solid rgba(122, 90, 54, .18); outline-offset: 3px;
+  box-shadow: 0 3px 10px rgba(40, 20, 6, .35);
+  background: #0b0a0c;
+}
+.sg-lienzo img { display: block; width: 100%; height: auto; }
+.sg-ll, .sg-niebla { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.sg-ll { inset: -40% -10% 0; background-repeat: repeat; mix-blend-mode: screen; will-change: transform; }
+.sg-ll.lejos { background-image: var(--sg-lluvia-lejos); opacity: .42; animation: sg-llover-lejos 7.5s linear infinite; }
+.sg-ll.cerca { background-image: var(--sg-lluvia-cerca); opacity: .32; animation: sg-llover-cerca 6s linear infinite; filter: blur(.3px); }
+@keyframes sg-llover-lejos { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-26.4px, 220px, 0); } }
+@keyframes sg-llover-cerca { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-38.4px, 320px, 0); } }
+.sg-niebla {
+  inset: 0 -50%; mix-blend-mode: screen; opacity: .5;
+  background:
+    radial-gradient(30% 40% at 20% 85%, rgba(200,205,220,.14), transparent 70%),
+    radial-gradient(26% 36% at 62% 90%, rgba(200,205,220,.12), transparent 70%),
+    radial-gradient(22% 30% at 88% 80%, rgba(220,180,180,.08), transparent 70%);
+  animation: sg-niebla 38s ease-in-out infinite alternate;
+}
+@keyframes sg-niebla { from { transform: translateX(-8%); } to { transform: translateX(8%); } }
+/* Un velo húmedo casi imperceptible que "respira" sobre la imagen */
+.sg-lienzo::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(150,160,185,.06), transparent 40%, rgba(10,10,20,.12)); animation: sg-velo 9s ease-in-out infinite alternate; }
+@keyframes sg-velo { from { opacity: .6; } to { opacity: 1; } }
+
+/* ============================================================ guarda (interior de la tapa) */
+.sg-pag.guarda {
+  padding: calc(var(--ph) * 0.08) calc(var(--pw) * 0.09); color: #eadcbc;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0 1px, transparent 1px 3px),
+    radial-gradient(90% 70% at 30% 30%, #2b2d40, #15161f 60%, #0b0b11);
+  box-shadow: inset 0 0 60px rgba(0,0,0,.6), inset -18px 0 30px -14px rgba(0,0,0,.7);
+}
+.sg-pag.guarda::before {
+  opacity: .35; mix-blend-mode: screen;
+  background:
+    radial-gradient(1px 1px at 20% 30%, rgba(201,161,91,.8), transparent 2px),
+    radial-gradient(1px 1px at 70% 60%, rgba(201,161,91,.7), transparent 2px),
+    radial-gradient(1.5px 1.5px at 40% 80%, rgba(201,161,91,.7), transparent 2px),
+    radial-gradient(1px 1px at 85% 20%, rgba(201,161,91,.6), transparent 2px);
+  background-size: 140px 140px;
+}
+.sg-guarda { position: relative; height: 100%; display: grid; grid-template-columns: auto 1fr; gap: 6cqw; align-items: center; }
+.sg-guarda-kanji {
+  writing-mode: vertical-rl; font: 800 9cqh/1 var(--sg-kanji); letter-spacing: .12em;
+  background: linear-gradient(180deg, #f3dfae, #c9a15b 55%, #8a6328); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,.6));
+}
+.sg-guarda-txt { display: flex; flex-direction: column; gap: 1.4cqh; }
+.sg-guarda-eye { margin: 0; font: 600 1.4cqh/1 Manrope, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #d88c7a; }
+.sg-guarda h3 { margin: 0; font: 700 6.2cqh/1 'Cormorant Garamond', serif; color: #f6ead2; }
+.sg-guarda-sub { margin: 2cqh 0 0; font: 600 1.5cqh/1 Manrope, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--sg-oro); }
+.sg-guarda-nom { margin: 0; font: 700 3.6cqh/1.1 'Cormorant Garamond', serif; color: #f0d9b0; }
+.sg-guarda-cita { margin: 1cqh 0 0; font: italic 500 2.2cqh/1.4 'Cormorant Garamond', serif; color: #cbb592; }
+.sg-guarda-ayuda { margin: 4cqh 0 0; font: 500 1.45cqh/1.5 Manrope, sans-serif; color: #9c8f84; }
+.sg-guarda .sg-sello.grande { position: absolute; right: 0; bottom: 0; }
+
+/* ============================================================ portada */
+.sg-pag.portada { align-items: center; text-align: center; padding: calc(var(--ph) * 0.055) calc(var(--pw) * 0.13) calc(var(--ph) * 0.07); }
+.sg-port-eye { margin: 0 0 2cqh; font: 700 1.3cqh/1 'Cormorant Garamond', serif; letter-spacing: .3em; text-transform: uppercase; color: var(--sg-tinta2); }
+.sg-lienzo.retrato { width: 100%; flex: 1 1 auto; min-height: 0; display: flex; }
+.sg-lienzo.retrato img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.sg-port-tit { margin: 1.8cqh 0 .4cqh; font: 700 5cqh/1 'Cormorant Garamond', serif; color: var(--sg-tinta); }
+.sg-port-sub { margin: 0; font: 500 2.3cqh/1.2 'Cormorant Garamond', serif; color: var(--sg-tinta2); }
+.sg-port-ed { margin: 1.4cqh 0 0; font: 700 1.2cqh/1 'Cormorant Garamond', serif; letter-spacing: .2em; text-transform: uppercase; color: var(--sg-rojo); }
+
+/* ============================================================ epílogo (como en el PDF: título centrado, texto en rojo y el retrato abajo) */
+.sg-pag.epilogo .sg-tit { justify-content: center; font-size: 4cqh; margin: 1cqh 0 3cqh; }
+.sg-pag.epilogo .sg-texto { flex: none; font-size: 2.45cqh; font-style: italic; color: #6a1a10; }
+.sg-epi-img { position: absolute; left: 22.5%; right: 22.5%; top: 45%; bottom: 13.5%; display: flex; }
+.sg-epi-img .sg-lienzo.retrato.chico { width: 100%; margin: 0; }
+/* ============================================================ secuencia ilustrada (dos páginas enfrentadas) */
+.sg-pag.secuencia { background-size: 200% 100%; padding: calc(var(--ph) * 0.07) calc(var(--pw) * 0.09) calc(var(--ph) * 0.09); }
+.sg-pag.secuencia.izq-mitad { background-position: left center; padding-left: calc(var(--pw) * 0.13); }
+.sg-pag.secuencia.der-mitad { background-position: right center; padding-right: calc(var(--pw) * 0.13); }
+.sg-sec-tit { flex: none; margin: 0 0 2cqh; min-height: 3.4cqh; font: 700 3.2cqh/1 'Cormorant Garamond', serif; color: #5a170f; text-align: center; }
+.sg-sec-tit small { display: block; margin-top: .6cqh; font: 600 1.4cqh/1 'Cormorant Garamond', serif; letter-spacing: .2em; text-transform: uppercase; color: var(--sg-tinta2); }
+.sg-minis { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 2cqh; }
+.sg-mini { all: unset; cursor: pointer; position: relative; display: flex; min-height: 0; }
+.sg-mini .sg-lienzo { margin: 0; width: 100%; display: flex; transition: transform .25s ease, box-shadow .25s ease; }
+.sg-mini .sg-lienzo img { height: 100%; object-fit: cover; }
+.sg-mini:hover .sg-lienzo, .sg-mini:focus-visible .sg-lienzo { transform: scale(1.02); box-shadow: 0 6px 16px rgba(40,20,6,.5), 0 0 0 2px var(--sg-rojo); }
+.sg-mini > span { position: absolute; z-index: 3; left: .5em; top: .4em; font: 700 1.6cqh/1 'Cormorant Garamond', serif; color: #f6e8d0; text-shadow: 0 1px 3px #000; }
+.sg-mini .sg-ll.lejos { background-size: 110px auto; }
+.sg-mini .sg-ll.cerca { background-size: 160px auto; }
+
+/* ============================================================ flechas e índice */
+.sg-flecha {
+  position: absolute; top: 50%; z-index: 6; width: 46px; height: 46px; transform: translateY(-50%); border-radius: 50%;
+  border: 1px solid rgba(201,161,91,.55); background: rgba(18,12,10,.82); color: #f0d9b0; font: 400 30px/1 'Cormorant Garamond', serif; cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0,0,0,.5); transition: background .2s ease, opacity .2s ease;
+}
+.sg-flecha.ant { left: -58px; }
+.sg-flecha.sig { right: -58px; }
+.sg-flecha:hover:not(:disabled) { background: var(--sg-rojo); }
+.sg-flecha:disabled { opacity: .25; cursor: default; }
+.sg-indice { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.sg-indice button {
+  width: 32px; height: 32px; border-radius: 4px; cursor: pointer; font: 800 15px/1 var(--sg-kanji);
+  color: #e9d6b4; background: rgba(30,20,16,.85); border: 1px solid rgba(201,161,91,.3); transition: background .2s ease, transform .2s ease;
+}
+.sg-indice button:hover { transform: translateY(-2px); border-color: rgba(201,161,91,.7); }
+.sg-indice button.on { background: var(--sg-rojo); color: #fff1e4; border-color: #d9604c; }
+
+/* ============================================================ vuelta de hoja */
+.sg-giro { position: absolute; z-index: 4; top: 0; bottom: 0; width: 50%; transform-style: preserve-3d; transition: transform .85s cubic-bezier(.45, .05, .25, 1); }
+.sg-giro.adelante { left: 50%; transform-origin: left center; }
+.sg-giro.atras { left: 0; transform-origin: right center; }
+.sg-giro.adelante.vuelta { transform: rotateY(-180deg); }
+.sg-giro.atras.vuelta { transform: rotateY(180deg); }
+.sg-giro .cara { position: absolute; inset: 0; display: flex; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.sg-giro .cara > .sg-pag { flex: 1; }
+.sg-giro .cara.dorso { transform: rotateY(180deg); }
+.sg-giro .cara::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0,0,0,.0), rgba(0,0,0,.18)); animation: sg-sombra .85s ease forwards; }
+@keyframes sg-sombra { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }
+.sg-hojas.sale-izq { animation: sg-sale-izq .26s ease forwards; }
+.sg-hojas.sale-der { animation: sg-sale-der .26s ease forwards; }
+.sg-hojas.entra-der { animation: sg-entra-der .3s ease; }
+.sg-hojas.entra-izq { animation: sg-entra-izq .3s ease; }
+@keyframes sg-sale-izq { to { opacity: 0; transform: translateX(-30px) rotateY(8deg); } }
+@keyframes sg-sale-der { to { opacity: 0; transform: translateX(30px) rotateY(-8deg); } }
+@keyframes sg-entra-der { from { opacity: 0; transform: translateX(30px); } }
+@keyframes sg-entra-izq { from { opacity: 0; transform: translateX(-30px); } }
+
+/* ============================================================ celulares */
+@media (max-width: 860px) {
+  .sg-tile { grid-template-columns: 110px minmax(0, 1fr); gap: 16px; padding: 18px; }
+  .sg-tile-sub { font-size: 14px; }
+  .sg-flecha { top: auto; bottom: -52px; transform: none; width: 40px; height: 40px; }
+  .sg-flecha.ant { left: 8px; }
+  .sg-flecha.sig { right: 8px; }
+  .sg-indice { margin: 0 52px; }
+  .sg-indice button { width: 28px; height: 28px; font-size: 13px; }
+  .sg-pag.secuencia.izq-mitad, .sg-pag.secuencia.der-mitad { padding-left: calc(var(--pw) * 0.11); padding-right: calc(var(--pw) * 0.11); }
+}
+@media (max-width: 520px) {
+  .sg-tile { grid-template-columns: 1fr; }
+  .sg-tile-libro { width: 120px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-ll, .sg-niebla, .sg-lienzo::after { animation: none; }
+  .sg-tapa, .sg-tile { transition: none; }
+}
+
+/* Hoja de respeto antes de la secuencia ilustrada */
+.sg-blanca { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqh; text-align: center; }
+.sg-blanca span { font: 800 22cqh/1 var(--sg-kanji); color: rgba(60, 30, 14, .14); }
+.sg-blanca p { margin: 0; max-width: 24ch; font-style: italic; color: #5a3a22; }
