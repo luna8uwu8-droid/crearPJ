@@ -28,6 +28,32 @@ nav.tabs button.on{background:var(--card2);border-color:var(--gold);color:var(--
 .checks input{width:auto;min-height:0}
 .reg td:first-child{white-space:nowrap;color:var(--soft)}
 .serv{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.anu{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.anu .prev{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+@media(max-width:900px){.anu{grid-template-columns:1fr}.anu .prev{position:static;max-height:none}}
+.imgs{display:flex;flex-wrap:wrap;gap:8px}
+.imgc{width:140px;padding:6px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.25)}
+.imgc img{width:100%;height:90px;object-fit:cover;border-radius:6px;display:block;margin-bottom:6px}
+.imgc .fila{gap:4px}.imgc button{min-height:28px;padding:0 8px}
+.imgc.pick{display:block;min-height:0;cursor:pointer}.imgc.pick img{margin:0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:grid;place-items:center;z-index:60}
+details>summary{cursor:pointer}
+.dc{background:#313338;border-radius:10px;padding:14px;color:#dbdee1;font:15px/1.4 "gg sans","Noto Sans",Manrope,sans-serif}
+.dc-msg{display:block}.dc-autor{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.dc-autor img{width:36px;height:36px;border-radius:50%}.dc-autor b{color:#f2f3f5}
+.dc-app{background:#5865f2;color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px}
+.dc-cont{background:#2b2d31;border:1px solid #3f4147;border-left:4px solid;border-radius:8px;padding:12px 14px;margin-top:6px;white-space:normal}
+.dc-txt{white-space:pre-wrap;word-wrap:break-word}
+.dc-h1{font-size:24px;font-weight:700;color:#f2f3f5;margin:6px 0 4px;line-height:1.25}.dc-h2{font-size:20px;font-weight:700;color:#f2f3f5;margin:6px 0 4px}.dc-h3{font-size:16px;font-weight:700;color:#f2f3f5;margin:4px 0 2px;letter-spacing:.04em}
+.dc-sub{font-size:12px;color:#949ba4}.dc-cita{border-left:4px solid #4e5058;padding-left:10px;margin:2px 0}.dc-li{padding-left:6px}
+.dc-cab{display:flex;justify-content:space-between;gap:10px;align-items:center}.dc-cab img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.dc-sep{border:0;border-top:1px solid #3f4147;margin:8px 0}.dc-sep.grande{margin:14px 0}
+.dc-gal{display:grid;gap:4px;margin:8px 0;border-radius:8px;overflow:hidden}.dc-gal img{width:100%;height:100%;object-fit:cover;display:block;max-height:420px}
+.dc-gal.n1 img{max-height:520px;object-fit:contain;background:#1e1f22}.dc-gal.n2{grid-template-columns:1fr 1fr}.dc-gal.n3{grid-template-columns:1fr 1fr 1fr}.dc-gal.n4{grid-template-columns:1fr 1fr}
+.dc-gal.n2 img,.dc-gal.n3 img,.dc-gal.n4 img{aspect-ratio:1/1}
+.dc-men{background:rgba(88,101,242,.3);color:#c9cdfb;border-radius:3px;padding:0 2px}
+.dc-spoiler{background:#1e1f22;border-radius:3px;padding:0 2px}.dc code{background:#1e1f22}.dc-code{background:#1e1f22;padding:8px;border-radius:6px;white-space:pre-wrap}
+.dc-bots{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.dc-bot{background:#4e5058;color:#fff;border-radius:4px;padding:6px 14px;font-size:14px;font-weight:500}
 pre.res{white-space:pre-wrap;font-size:13px;background:rgba(0,0,0,.3);padding:10px;border-radius:8px;max-height:280px;overflow:auto}
 </style>
 </head>
@@ -129,11 +155,14 @@ async function volverDeDiscord() {
 	return true;
 }
 
-const TABS = { inicio: 'Inicio', conexiones: 'Conexiones', ajustes: 'Ajustes', tickets: 'Tickets', donaciones: 'Donaciones', conan: 'Conan Exiles', cuenta: 'Cuenta' };
+const TABS = { inicio: 'Inicio', anuncios: 'Anuncios', herramientas: 'Herramientas', comandos: 'Comandos', tareas: 'Tareas', registro: 'Registro', tickets: 'Tickets', donaciones: 'Donaciones', conan: 'Conan Exiles', ajustes: 'Ajustes', conexiones: 'Conexiones', cuenta: 'Cuenta' };
 async function entrar() {
 	$('#login').classList.add('oculto'); $('#app').classList.remove('oculto');
-	$('#tabs').innerHTML = Object.entries(TABS).map(([k, v]) => `<button data-tab="${k}">${v}</button>`).join('');
 	await cargarEstado();
+	const permitidas = estado.quien?.secciones;
+	const visibles = Object.entries(TABS).filter(([k]) => !permitidas || permitidas.includes(k));
+	$('#tabs').innerHTML = visibles.map(([k, v]) => `<button data-tab="${k}">${v}</button>`).join('');
+	if (!visibles.some(([k]) => k === tab)) tab = visibles[0]?.[0] || 'inicio';
 	mostrar(tab);
 }
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) mostrar(b.dataset.tab); });
@@ -142,11 +171,11 @@ async function cargarEstado() {
 	const yo = estado.quien?.nombre ? `<span class="chip" style="margin-right:8px">${estado.quien.discord ? 'Discord: ' : ''}${esc(estado.quien.nombre)}</span>` : '';
 	$('#quien').innerHTML = yo + (estado.bot
 		? `${estado.bot.avatar ? `<img src="${esc(estado.bot.avatar)}" alt="" style="width:26px;height:26px;border-radius:50%;vertical-align:middle;margin-right:6px">` : ''}<b>${esc(estado.bot.nombre)}</b>${estado.servidor ? ` · ${esc(estado.servidor.nombre)} (${estado.servidor.miembros ?? '?'} miembros)` : ''}`
-		: 'Bot sin conectar todavía');
+		: estado.quien?.secciones ? '' : 'Bot sin conectar todavía');
 }
 async function cargarGuild(forzar = false) {
 	if (guild && !forzar) return guild;
-	if (!estado?.configurados?.bot_discord_token) return (guild = { servidores: [], canales: [], roles: [] });
+	if (!estado?.quien?.secciones && !estado?.configurados?.bot_discord_token) return (guild = { servidores: [], canales: [], roles: [] });
 	try { guild = await api('/discord/servidor'); } catch (e) { toast(e.message, true); guild = { servidores: [], canales: [], roles: [] }; }
 	return guild;
 }
@@ -169,7 +198,9 @@ const VISTAS = {
 		const c = estado.configurados, a = estado.ajustes;
 		const paso = (ok, html) => `<li class="${ok ? 'hecho' : ''}"><div>${html}</div></li>`;
 		const cronOk = a.ultimo_cron && Date.now() - new Date(a.ultimo_cron) < 5 * 60000;
-		$('#vista').innerHTML = `
+		const alertas = (estado.fallando || []).map((f) => `<div class="aviso error"><b>⚠️ ${esc(f.nombre)}</b> falló ${f.fallos_seguidos} ${f.fallos_seguidos === 1 ? 'vez' : 'veces'} seguidas${f.ultimo_error ? `: <span class="small">${esc(f.ultimo_error.slice(0, 300))}</span>` : ''} · <a href="#" data-ir="tareas">Ver tareas</a></div>`).join('')
+			+ (estado.errores24 ? `<div class="aviso">El bot registró <b>${estado.errores24}</b> ${estado.errores24 === 1 ? 'error' : 'errores'} en las últimas 24 horas. <a href="#" data-ir="registro">Ver registro</a></div>` : '');
+		$('#vista').innerHTML = alertas + `
 		<div class="card"><h2>Puesta en marcha</h2><ol class="pasos">
 			${paso(c.bot_discord_token && c.bot_discord_public_key && c.bot_discord_app_id, `<b>Cargar los datos de la aplicación de Discord</b> (token, clave pública y Application ID) en <a href="#" data-ir="conexiones">Conexiones</a>.`)}
 			${paso(a.guild_id, `<b>Elegir el servidor</b> en <a href="#" data-ir="ajustes">Ajustes</a>.${!a.guild_id && estado.invitacion ? ' Primero invitá al bot con el link del paso 3.' : ''}`)}
@@ -185,7 +216,7 @@ const VISTAS = {
 			<div class="kpi"><b>${estado.contadores.donaciones_mes}</b>donaciones (30 días)</div>
 		</div>
 		${estado.conan.length ? `<div class="card" style="margin-top:18px"><h2>Conan Exiles</h2>${estado.conan.map((s) => `<p class="serv"><span>${s.estado === 'en_linea' ? '🟢' : s.estado === 'caido' ? '🔴' : '⚪'} <b>${esc(s.nombre)}</b> ${s.estado === 'en_linea' ? `· ${s.jugadores ?? 0}/${s.max_jugadores ?? '?'} jugadores` : ''}${s.requiere_reinicio ? ' · 🧩 mods pendientes' : ''}</span><span class="soft small">${s.ultimo_error ? esc(s.ultimo_error) : 'consultado ' + fecha(s.ultima_consulta)}</span></p>`).join('')}</div>` : ''}
-		<div class="card" style="margin-top:18px"><h2>Actividad</h2><div class="scroll"><table class="reg"><tbody>${estado.registro.map((r) => `<tr><td>${fecha(r.creado)}</td><td class="${r.nivel === 'error' ? 'bad' : r.nivel === 'aviso' ? 'warn' : ''}">${esc(r.mensaje)}${r.datos?.error ? `<div class="soft small">${esc(r.datos.error)}</div>` : ''}</td></tr>`).join('') || '<tr><td>Sin actividad todavía.</td></tr>'}</tbody></table></div></div>`;
+		<div class="card" style="margin-top:18px"><div class="serv"><h2>Actividad reciente</h2><a href="#" data-ir="registro">Ver registro completo →</a></div><div class="scroll"><table class="reg"><tbody>${estado.registro.map((r) => `<tr><td>${fecha(r.creado)}</td><td class="${r.nivel === 'error' ? 'bad' : r.nivel === 'aviso' ? 'warn' : ''}">${esc(r.mensaje)}${r.datos?.error ? `<div class="soft small">${esc(r.datos.error)}</div>` : ''}</td></tr>`).join('') || '<tr><td>Sin actividad todavía.</td></tr>'}</tbody></table></div></div>`;
 		$('#regCmd')?.addEventListener('click', (e) => accion(e.target, async () => { const r = await api('/discord/comandos'); toast(`Listo: ${r.cantidad} comandos registrados.`); }));
 	},
 
@@ -387,7 +418,7 @@ const VISTAS = {
 
 	async cuenta() {
 		await cargarGuild();
-		const { accesos } = await api('/accesos');
+		const { accesos, porSeccion, secciones } = await api('/accesos');
 		const gestiona = estado.quien?.gestiona;
 		const usuarios = accesos.filter((a) => a.tipo === 'usuario');
 		const roles = accesos.filter((a) => a.tipo === 'rol').map((a) => a.id);
@@ -398,6 +429,16 @@ const VISTAS = {
 			<h3 style="margin-top:18px">Roles</h3>
 			<div class="checks" id="cRoles">${(guild.roles || []).map((r) => `<label><input type="checkbox" value="${r.id}" ${roles.includes(r.id) ? 'checked' : ''} ${gestiona ? '' : 'disabled'}> @${esc(r.nombre)}</label>`).join('')}</div>
 			${gestiona ? '<p><button class="prim" id="gAcc">Guardar accesos</button></p>' : ''}</div>
+		<div class="card"><h2>Accesos por sección</h2>
+			<p class="soft small">Para dar acceso <b>solo a algunas partes</b> del panel. Por ejemplo, el rol de prensa solo a <b>Anuncios</b>: entran con Discord y ven únicamente esa sección. Conexiones, Ajustes y Cuenta quedan siempre reservadas.</p>
+			<div id="accSec">${Object.entries(secciones).map(([k, v]) => {
+				const rs = porSeccion.filter((x) => x.seccion === k && x.tipo === 'rol').map((x) => x.id);
+				const us = porSeccion.filter((x) => x.seccion === k && x.tipo === 'usuario').map((x) => x.id);
+				return `<details data-sec="${k}" ${rs.length || us.length ? 'open' : ''} style="border-top:1px solid var(--line);padding:8px 0"><summary><b>${esc(v)}</b> <span class="soft small">${rs.length ? rs.map(nombreRol).map(esc).join(', ') : ''}${us.length ? ` · ${us.length} persona(s)` : ''}${!rs.length && !us.length ? 'sin accesos extra' : ''}</span></summary>
+					<div class="checks" style="margin-top:8px">${(guild.roles || []).map((r) => `<label><input type="checkbox" value="${r.id}" ${rs.includes(r.id) ? 'checked' : ''} ${gestiona ? '' : 'disabled'}> @${esc(r.nombre)}</label>`).join('')}</div>
+					<label>IDs de personas (opcional, separados por coma)</label><input data-us value="${esc(us.join(', '))}" ${gestiona ? '' : 'disabled'}></details>`;
+			}).join('')}</div>
+			${gestiona ? '<p><button class="prim" id="gSec">Guardar accesos por sección</button></p>' : ''}</div>
 		<form id="fClave" class="card narrow"><h2>Cambiar contraseña</h2>
 			<label>Contraseña actual</label><input name="actual" type="password" autocomplete="current-password" required>
 			<label>Contraseña nueva (mínimo 8 caracteres)</label><input name="nueva" type="password" autocomplete="new-password" minlength="8" required>
@@ -409,6 +450,14 @@ const VISTAS = {
 			await api('/accesos/guardar', { usuarios: lista, roles: [...document.querySelectorAll('#cRoles input:checked')].map((x) => x.value) });
 			mostrar('cuenta');
 		}, 'Accesos guardados.');
+		$('#gSec')?.addEventListener('click', (e) => accion(e.target, async () => {
+			const out = {};
+			document.querySelectorAll('#accSec details[data-sec]').forEach((d) => {
+				out[d.dataset.sec] = { roles: [...d.querySelectorAll('input[type=checkbox]:checked')].map((x) => x.value), usuarios: d.querySelector('[data-us]').value.split(/[\s,]+/).filter(Boolean) };
+			});
+			await api('/accesos/secciones', { secciones: out });
+			mostrar('cuenta');
+		}, 'Accesos por sección guardados.'));
 		$('#fAcc')?.addEventListener('submit', (e) => { e.preventDefault(); guardarAccesos(e.submitter, e.target.id.value.trim()); });
 		$('#gAcc')?.addEventListener('click', (e) => guardarAccesos(e.target));
 		document.querySelectorAll('[data-quitarAcc]').forEach((b) => (b.onclick = () => { b.closest('tr').remove(); guardarAccesos(b); }));
@@ -427,6 +476,412 @@ volverDeDiscord().then((vino) => {
 	if (vino) return;
 	if (token) entrar().catch(() => salir(false)); else $('#login').classList.remove('oculto');
 });
+</script>
+<script>
+// ============================================================================================ herramientas
+// Cada herramienta del bot trae sus ajustes y textos; esta vista arma los formularios sola.
+const valorCampo = (c, v) => (v === undefined ? c.defecto : v);
+function htmlCampo(h, c, v) {
+	const n = `a_${c.id}`;
+	const ayuda = c.ayuda ? `<div class="soft small">${esc(c.ayuda)}</div>` : '';
+	switch (c.tipo) {
+		case 'si_no': return `<label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" name="${n}" style="width:auto;min-height:0" ${v ? 'checked' : ''}> ${esc(c.etiqueta)}</label>${ayuda}`;
+		case 'numero': return `<div><label>${esc(c.etiqueta)}</label><input name="${n}" type="number" ${c.min !== undefined ? `min="${c.min}"` : ''} ${c.max !== undefined ? `max="${c.max}"` : ''} value="${esc(v ?? '')}">${ayuda}</div>`;
+		case 'canal': return `<div><label>${esc(c.etiqueta)}</label><select name="${n}">${opcCanales(v || '')}</select>${ayuda}</div>`;
+		case 'rol': return `<div><label>${esc(c.etiqueta)}</label><select name="${n}">${opcRoles(v || '')}</select>${ayuda}</div>`;
+		case 'roles': return `<div><label>${esc(c.etiqueta)}</label><div class="checks" data-roles="${n}">${(guild.roles || []).map((r) => `<label><input type="checkbox" value="${r.id}" ${(v || []).includes(r.id) ? 'checked' : ''}> @${esc(r.nombre)}</label>`).join('')}</div>${ayuda}</div>`;
+		case 'color': return `<div><label>${esc(c.etiqueta)}</label><input name="${n}" type="color" value="${esc(v || '#a91f3e')}" style="max-width:120px">${ayuda}</div>`;
+		case 'parrafo': return `<div style="grid-column:1/-1"><label>${esc(c.etiqueta)}</label><textarea name="${n}">${esc(v ?? '')}</textarea>${ayuda}</div>`;
+		case 'tabla': {
+			const cols = c.columnas || [];
+			const fila = (f = {}) => `<div class="tfila" style="display:grid;grid-template-columns:repeat(${cols.length},1fr) auto;gap:6px;margin-bottom:6px">${cols.map((col) => `<input data-col="${col.id}" placeholder="${esc(col.etiqueta)}" value="${esc(f[col.id] ?? '')}">`).join('')}<button type="button" class="peligro" data-quitarfila>✕</button></div>`;
+			return `<div style="grid-column:1/-1"><label>${esc(c.etiqueta)}</label><div data-tabla="${n}" data-cols='${esc(JSON.stringify(cols))}'>${(v || []).map(fila).join('')}</div><button type="button" data-agregarfila="${n}">+ Agregar</button>${ayuda}</div>`;
+		}
+		default: return `<div><label>${esc(c.etiqueta)}</label><input name="${n}" type="${c.tipo === 'url' ? 'url' : 'text'}" value="${esc(v ?? '')}">${ayuda}</div>`;
+	}
+}
+function leerCampos(f, h) {
+	const out = {};
+	for (const c of h.ajustes || []) {
+		const n = `a_${c.id}`;
+		if (c.tipo === 'si_no') out[c.id] = f[n].checked;
+		else if (c.tipo === 'roles') out[c.id] = [...f.querySelectorAll(`[data-roles="${n}"] input:checked`)].map((x) => x.value);
+		else if (c.tipo === 'tabla') out[c.id] = [...f.querySelectorAll(`[data-tabla="${n}"] .tfila`)].map((r) => Object.fromEntries([...r.querySelectorAll('[data-col]')].map((i) => [i.dataset.col, i.value])));
+		else out[c.id] = f[n].value;
+	}
+	return out;
+}
+
+VISTAS.herramientas = async function () {
+	await cargarGuild();
+	const { herramientas } = await api('/herramientas');
+	$('#vista').innerHTML = `<div class="aviso">Acá se ajusta todo lo que el bot hace y dice. Cada herramienta nueva que se le agregue al bot aparece en esta lista con sus opciones. Los textos aceptan formato de Discord (**negrita**, *cursiva*) y las <b>{variables}</b> que se indican debajo de cada uno.</div>
+	${herramientas.map((h) => {
+		const g = h.guardado || {};
+		return `<details class="card" data-h="${h.id}"><summary style="cursor:pointer"><span style="font-family:Cinzel,serif;font-size:18px">${esc(h.nombre)}</span> <span class="soft small">· ${esc(h.descripcion)}</span>${g.actualizado ? `<span class="soft small"> · modificado ${fecha(g.actualizado)}${g.actualizado_por ? ' por ' + esc(g.actualizado_por) : ''}</span>` : ''}</summary>
+		<form style="margin-top:12px">
+			${h.ajustes?.length ? `<h3>Ajustes</h3><div class="grid2">${h.ajustes.map((c) => htmlCampo(h, c, valorCampo(c, g.ajustes?.[c.id]))).join('')}</div>` : ''}
+			${h.textos?.length ? `<h3 style="margin-top:18px">Textos</h3>${h.textos.map((t) => {
+				const v = g.textos?.[t.id] ?? t.defecto;
+				const cambiado = g.textos?.[t.id] !== undefined;
+				return `<div style="margin-bottom:10px"><label style="display:flex;justify-content:space-between;gap:8px"><span>${esc(t.etiqueta)}${cambiado ? ' <span class="chip">modificado</span>' : ''}</span><a href="#" data-restaurar="${t.id}" class="small">Restaurar original</a></label>
+					${t.parrafo || v.length > 90 ? `<textarea name="t_${t.id}" data-defecto="${esc(t.defecto)}" maxlength="${t.max || 4000}">${esc(v)}</textarea>` : `<input name="t_${t.id}" data-defecto="${esc(t.defecto)}" maxlength="${t.max || 4000}" value="${esc(v)}">`}
+					${t.variables?.length ? `<div class="small soft" style="margin-top:4px">Variables: ${t.variables.map((x) => `<button type="button" class="chip" data-var="{${x}}" style="min-height:0;padding:2px 8px">{${esc(x)}}</button>`).join(' ')}</div>` : ''}</div>`;
+			}).join('')}` : ''}
+			<p><button class="prim">Guardar ${esc(h.nombre)}</button></p>
+		</form></details>`;
+	}).join('')}`;
+	$('#vista').querySelectorAll('details[data-h]').forEach((d) => {
+		const h = herramientas.find((x) => x.id === d.dataset.h);
+		const f = d.querySelector('form');
+		let ultimo = null;
+		f.addEventListener('focusin', (e) => { if (e.target.matches('input[name^=t_],textarea[name^=t_]')) ultimo = e.target; });
+		f.addEventListener('click', (e) => {
+			const r = e.target.closest('[data-restaurar]');
+			if (r) { e.preventDefault(); const el = f[`t_${r.dataset.restaurar}`]; el.value = el.dataset.defecto; toast('Texto original puesto. Guardá para aplicarlo.'); }
+			const v = e.target.closest('[data-var]');
+			if (v) {
+				const el = v.closest('div').parentElement.querySelector('input[name^=t_],textarea[name^=t_]') || ultimo;
+				if (el) { const p = el.selectionStart ?? el.value.length; el.value = el.value.slice(0, p) + v.dataset.var + el.value.slice(el.selectionEnd ?? p); el.focus(); }
+			}
+			const ag = e.target.closest('[data-agregarfila]');
+			if (ag) {
+				const cont = f.querySelector(`[data-tabla="${ag.dataset.agregarfila}"]`);
+				const cols = JSON.parse(cont.dataset.cols);
+				cont.insertAdjacentHTML('beforeend', `<div class="tfila" style="display:grid;grid-template-columns:repeat(${cols.length},1fr) auto;gap:6px;margin-bottom:6px">${cols.map((col) => `<input data-col="${col.id}" placeholder="${esc(col.etiqueta)}">`).join('')}<button type="button" class="peligro" data-quitarfila>✕</button></div>`);
+			}
+			if (e.target.closest('[data-quitarfila]')) e.target.closest('.tfila').remove();
+		});
+		f.addEventListener('submit', (e) => {
+			e.preventDefault();
+			const textos = Object.fromEntries((h.textos || []).map((t) => [t.id, f[`t_${t.id}`].value]));
+			accion(e.submitter, async () => { await api('/herramientas/guardar', { id: h.id, ajustes: leerCampos(f, h), textos }); }, `${h.nombre}: guardado. Se aplica en menos de un minuto.`);
+		});
+	});
+};
+
+// ============================================================================================ comandos
+VISTAS.comandos = async function () {
+	await cargarGuild();
+	const { comandos } = await api('/comandos');
+	const accesoTxt = { todos: 'Todos', admin: 'Solo administradores', roles: 'Roles elegidos' };
+	$('#vista').innerHTML = `<div class="aviso">Al guardar, los cambios se envían a Discord en el momento (puede tardar unos segundos en verse). Los administradores del servidor pueden usar siempre todos los comandos activos.</div>
+	${comandos.map((c) => `<form class="card" data-cmd="${c.nombre}">
+		<div class="serv"><h3 style="margin:0">/${esc(c.nombre)} ${c.activo ? '<span class="chip ok">activo</span>' : '<span class="chip bad">desactivado</span>'}</h3>
+			<label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" name="activo" style="width:auto;min-height:0" ${c.activo ? 'checked' : ''}> Activo</label></div>
+		<p class="soft small" style="margin:6px 0 0">${esc(c.resumen)}${c.opciones.length ? ` · opciones: ${c.opciones.map(esc).join(', ')}` : ''}</p>
+		<div class="grid2">
+			<div><label>Descripción que ve la gente en Discord</label><input name="descripcion" maxlength="100" value="${esc(c.descripcion ?? '')}" placeholder="${esc(c.descripcion_fabrica)}"></div>
+			<div><label>Quién lo puede usar</label><select name="acceso">${Object.entries(accesoTxt).map(([k, v]) => `<option value="${k}" ${c.acceso === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+		</div>
+		<div data-roles-box class="${c.acceso === 'roles' ? '' : 'oculto'}"><label>Roles que lo pueden usar</label><div class="checks">${(guild.roles || []).map((r) => `<label><input type="checkbox" value="${r.id}" ${c.roles.includes(r.id) ? 'checked' : ''}> @${esc(r.nombre)}</label>`).join('')}</div>
+			<p class="soft small">Con «Roles elegidos» el comando aparece para todos, pero el bot solo lo ejecuta para esos roles (y administradores).</p></div>
+		<p><button class="prim">Guardar /${esc(c.nombre)}</button></p></form>`).join('')}
+	<p class="soft small">Si agregamos comandos nuevos al bot, aparecen acá solos.</p>`;
+	$('#vista').querySelectorAll('form[data-cmd]').forEach((f) => {
+		f.acceso.addEventListener('change', () => f.querySelector('[data-roles-box]').classList.toggle('oculto', f.acceso.value !== 'roles'));
+		f.addEventListener('submit', (e) => {
+			e.preventDefault();
+			accion(e.submitter, async () => {
+				const r = await api('/comandos/guardar', { nombre: f.dataset.cmd, activo: f.activo.checked, descripcion: f.descripcion.value, acceso: f.acceso.value, roles: [...f.querySelectorAll('[data-roles-box] input:checked')].map((x) => x.value) });
+				if (r.aviso) toast(r.aviso, true); else toast(`/${f.dataset.cmd} guardado y actualizado en Discord.`);
+				mostrar('comandos');
+			});
+		});
+	});
+};
+
+// ============================================================================================ tareas
+VISTAS.tareas = async function () {
+	const { tareas, ultimo_cron } = await api('/tareas');
+	const cronOk = ultimo_cron && Date.now() - new Date(ultimo_cron) < 5 * 60000;
+	$('#vista').innerHTML = `<div class="aviso ${cronOk ? 'bien' : 'error'}">${cronOk ? '✅' : '⚠️'} El reloj del bot ${cronOk ? 'funciona' : 'no corre hace rato'}: última vuelta ${fecha(ultimo_cron)}. Cada minuto revisa qué tareas tocan.</div>
+	<div class="card"><div class="scroll"><table><thead><tr><th>Tarea</th><th>Estado</th><th>Última vez</th><th>Cada (min)</th><th></th></tr></thead><tbody>
+	${tareas.map((t) => {
+		const e = t.estado || {};
+		const chip = e.activo === false ? '<span class="chip">pausada</span>' : e.fallos_seguidos ? `<span class="chip bad">falla (${e.fallos_seguidos})</span>` : e.ultimo_ok ? '<span class="chip ok">bien</span>' : '<span class="chip">sin datos</span>';
+		return `<tr data-t="${t.id}"><td><b>${esc(t.nombre)}</b><div class="soft small">${esc(t.descripcion)}${t.nota ? `<br><i>${esc(t.nota)}</i>` : ''}</div>${e.fallos_seguidos && e.ultimo_error ? `<div class="bad small">${esc(e.ultimo_error.slice(0, 400))}</div>` : ''}</td>
+			<td>${chip}<div class="soft small">${e.ejecuciones ? `${e.ejecuciones} veces` : ''}${e.duracion_ms != null ? ` · ${e.duracion_ms} ms` : ''}</div></td>
+			<td class="small">${fecha(e.ultima)}</td>
+			<td><input name="int" type="number" min="1" max="10080" value="${e.intervalo_min ?? ''}" placeholder="${t.intervalo_defecto}" style="width:90px"></td>
+			<td><div class="fila" style="flex-wrap:nowrap"><label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" name="act" style="width:auto;min-height:0" ${e.activo === false ? '' : 'checked'}> activa</label>
+			<button data-guardar>Guardar</button><button data-ejecutar class="prim">Ejecutar ahora</button></div></td></tr>`;
+	}).join('')}</tbody></table></div>
+	<p class="soft small">Si una tarea falla varias veces seguidas, el bot avisa en el canal de alertas (Herramientas → Alertas).</p></div>`;
+	$('#vista').querySelectorAll('tr[data-t]').forEach((tr) => {
+		tr.querySelector('[data-guardar]').onclick = (e) => accion(e.target, async () => { await api('/tareas/guardar', { id: tr.dataset.t, activo: tr.querySelector('[name=act]').checked, intervalo_min: tr.querySelector('[name=int]').value }); mostrar('tareas'); }, 'Tarea guardada.');
+		tr.querySelector('[data-ejecutar]').onclick = (e) => accion(e.target, async () => {
+			const r = await api('/tareas/ejecutar', { id: tr.dataset.t });
+			toast(r.ok ? `Listo (${r.ms} ms).` : `Falló: ${r.error}`, !r.ok);
+			mostrar('tareas');
+		});
+	});
+};
+
+// ============================================================================================ registro
+VISTAS.registro = async function () {
+	$('#vista').innerHTML = `<div class="card"><form id="fReg" class="fila"><select name="nivel" style="max-width:180px"><option value="">Todo</option><option value="error">Solo errores</option><option value="aviso">Avisos</option><option value="info">Información</option></select>
+		<input name="buscar" placeholder="Buscar (texto, usuario, canal…)" style="flex:1;min-width:200px"><button class="prim">Filtrar</button></form>
+		<div id="resReg" class="soft small" style="margin-top:8px"></div>
+		<div class="scroll"><table class="reg"><tbody id="tReg"></tbody></table></div><p><button id="masReg" class="oculto">Ver más viejos</button></p></div>`;
+	let ultimo = null;
+	const fila = (r) => `<tr><td>${fecha(r.creado)}</td><td><span class="chip ${r.nivel === 'error' ? 'bad' : r.nivel === 'aviso' ? '' : 'ok'}">${r.nivel}</span></td><td class="${r.nivel === 'error' ? 'bad' : r.nivel === 'aviso' ? 'warn' : ''}">${esc(r.mensaje)}${r.datos ? `<details><summary class="soft small">detalles</summary><pre class="res">${esc(JSON.stringify(r.datos, null, 2))}</pre></details>` : ''}</td></tr>`;
+	const cargar = async (mas = false) => {
+		const f = $('#fReg');
+		const r = await api('/registro', { nivel: f.nivel.value, buscar: f.buscar.value, antes: mas ? ultimo : null });
+		$('#resReg').textContent = `Últimas 24 horas: ${r.resumen.errores} errores, ${r.resumen.avisos} avisos. El registro guarda 30 días.`;
+		if (!mas) $('#tReg').innerHTML = '';
+		$('#tReg').insertAdjacentHTML('beforeend', r.filas.map(fila).join('') || (mas ? '' : '<tr><td class="muted">Nada para mostrar.</td></tr>'));
+		ultimo = r.filas.at(-1)?.creado ?? ultimo;
+		$('#masReg').classList.toggle('oculto', r.filas.length < 100);
+	};
+	$('#fReg').addEventListener('submit', (e) => { e.preventDefault(); accion(e.submitter, () => cargar()); });
+	$('#masReg').onclick = (e) => accion(e.target, () => cargar(true));
+	await cargar();
+};
+
+// ============================================================================================ anuncios
+// Vista previa: imita cómo lo muestra Discord (recuadro con color, títulos, imágenes grandes).
+function mdDiscord(t) {
+	let h = esc(t);
+	h = h.replace(/```([\s\S]*?)```/g, (_, c) => `<pre class="dc-code">${c.replace(/^\n/, '')}</pre>`);
+	h = h.split('\n').map((l) => {
+		if (/^### /.test(l)) return `<div class="dc-h3">${l.slice(4)}</div>`;
+		if (/^## /.test(l)) return `<div class="dc-h2">${l.slice(3)}</div>`;
+		if (/^# /.test(l)) return `<div class="dc-h1">${l.slice(2)}</div>`;
+		if (/^-# /.test(l)) return `<div class="dc-sub">${l.slice(3)}</div>`;
+		if (/^&gt; /.test(l)) return `<div class="dc-cita">${l.slice(5)}</div>`;
+		if (/^[-*] /.test(l)) return `<div class="dc-li">• ${l.slice(2)}</div>`;
+		return l + '\n';
+	}).join('');
+	return h.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/__(.+?)__/g, '<u>$1</u>').replace(/\*(.+?)\*/g, '<i>$1</i>').replace(/_(.+?)_/g, '<i>$1</i>')
+		.replace(/~~(.+?)~~/g, '<s>$1</s>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\|\|(.+?)\|\|/g, '<span class="dc-spoiler">$1</span>')
+		.replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+		.replace(/&lt;@&amp;(\d+)&gt;/g, (_, id) => `<span class="dc-men">${esc(nombreRol(id))}</span>`).replace(/@(everyone|here)/g, '<span class="dc-men">@$1</span>');
+}
+const galeria = (urls) => `<div class="dc-gal n${Math.min(urls.length, 4)}">${urls.map((u) => `<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>`;
+const fechaLargaJS = (iso) => new Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(iso ? new Date(iso) : new Date());
+function vistaPrevia(a) {
+	const p = [];
+	if (a.estilo === 'periodico') {
+		const l2 = [a.edicion ? `Edición ${a.edicion}` : '', fechaLargaJS(a.fecha), (a.seccion || '').toUpperCase()].filter(Boolean).join(' · ');
+		p.push(`<div class="dc-cab"><div>${mdDiscord(`### ${(a.cabecera || 'GACETA').toUpperCase()}\n-# ${l2}`)}</div>${a.logo ? `<img src="${esc(a.logo)}" alt="">` : ''}</div><hr class="dc-sep grande">`);
+		if (a.titular) p.push(mdDiscord(`# ${a.titular}`));
+		if (a.bajada) p.push(mdDiscord(a.bajada.split('\n').map((l) => (l.trim() ? `*${l.trim()}*` : '')).join('\n')));
+		if (a.firma) p.push(mdDiscord(`-# Por ${a.firma}`));
+	} else if (a.titular) p.push(mdDiscord(`## ${a.titular}`));
+	if (a.portada?.length) p.push(galeria(a.portada));
+	if (a.estilo === 'periodico' && a.cuerpo?.trim()) p.push('<hr class="dc-sep">');
+	if (a.cuerpo?.trim()) p.push(`<div class="dc-txt">${mdDiscord(a.cuerpo.trim())}</div>`);
+	for (const b of a.bloques || []) {
+		if (!(b.titulo || b.texto?.trim() || b.imagenes?.length)) continue;
+		p.push(a.estilo === 'periodico' ? '<hr class="dc-sep grande">' : '<div style="height:14px"></div>');
+		if (b.titulo) p.push(mdDiscord(`## ${b.titulo}`));
+		if (b.imagenes?.length) p.push(galeria(b.imagenes));
+		if (b.texto?.trim()) p.push(`<div class="dc-txt">${mdDiscord(b.texto.trim())}</div>`);
+	}
+	if (a.pie) p.push('<hr class="dc-sep">' + mdDiscord(`-# ${a.pie}`));
+	if (a.botones?.length) p.push(`<div class="dc-bots">${a.botones.filter((b) => b.texto && b.url).map((b) => `<span class="dc-bot">${esc(b.texto)} ↗</span>`).join('')}</div>`);
+	const men = a.mencion === 'everyone' ? '@everyone' : a.mencion === 'here' ? '@here' : a.mencion ? `<@&${a.mencion}>` : '';
+	const cuerpo = p.join('');
+	return `<div class="dc-msg"><div class="dc-autor"><img src="${esc(estado.bot?.avatar || '/assets/maledicta-logo.webp')}" alt=""><b>${esc(estado.bot?.nombre || 'Maledicta')}</b><span class="dc-app">APP</span><span class="soft small">hoy</span></div>
+		${men ? `<div style="margin:4px 0">${mdDiscord(men)}</div>` : ''}
+		${a.recuadro !== false ? `<div class="dc-cont" style="border-left-color:${esc(a.color || '#e7bd83')}">${cuerpo}</div>` : `<div>${cuerpo}</div>`}</div>`;
+}
+
+// Imágenes: se achican en el navegador (máx. 1600 px, WEBP) antes de subirlas.
+async function prepararImagen(archivo) {
+	if (archivo.type === 'image/gif') {
+		if (archivo.size > 8 * 1024 * 1024) throw new Error('El GIF pesa más de 8 MB.');
+		return { tipo: 'image/gif', datos: await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(archivo); }) };
+	}
+	const bmp = await createImageBitmap(archivo);
+	const esc_ = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+	const c = document.createElement('canvas');
+	c.width = Math.round(bmp.width * esc_); c.height = Math.round(bmp.height * esc_);
+	c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+	const blob = await new Promise((ok) => c.toBlob(ok, 'image/webp', 0.86));
+	const tipo = blob?.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
+	const final = tipo === 'image/webp' ? blob : await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.88));
+	return { tipo, datos: await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(final); }) };
+}
+
+function editorImagenes(cont, urls, alCambiar, max = 10) {
+	const pintar = () => {
+		cont.innerHTML = `<div class="imgs">${urls.map((u, n) => `<div class="imgc"><img src="${esc(u)}" alt=""><div class="fila"><button type="button" data-izq="${n}" title="Mover">←</button><button type="button" data-der="${n}" title="Mover">→</button><button type="button" class="peligro" data-qi="${n}" title="Quitar">✕</button></div></div>`).join('')}</div>
+		${urls.length < max ? `<div class="fila" style="margin-top:6px"><label class="btn" style="margin:0">Subir imagen<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple class="oculto"></label><button type="button" data-elegir>Elegir de las subidas</button><button type="button" data-link>Pegar link</button></div>` : ''}`;
+	};
+	pintar();
+	cont.addEventListener('click', async (e) => {
+		const b = e.target.closest('button'); if (!b) return;
+		if (b.dataset.qi !== undefined) urls.splice(+b.dataset.qi, 1);
+		else if (b.dataset.izq !== undefined && +b.dataset.izq > 0) { const n = +b.dataset.izq; [urls[n - 1], urls[n]] = [urls[n], urls[n - 1]]; }
+		else if (b.dataset.der !== undefined && +b.dataset.der < urls.length - 1) { const n = +b.dataset.der; [urls[n + 1], urls[n]] = [urls[n], urls[n + 1]]; }
+		else if (b.dataset.link !== undefined) { const u = prompt('Link de la imagen (https://…)'); if (u && /^https:\/\/\S+$/i.test(u.trim())) urls.push(u.trim()); else if (u) toast('Tiene que ser un link https://', true); }
+		else if (b.dataset.elegir !== undefined) { const u = await elegirSubida(); if (u) urls.push(u); }
+		else return;
+		pintar(); alCambiar();
+	});
+	cont.addEventListener('change', async (e) => {
+		if (!e.target.files?.length) return;
+		for (const f of [...e.target.files].slice(0, max - urls.length)) {
+			toast(`Subiendo ${f.name}…`);
+			try { const img = await prepararImagen(f); const r = await api('/anuncios/imagen', img); urls.push(r.url); } catch (err) { toast(err.message, true); }
+		}
+		pintar(); alCambiar(); toast('Imagen lista.');
+	});
+}
+async function elegirSubida() {
+	const { imagenes } = await api('/anuncios/imagenes');
+	if (!imagenes.length) { toast('Todavía no subiste imágenes.', true); return null; }
+	return new Promise((ok) => {
+		const d = document.createElement('div');
+		d.className = 'modal';
+		d.innerHTML = `<div class="card" style="max-width:900px;width:94vw;max-height:84vh;overflow:auto"><div class="serv"><h3>Elegí una imagen</h3><button type="button" data-cerrar>Cerrar</button></div><div class="imgs">${imagenes.map((i) => `<button type="button" class="imgc pick" data-u="${esc(i.url)}"><img src="${esc(i.url)}" alt="" loading="lazy"></button>`).join('')}</div></div>`;
+		document.body.appendChild(d);
+		d.addEventListener('click', (e) => {
+			const p = e.target.closest('[data-u]');
+			if (p || e.target.closest('[data-cerrar]') || e.target === d) { d.remove(); ok(p ? p.dataset.u : null); }
+		});
+	});
+}
+
+VISTAS.anuncios = async function () {
+	await cargarGuild();
+	const { anuncios, edicion, defectos } = await api('/anuncios');
+	const def = defectos || {};
+	$('#vista').innerHTML = `<div class="card"><div class="serv"><h2>Anuncios</h2><div class="fila"><button class="prim" id="nuevoPer">Nuevo periódico</button><button id="nuevoMsg">Nuevo mensaje del bot</button></div></div>
+		<p class="soft small">Periódico: cabecera, titular, portada grande, texto largo sin límite práctico (se reparte solo en varios mensajes) y secciones con fotos. Mensaje del bot: un mensaje simple con texto, imágenes y botones. Todo se puede editar después de publicado.</p>
+		<div class="scroll"><table><thead><tr><th>Anuncio</th><th>Canal</th><th>Estado</th><th>Actualizado</th><th></th></tr></thead><tbody>
+		${anuncios.map((a) => `<tr><td><b>${esc(a.datos.titular || '(sin titular)')}</b><div class="soft small">${a.datos.estilo === 'periodico' ? '📰 periódico' : '💬 mensaje'}${a.autor ? ` · ${esc(a.autor)}` : ''}</div></td><td>${esc(nombreCanal(a.canal))}</td>
+			<td>${a.estado === 'publicado' ? `<span class="chip ok">publicado${a.mensajes > 1 ? ` · ${a.mensajes} mensajes` : ''}</span>` : '<span class="chip">borrador</span>'}</td><td class="small">${fecha(a.actualizado)}</td>
+			<td><div class="fila"><button data-ed="${a.id}">Editar</button><button data-dup="${a.id}" title="Crear una copia">Duplicar</button></div></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Todavía no hay anuncios.</td></tr>'}
+		</tbody></table></div></div><div id="editor"></div>`;
+	const nuevo = (estilo) => ({ estado: 'borrador', canal: def.canal || '', datos: { estilo, cabecera: def.cabecera, logo: estilo === 'periodico' ? def.logo : '', edicion: String(edicion), seccion: '', titular: '', bajada: '', firma: estado.quien?.nombre || '', portada: [], cuerpo: '', bloques: [], pie: '', color: def.color || '#e7bd83', recuadro: true, mencion: '', botones: [] } });
+	$('#nuevoPer').onclick = () => editarAnuncio(nuevo('periodico'));
+	$('#nuevoMsg').onclick = () => editarAnuncio(nuevo('mensaje'));
+	$('#vista').querySelectorAll('[data-ed]').forEach((b) => (b.onclick = () => editarAnuncio(structuredClone(anuncios.find((a) => a.id === b.dataset.ed)))));
+	$('#vista').querySelectorAll('[data-dup]').forEach((b) => (b.onclick = () => {
+		const o = structuredClone(anuncios.find((a) => a.id === b.dataset.dup));
+		delete o.datos._canal_publicado; delete o.datos.fecha;
+		editarAnuncio({ estado: 'borrador', canal: o.canal, datos: { ...o.datos, titular: (o.datos.titular || '') + ' (copia)', edicion: o.datos.estilo === 'periodico' ? String(edicion) : o.datos.edicion } });
+	}));
+};
+
+function editarAnuncio(an) {
+	const a = an.datos;
+	a.portada ||= []; a.bloques ||= []; a.botones ||= [];
+	const per = a.estilo === 'periodico';
+	const opcMen = `<option value="">Nadie</option><option value="everyone" ${a.mencion === 'everyone' ? 'selected' : ''}>@everyone</option><option value="here" ${a.mencion === 'here' ? 'selected' : ''}>@here</option>${(guild.roles || []).map((r) => `<option value="${r.id}" ${a.mencion === r.id ? 'selected' : ''}>@${esc(r.nombre)}</option>`).join('')}`;
+	$('#editor').innerHTML = `<div class="anu">
+	<form id="fAnu" class="card">
+		<div class="serv"><h2 style="margin:0">${an.id ? 'Editar' : 'Nuevo'} ${per ? 'periódico' : 'mensaje del bot'}</h2>${an.estado === 'publicado' ? '<span class="chip ok">publicado</span>' : '<span class="chip">borrador</span>'}</div>
+		<div class="grid2">
+			<div><label>Canal</label><select name="canal">${opcCanales(an.canal || '', 'texto', '— elegí —')}</select></div>
+			<div><label>Mencionar</label><select name="mencion">${opcMen}</select></div>
+		</div>
+		${per ? `<div class="grid2">
+			<div><label>Nombre del periódico</label><input name="cabecera" value="${esc(a.cabecera || '')}" maxlength="120"></div>
+			<div><label>Edición nº</label><input name="edicion" value="${esc(a.edicion || '')}" maxlength="40"></div>
+			<div><label>Sección (opcional)</label><input name="seccion" value="${esc(a.seccion || '')}" maxlength="60" placeholder="Crónica, Eventos, Facciones…"></div>
+			<div><label>Firma (opcional)</label><input name="firma" value="${esc(a.firma || '')}" maxlength="100"></div>
+		</div>` : ''}
+		<label>${per ? 'Titular' : 'Título (opcional)'}</label><input name="titular" value="${esc(a.titular || '')}" maxlength="300" ${per ? 'required' : ''}>
+		${per ? `<label>Bajada (frase debajo del titular, opcional)</label><textarea name="bajada" maxlength="600" style="min-height:60px">${esc(a.bajada || '')}</textarea>` : ''}
+		<label>${per ? 'Foto de portada (se ve grande; podés poner varias)' : 'Imágenes'}</label><div id="imgPortada"></div>
+		<label style="display:flex;justify-content:space-between"><span>Texto</span><span class="soft small" id="cuenta"></span></label>
+		<div class="fila small soft" style="gap:4px;margin-bottom:4px">${[['**', '**', 'Negrita'], ['*', '*', 'Cursiva'], ['__', '__', 'Subrayado'], ['~~', '~~', 'Tachado'], ['## ', '', 'Subtítulo'], ['> ', '', 'Cita'], ['- ', '', 'Lista'], ['-# ', '', 'Letra chica'], ['||', '||', 'Spoiler']].map(([i, f, t]) => `<button type="button" data-fmt="${esc(i)}|${esc(f)}" style="min-height:30px;padding:0 10px">${t}</button>`).join('')}</div>
+		<textarea name="cuerpo" style="min-height:260px" maxlength="36000" placeholder="Escribí acá. Podés pegar textos largos: si no entra en un mensaje de Discord, sigue solo en el siguiente.">${esc(a.cuerpo || '')}</textarea>
+		<h3 style="margin-top:16px">${per ? 'Secciones / noticias extra' : 'Bloques extra'} <span class="soft small">(opcional: título, texto y fotos)</span></h3>
+		<div id="bloques"></div><button type="button" id="addBloque">+ Agregar ${per ? 'sección' : 'bloque'}</button>
+		<h3 style="margin-top:16px">Botones con link <span class="soft small">(hasta 5)</span></h3>
+		<div id="botones"></div><button type="button" id="addBoton">+ Agregar botón</button>
+		<div class="grid2" style="margin-top:8px">
+			<div><label>Pie (letra chica al final, opcional)</label><input name="pie" value="${esc(a.pie || '')}" maxlength="500"></div>
+			<div><label>Color del recuadro</label><div class="fila"><input name="color" type="color" value="${esc(a.color || '#e7bd83')}" style="max-width:90px"><label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" name="recuadro" style="width:auto;min-height:0" ${a.recuadro !== false ? 'checked' : ''}> Con recuadro</label></div></div>
+			${per ? `<div><label>Logo de la cabecera (link, opcional)</label><input name="logo" value="${esc(a.logo || '')}" placeholder="https://…"></div>` : ''}
+		</div>
+		<div id="infoMsgs" class="soft small" style="margin-top:10px"></div>
+		<p class="fila" style="margin-top:14px">
+			<button type="button" class="prim" id="pubAnu">${an.estado === 'publicado' ? 'Guardar y actualizar en Discord' : 'Publicar en Discord'}</button>
+			<button type="button" id="guaAnu">Guardar borrador</button>
+			<button type="button" id="cerAnu">Cerrar</button>
+			${an.estado === 'publicado' ? '<button type="button" class="peligro" id="quiAnu">Quitar de Discord</button>' : ''}
+			${an.id ? '<button type="button" class="peligro" id="borAnu">Borrar</button>' : ''}
+		</p>
+	</form>
+	<div class="card prev"><div class="serv"><h3 style="margin:0">Vista previa</h3><span class="soft small">así se ve en Discord</span></div><div id="prev" class="dc"></div></div></div>`;
+	const f = $('#fAnu');
+	const leer = () => {
+		const g = (n) => f[n]?.value ?? a[n];
+		Object.assign(a, { titular: g('titular'), bajada: g('bajada'), cabecera: g('cabecera'), edicion: g('edicion'), seccion: g('seccion'), firma: g('firma'), cuerpo: g('cuerpo'), pie: g('pie'), color: g('color'), logo: g('logo'), mencion: f.mencion.value, recuadro: f.recuadro.checked });
+		a.bloques = [...$('#bloques').querySelectorAll('.bloque')].map((b, n) => ({ titulo: b.querySelector('[data-bt]').value, texto: b.querySelector('[data-bx]').value, imagenes: a.bloques[n]?.imagenes || [] }));
+		a.botones = [...$('#botones').querySelectorAll('.boton')].map((b) => ({ texto: b.querySelector('[data-tt]').value, url: b.querySelector('[data-tu]').value }));
+		an.canal = f.canal.value;
+		return a;
+	};
+	let reloj;
+	const refrescar = () => {
+		leer();
+		$('#prev').innerHTML = vistaPrevia(a);
+		const largo = (a.cuerpo || '').length + (a.bloques || []).reduce((s, b) => s + (b.texto || '').length, 0);
+		$('#cuenta').textContent = `${largo.toLocaleString('es-AR')} caracteres`;
+		clearTimeout(reloj);
+		reloj = setTimeout(async () => {
+			try { const r = await api('/anuncios/vista', { datos: a }); $('#infoMsgs').innerHTML = r.mensajes > 1 ? `Va a ocupar <b>${r.mensajes} mensajes</b> seguidos en Discord (cada uno admite unos 4000 caracteres).` : 'Entra en un solo mensaje de Discord.'; }
+			catch (e) { $('#infoMsgs').innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+		}, 700);
+	};
+	const pintarBloques = () => {
+		$('#bloques').innerHTML = a.bloques.map((b, n) => `<div class="bloque card" style="padding:12px;margin-bottom:10px"><div class="serv"><b>${per ? 'Sección' : 'Bloque'} ${n + 1}</b><button type="button" class="peligro" data-qb="${n}">Quitar</button></div>
+			<label>Título</label><input data-bt value="${esc(b.titulo || '')}" maxlength="200"><label>Fotos</label><div data-bimg="${n}"></div><label>Texto</label><textarea data-bx maxlength="8000">${esc(b.texto || '')}</textarea></div>`).join('');
+		$('#bloques').querySelectorAll('[data-bimg]').forEach((c) => { const n = +c.dataset.bimg; a.bloques[n].imagenes ||= []; editorImagenes(c, a.bloques[n].imagenes, refrescar); });
+	};
+	const pintarBotones = () => {
+		$('#botones').innerHTML = a.botones.map((b, n) => `<div class="boton fila" style="margin-bottom:6px"><input data-tt value="${esc(b.texto || '')}" placeholder="Texto del botón" maxlength="80" style="flex:1;min-width:140px"><input data-tu value="${esc(b.url || '')}" placeholder="https://…" style="flex:2;min-width:200px"><button type="button" class="peligro" data-qbo="${n}">✕</button></div>`).join('');
+		$('#addBoton').classList.toggle('oculto', a.botones.length >= 5);
+	};
+	editorImagenes($('#imgPortada'), a.portada, refrescar);
+	pintarBloques(); pintarBotones();
+	f.addEventListener('input', refrescar);
+	f.addEventListener('change', refrescar);
+	f.addEventListener('click', (e) => {
+		const fm = e.target.closest('[data-fmt]');
+		if (fm) {
+			const [i, fin] = fm.dataset.fmt.split('|'); const t = f.cuerpo; const s0 = t.selectionStart, s1 = t.selectionEnd;
+			if (!fin) { const ini = t.value.lastIndexOf('\n', s0 - 1) + 1; t.value = t.value.slice(0, ini) + i + t.value.slice(ini); }
+			else t.value = t.value.slice(0, s0) + i + t.value.slice(s0, s1) + fin + t.value.slice(s1);
+			t.focus(); refrescar();
+		}
+		if (e.target.closest('[data-qb]')) { leer(); a.bloques.splice(+e.target.closest('[data-qb]').dataset.qb, 1); pintarBloques(); refrescar(); }
+		if (e.target.closest('[data-qbo]')) { leer(); a.botones.splice(+e.target.closest('[data-qbo]').dataset.qbo, 1); pintarBotones(); refrescar(); }
+	});
+	$('#addBloque').onclick = () => { leer(); a.bloques.push({ titulo: '', texto: '', imagenes: [] }); pintarBloques(); refrescar(); };
+	$('#addBoton').onclick = () => { leer(); a.botones.push({ texto: '', url: '' }); pintarBotones(); refrescar(); };
+	const guardar = async (publicar) => {
+		leer();
+		if (publicar && !an.canal) throw new Error('Elegí el canal.');
+		const r = await api('/anuncios/guardar', { id: an.id, canal: an.canal, datos: a, publicar });
+		an.id = r.id;
+		if (publicar) { an.estado = 'publicado'; toast(`Publicado en Discord${r.mensajes > 1 ? ` (${r.mensajes} mensajes)` : ''}.`); }
+		return r;
+	};
+	$('#guaAnu').onclick = (e) => accion(e.target, async () => { await guardar(false); await VISTAS.anuncios(); editarAnuncio(an); }, 'Borrador guardado.');
+	$('#pubAnu').onclick = (e) => {
+		const men = f.mencion.value;
+		if (an.estado !== 'publicado' && men && !confirm(`Se va a publicar en ${nombreCanal(f.canal.value)} mencionando a ${men === 'everyone' || men === 'here' ? '@' + men : nombreRol(men)}. ¿Publicar?`)) return;
+		accion(e.target, async () => { await guardar(true); await VISTAS.anuncios(); editarAnuncio(an); });
+	};
+	$('#cerAnu').onclick = () => ($('#editor').innerHTML = '');
+	$('#quiAnu') && ($('#quiAnu').onclick = (e) => confirm('¿Sacar este anuncio de Discord? Queda guardado como borrador.') && accion(e.target, async () => { await api('/anuncios/quitar', { id: an.id }); mostrar('anuncios'); }, 'Quitado de Discord.'));
+	$('#borAnu') && ($('#borAnu').onclick = (e) => {
+		if (!confirm('¿Borrar este anuncio del panel?')) return;
+		const tambien = an.estado === 'publicado' && confirm('¿Borrarlo también de Discord? (Aceptar = sí, Cancelar = dejarlo en Discord)');
+		accion(e.target, async () => { await api('/anuncios/borrar', { id: an.id, discord: tambien }); mostrar('anuncios'); }, 'Anuncio borrado.');
+	});
+	refrescar();
+	$('#editor').scrollIntoView({ behavior: 'smooth' });
+}
 </script>
 </body>
 </html>
